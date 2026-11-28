@@ -1,5 +1,7 @@
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { signalStoreGenerator } from './generator';
 import type { SignalStoreGeneratorOptions } from './schema';
 
@@ -240,5 +242,22 @@ describe('signalStoreGenerator', () => {
 
   it('throws when the project does not exist', async () => {
     await expect(generate({ project: 'missing' })).rejects.toThrow(/missing/);
+  });
+
+  describe('schema name pattern', () => {
+    const { pattern } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')).properties
+      .name as { pattern: string };
+    const accepts = (name: string) => new RegExp(pattern).test(name);
+
+    it.each(['book-search', 'books', 'book2', 'book-2fa'])('accepts %s', name => {
+      expect(accepts(name)).toBe(true);
+    });
+
+    it.each(['2fa', '-book', 'book-', 'Book', 'book search', 'book--search', ''])(
+      'rejects "%s"',
+      name => {
+        expect(accepts(name)).toBe(false);
+      }
+    );
   });
 });
