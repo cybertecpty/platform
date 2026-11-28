@@ -25,7 +25,7 @@ nx g @cybertecpty/ngrx-plugin:signal-store {name} --project={project}
 
 ## Options
 
-- `name` — the first positional argument. The store's name, in kebab-case.
+- `name` — the first positional argument. The store's name, in kebab-case, starting with a letter.
 - `--project` — the project to add the store to.
 - `--addEntities` — add `withEntities` to the store, with a `{Name}Entity` type (`{ id: string }`) to
   rename and fill in, and check in the spec that the store starts with no entities. Defaults to

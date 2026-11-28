@@ -23,8 +23,8 @@ nx g @cybertecpty/ngrx-plugin:signal-store-feature {name} --project={project}
 
 ## Options
 
-- `name` — the first positional argument. The feature's name, in kebab-case, without the `with-`
-  prefix.
+- `name` — the first positional argument. The feature's name, in kebab-case, starting with a
+  letter and without the `with-` prefix.
 - `--project` — the project to add the feature to.
 - `--directory` — the folder under the project's `src/lib` to place the feature in. Defaults to
   `features`.
