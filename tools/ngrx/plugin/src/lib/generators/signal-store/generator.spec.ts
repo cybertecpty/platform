@@ -1,7 +1,5 @@
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { signalStoreGenerator } from './generator';
 import type { SignalStoreGeneratorOptions } from './schema';
 
@@ -244,20 +242,12 @@ describe('signalStoreGenerator', () => {
     await expect(generate({ project: 'missing' })).rejects.toThrow(/missing/);
   });
 
-  describe('schema name pattern', () => {
-    const { pattern } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')).properties
-      .name as { pattern: string };
-    const accepts = (name: string) => new RegExp(pattern).test(name);
-
-    it.each(['book-search', 'books', 'book2', 'book-2fa'])('accepts %s', name => {
-      expect(accepts(name)).toBe(true);
-    });
-
-    it.each(['2fa', '-book', 'book-', 'Book', 'book search', 'book--search', ''])(
-      'rejects "%s"',
-      name => {
-        expect(accepts(name)).toBe(false);
-      }
-    );
-  });
+  it.each(['2fa', 'Book Search', 'book--search'])(
+    'rejects the name "%s" and writes nothing',
+    async name => {
+      await expect(generate({ name })).rejects.toThrow(`Invalid name "${name}".`);
+      expect(tree.exists(STORE_DIR)).toBe(false);
+      expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
+    }
+  );
 });

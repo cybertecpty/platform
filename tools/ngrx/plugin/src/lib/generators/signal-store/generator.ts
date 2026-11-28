@@ -9,6 +9,7 @@ import {
 } from '@nx/devkit';
 import { startCase } from 'lodash-es';
 import { assertFilesAbsent } from '../../utils/assert-files-absent';
+import { assertValidName } from '../../utils/assert-valid-name';
 import { assertValidProjectType } from '../../utils/assert-valid-project-type';
 import type { NormalizedSignalStoreGeneratorOptions, SignalStoreGeneratorOptions } from './schema';
 
@@ -18,13 +19,17 @@ import type { NormalizedSignalStoreGeneratorOptions, SignalStoreGeneratorOptions
  *
  * It does not install `@ngrx/signals`; the workspace has to have it.
  *
- * @throws when `project` is tagged `type:testing` or `type:types`.
+ * @throws when `name` is not kebab-case starting with a letter, or when `project` is tagged
+ * `type:testing` or `type:types`.
  */
 export async function signalStoreGenerator(
   tree: Tree,
   rawOptions: SignalStoreGeneratorOptions
 ): Promise<void> {
   const options = normalizeOpts(rawOptions);
+
+  assertValidName(options.name);
+
   const projectConfig = readProjectConfiguration(tree, options.project);
 
   assertValidProjectType(projectConfig);

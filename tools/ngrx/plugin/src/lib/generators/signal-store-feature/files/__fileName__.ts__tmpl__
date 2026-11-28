@@ -9,5 +9,5 @@ export const initial<%= className %>State: <%= className %>State = {
 export function <%= featureName %>() {
   return signalStoreFeature(
     withState(initial<%= className %>State)
-  )
+  );
 }

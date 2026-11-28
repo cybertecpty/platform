@@ -1,7 +1,5 @@
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { signalStoreFeatureGenerator } from './generator';
 import type { SignalStoreFeatureGeneratorOptions } from './schema';
 
@@ -105,6 +103,14 @@ describe('signalStoreFeatureGenerator', () => {
     expect(tree.exists(`${FEATURE_DIR}/with-book-search.spec.ts`)).toBe(true);
   });
 
+  it('writes a well-formed feature when formatting is skipped', async () => {
+    await generate({ skipFormat: true });
+
+    expect(readFeature()).toContain(
+      'return signalStoreFeature(\n    withState(initialBookSearchState)\n  );\n}'
+    );
+  });
+
   it.each(['testing', 'types'])('rejects a %s project and writes nothing', async type => {
     tree = createTreeWithEmptyWorkspace();
     addProject(tree, [`type:${type}`]);
@@ -127,20 +133,19 @@ describe('signalStoreFeatureGenerator', () => {
     await expect(generate({ project: 'missing' })).rejects.toThrow(/missing/);
   });
 
-  describe('schema name pattern', () => {
-    const { pattern } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')).properties
-      .name as { pattern: string };
-    const accepts = (name: string) => new RegExp(pattern).test(name);
+  it.each(['2fa', 'Book Search', 'book--search'])(
+    'rejects the name "%s" and writes nothing',
+    async name => {
+      await expect(generate({ name })).rejects.toThrow(`Invalid name "${name}".`);
+      expect(tree.exists(FEATURE_DIR)).toBe(false);
+      expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
+    }
+  );
 
-    it.each(['book-search', 'books', 'book2', 'book-2fa'])('accepts %s', name => {
-      expect(accepts(name)).toBe(true);
-    });
-
-    it.each(['2fa', '-book', 'book-', 'Book', 'book search', 'book--search', ''])(
-      'rejects "%s"',
-      name => {
-        expect(accepts(name)).toBe(false);
-      }
+  it('rejects a name that already starts with `with-`, and writes nothing', async () => {
+    await expect(generate({ name: 'with-book-search' })).rejects.toThrow(
+      'Leave off the "with-" prefix'
     );
+    expect(tree.exists(FEATURE_DIR)).toBe(false);
   });
 });

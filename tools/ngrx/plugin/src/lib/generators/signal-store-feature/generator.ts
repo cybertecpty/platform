@@ -8,6 +8,7 @@ import {
   type Tree
 } from '@nx/devkit';
 import { assertFilesAbsent } from '../../utils/assert-files-absent';
+import { assertValidName } from '../../utils/assert-valid-name';
 import { assertValidProjectType } from '../../utils/assert-valid-project-type';
 import type {
   NormalizedSignalStoreFeatureGeneratorOptions,
@@ -21,14 +22,24 @@ import type {
  *
  * It does not install `@ngrx/signals`; the workspace has to have it.
  *
- * @throws when `project` is tagged `type:testing` or `type:types`, or when the feature or its spec
- * already exists.
+ * @throws when `name` is not kebab-case starting with a letter, or starts with `with-`; when
+ * `project` is tagged `type:testing` or `type:types`; or when the feature or its spec already
+ * exists.
  */
 export async function signalStoreFeatureGenerator(
   tree: Tree,
   rawOptions: SignalStoreFeatureGeneratorOptions
 ): Promise<void> {
   const options = normalizeOpts(rawOptions);
+
+  assertValidName(options.name);
+
+  if (options.name.startsWith('with-')) {
+    throw new Error(
+      `Invalid name "${options.name}". Leave off the "with-" prefix; it is added for you.`
+    );
+  }
+
   const projectConfig = readProjectConfiguration(tree, options.project);
 
   assertValidProjectType(projectConfig);
