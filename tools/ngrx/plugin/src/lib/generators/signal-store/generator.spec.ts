@@ -113,7 +113,7 @@ describe('signalStoreGenerator', () => {
     await generate();
     tree.write(`${STORE_DIR}/book-search-store.ts`, '// edited by hand\n');
 
-    await expect(generate()).rejects.toThrow(/book-search-store\.ts and .* already exists/);
+    await expect(generate()).rejects.toThrow(/book-search-store\.ts and .* already exist/);
     expect(tree.read(`${STORE_DIR}/book-search-store.ts`, 'utf-8')).toBe('// edited by hand\n');
   });
 
@@ -224,7 +224,7 @@ describe('signalStoreGenerator', () => {
     addProject(tree, [`type:${type}`]);
 
     await expect(generate()).rejects.toThrow(
-      `Invalid project type for Signal Store: "${type}". Project type cannot be any of: testing, types`
+      `Invalid project type for Signal Store or Signal Store Feature: "${type}". Project type cannot be any of: testing, types`
     );
     expect(tree.exists(`${STORE_DIR}/book-search-store.ts`)).toBe(false);
   });
@@ -241,4 +241,13 @@ describe('signalStoreGenerator', () => {
   it('throws when the project does not exist', async () => {
     await expect(generate({ project: 'missing' })).rejects.toThrow(/missing/);
   });
+
+  it.each(['2fa', 'Book Search', 'book--search'])(
+    'rejects the name "%s" and writes nothing',
+    async name => {
+      await expect(generate({ name })).rejects.toThrow(`Invalid name "${name}".`);
+      expect(tree.exists(STORE_DIR)).toBe(false);
+      expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
+    }
+  );
 });

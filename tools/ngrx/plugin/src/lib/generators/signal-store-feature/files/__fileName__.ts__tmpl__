@@ -1,0 +1,13 @@
+import { signalStoreFeature, withState } from '@ngrx/signals';
+
+export type <%= className %>State = Record<string, never>;
+
+export const initial<%= className %>State: <%= className %>State = {
+  // Add initial state
+};
+
+export function <%= featureName %>() {
+  return signalStoreFeature(
+    withState(initial<%= className %>State)
+  );
+}

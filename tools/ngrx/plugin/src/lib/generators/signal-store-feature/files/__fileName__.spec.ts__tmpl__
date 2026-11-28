@@ -1,0 +1,12 @@
+import { TestBed } from '@angular/core/testing';
+import { signalStore } from '@ngrx/signals';
+import { <%= featureName %> } from './<%= fileName %>';
+
+const TestStore = signalStore({ providedIn: 'root' }, <%= featureName %>());
+
+describe('<%= featureName %>', () => {
+  it('should be truthy', () => {
+    const store = TestBed.inject(TestStore);
+    expect(store).toBeTruthy();
+  });
+});
