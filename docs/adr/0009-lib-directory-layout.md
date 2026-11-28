@@ -599,7 +599,7 @@ sit in the `shared` domain, as `angular-core` does. No directory, naming or tag 
 
 ## Amendment (2026-11-28): a lib may be owned by one app
 
-- Status: proposed
+- Status: accepted
 - Deciders: djmcgrath
 - Implemented by: ADR 0023 (issue #405)
 

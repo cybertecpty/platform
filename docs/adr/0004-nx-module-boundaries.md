@@ -774,7 +774,7 @@ distinction is still a path, not a boundary rule: a review has to catch a hand e
 
 ## Amendment (2026-11-28): the `app:` tag marks a lib owned by one app
 
-- Status: proposed
+- Status: accepted
 - Deciders: djmcgrath
 - Implemented by: ADR 0023 (issue #405)
 

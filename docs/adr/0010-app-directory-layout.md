@@ -192,7 +192,7 @@ original text is kept for the record.
 
 ## Amendment (2026-11-28): an app may own libs
 
-- Status: proposed
+- Status: accepted
 - Deciders: djmcgrath
 - Implemented by: ADR 0023 (issue #405)
 
