@@ -1,19 +1,127 @@
-import { logger, type Tree } from '@nx/devkit';
+import { addProjectConfiguration, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { vi } from 'vitest';
 import { signalStoreFeatureGenerator } from './generator';
 import type { SignalStoreFeatureGeneratorOptions } from './schema';
 
+const ROOT = 'libs/demo';
+const FEATURE_DIR = `${ROOT}/src/lib/features`;
+const BARREL = `${ROOT}/src/index.ts`;
+
+function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
+  addProjectConfiguration(tree, 'demo', {
+    root: ROOT,
+    sourceRoot: `${ROOT}/src`,
+    projectType: 'library',
+    tags
+  });
+  tree.write(BARREL, "export * from './lib/existing';\n");
+}
+
 describe('signalStoreFeatureGenerator', () => {
   let tree: Tree;
-  const options: SignalStoreFeatureGeneratorOptions = { name: 'test' };
+
+  const generate = (options: Partial<SignalStoreFeatureGeneratorOptions> = {}) =>
+    signalStoreFeatureGenerator(tree, { name: 'book-search', project: 'demo', ...options });
+  const readFeature = (dir = FEATURE_DIR) => tree.read(`${dir}/with-book-search.ts`, 'utf-8');
+  const readSpec = (dir = FEATURE_DIR) => tree.read(`${dir}/with-book-search.spec.ts`, 'utf-8');
 
   beforeEach(() => {
     tree = createTreeWithEmptyWorkspace();
-    vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+    addProject(tree);
   });
 
-  it('runs without throwing', async () => {
-    await expect(signalStoreFeatureGenerator(tree, options)).resolves.toBeUndefined();
+  it('writes the feature and its spec to `features/`, named for the feature', async () => {
+    await generate();
+
+    expect(tree.exists(`${FEATURE_DIR}/with-book-search.ts`)).toBe(true);
+    expect(tree.exists(`${FEATURE_DIR}/with-book-search.spec.ts`)).toBe(true);
+  });
+
+  it('names the feature and its state after the feature name', async () => {
+    await generate();
+
+    const feature = readFeature();
+
+    expect(feature).toContain('export type BookSearchState');
+    expect(feature).toContain('export const initialBookSearchState: BookSearchState');
+    expect(feature).toContain('export function withBookSearch(');
+    expect(feature).toContain('withState(initialBookSearchState)');
+  });
+
+  it('imports and tests the feature in the generated spec', async () => {
+    await generate();
+
+    const spec = readSpec();
+
+    expect(spec).toContain("import { withBookSearch } from './with-book-search';");
+    expect(spec).toContain("describe('withBookSearch'");
+    expect(spec).toContain('withBookSearch()');
+    expect(spec).not.toContain('%=');
+  });
+
+  it('refuses to overwrite a feature that already exists, and leaves it as it was', async () => {
+    await generate();
+    tree.write(`${FEATURE_DIR}/with-book-search.ts`, '// edited by hand\n');
+
+    await expect(generate()).rejects.toThrow(/with-book-search\.ts and .* already exist/);
+    expect(readFeature()).toBe('// edited by hand\n');
+  });
+
+  it('places the feature in `directory` under the source `lib` folder', async () => {
+    await generate({ directory: 'books/state' });
+
+    expect(tree.exists(`${ROOT}/src/lib/books/state/with-book-search.ts`)).toBe(true);
+  });
+
+  it('exports the feature from the project barrel, relative to the source root', async () => {
+    await generate();
+
+    const barrel = tree.read(BARREL, 'utf-8');
+
+    expect(barrel).toContain("export * from './lib/existing';");
+    expect(barrel).toContain("export * from './lib/features/with-book-search';");
+  });
+
+  it('exports from the `directory` it was placed in', async () => {
+    await generate({ directory: 'books/state' });
+
+    expect(tree.read(BARREL, 'utf-8')).toContain(
+      "export * from './lib/books/state/with-book-search';"
+    );
+  });
+
+  it('does not touch the barrel when `export` is false', async () => {
+    await generate({ export: false });
+
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
+  });
+
+  it('writes the files without formatting them when `skipFormat` is true', async () => {
+    await generate({ skipFormat: true });
+
+    expect(tree.exists(`${FEATURE_DIR}/with-book-search.ts`)).toBe(true);
+    expect(tree.exists(`${FEATURE_DIR}/with-book-search.spec.ts`)).toBe(true);
+  });
+
+  it.each(['testing', 'types'])('rejects a %s project and writes nothing', async type => {
+    tree = createTreeWithEmptyWorkspace();
+    addProject(tree, [`type:${type}`]);
+
+    await expect(generate()).rejects.toThrow(`Project type cannot be any of: testing, types`);
+    expect(tree.exists(`${FEATURE_DIR}/with-book-search.ts`)).toBe(false);
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
+  });
+
+  it('accepts a utils project', async () => {
+    tree = createTreeWithEmptyWorkspace();
+    addProject(tree, ['type:utils']);
+
+    await generate();
+
+    expect(tree.exists(`${FEATURE_DIR}/with-book-search.ts`)).toBe(true);
+  });
+
+  it('throws when the project does not exist', async () => {
+    await expect(generate({ project: 'missing' })).rejects.toThrow(/missing/);
   });
 });

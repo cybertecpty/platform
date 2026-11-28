@@ -113,7 +113,7 @@ describe('signalStoreGenerator', () => {
     await generate();
     tree.write(`${STORE_DIR}/book-search-store.ts`, '// edited by hand\n');
 
-    await expect(generate()).rejects.toThrow(/book-search-store\.ts and .* already exists/);
+    await expect(generate()).rejects.toThrow(/book-search-store\.ts and .* already exist/);
     expect(tree.read(`${STORE_DIR}/book-search-store.ts`, 'utf-8')).toBe('// edited by hand\n');
   });
 
@@ -224,7 +224,7 @@ describe('signalStoreGenerator', () => {
     addProject(tree, [`type:${type}`]);
 
     await expect(generate()).rejects.toThrow(
-      `Invalid project type for Signal Store: "${type}". Project type cannot be any of: testing, types`
+      `Invalid project type for Signal Store or Signal Store Feature: "${type}". Project type cannot be any of: testing, types`
     );
     expect(tree.exists(`${STORE_DIR}/book-search-store.ts`)).toBe(false);
   });

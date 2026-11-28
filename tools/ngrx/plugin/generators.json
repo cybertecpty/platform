@@ -8,7 +8,7 @@
     "signal-store-feature": {
       "factory": "./src/lib/generators/signal-store-feature/generator",
       "schema": "./src/lib/generators/signal-store-feature/schema.json",
-      "description": "signal-store-feature generator"
+      "description": "Create an NgRx signal store feature and its spec in a project, and export it from the project's barrel."
     }
   }
 }

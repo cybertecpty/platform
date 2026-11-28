@@ -1,15 +1,32 @@
 # `signal-store-feature` generator
 
-TODO: describe what the `signal-store-feature` generator scaffolds.
+Scaffolds an NgRx signal store feature in a project, with a spec, and exports it from the project's
+barrel. The feature file is named for the feature (`book-search` becomes `with-book-search.ts`,
+exporting `withBookSearch`) and holds:
+
+- a state type, empty for you to fill in, and its initial state,
+- the `withBookSearch()` function, built with `signalStoreFeature` and `withState`.
+
+The spec builds a store from the feature and checks it exists. Both files go in the `lib` folder of
+the project's source root, under `--directory`.
+
+The generator fails for a project tagged `type:testing` or `type:types`; a `type:utils` project is
+fine. It also fails when the feature or its spec already exists, so a rerun cannot replace a feature
+you have edited; delete the files first to regenerate. It does not add `@ngrx/signals` to the
+workspace; install it yourself.
 
 ## Usage
 
 ```sh
-nx g @cybertecpty/ngrx-plugin:signal-store-feature {name}
+nx g @cybertecpty/ngrx-plugin:signal-store-feature {name} --project={project}
 ```
 
 ## Options
 
-- `name` — the first positional argument. TODO: describe what it names.
-
-Document each option here as it is added to `schema.json` and `schema.ts`.
+- `name` — the first positional argument. The feature's name, in kebab-case, without the `with-`
+  prefix.
+- `--project` — the project to add the feature to.
+- `--directory` — the folder under the project's `src/lib` to place the feature in. Defaults to
+  `features`.
+- `--export` — export the feature from the project's barrel (`src/index.ts`). Defaults to `true`.
+- `--skipFormat` — skip formatting files.

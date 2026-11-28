@@ -15,7 +15,7 @@
     },
     "project": {
       "type": "string",
-      "description": "The name of the project in which to place the Signal Store.  Valid for any Angular project type except testing.",
+      "description": "The name of the project in which to place the Signal Store.  Valid for any Angular project type except testing and types.",
       "x-prompt": "What project would you like to add the Signal Store?"
     },
     "directory": {

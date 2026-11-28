@@ -23,7 +23,7 @@ export interface SignalStoreGeneratorOptions {
    */
   readonly name: string;
   /**
-   * The name of the project in which to place the Signal Store. Valid for any Angular project type except testing.
+   * The name of the project in which to place the Signal Store. Valid for any Angular project type except testing and types.
    */
   readonly project: string;
   /**

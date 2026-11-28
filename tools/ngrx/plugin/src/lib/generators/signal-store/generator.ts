@@ -1,18 +1,16 @@
-import type { NxProjectLibType } from '@cybertecpty/nx-types';
-import { addProjectExport, isProjectOfType, projectSrcLibPath } from '@cybertecpty/nx-utils';
+import { addProjectExport, projectSrcLibPath } from '@cybertecpty/nx-utils';
 import {
   formatFiles,
   generateFiles,
   joinPathFragments,
   names,
   readProjectConfiguration,
-  type ProjectConfiguration,
   type Tree
 } from '@nx/devkit';
 import { startCase } from 'lodash-es';
+import { assertFilesAbsent } from '../../utils/assert-files-absent';
+import { assertValidProjectType } from '../../utils/assert-valid-project-type';
 import type { NormalizedSignalStoreGeneratorOptions, SignalStoreGeneratorOptions } from './schema';
-
-export const SIGNAL_STORE_INVALID_PROJECT_TYPES: NxProjectLibType[] = ['testing', 'types'];
 
 /**
  * Scaffolds an NgRx signal store and its spec in the `lib` folder of a project's source root, under
@@ -42,7 +40,7 @@ export async function signalStoreGenerator(
     ...(options.skipLogger ? [] : ["provideLogger('test')"])
   ];
 
-  assertStoreFilesAbsent(tree, targetDir, fileName);
+  assertFilesAbsent(tree, targetDir, fileName);
 
   generateFiles(tree, joinPathFragments(__dirname, 'files'), targetDir, {
     ...options,
@@ -65,37 +63,6 @@ export async function signalStoreGenerator(
 }
 
 export default signalStoreGenerator;
-
-/**
- * Throws when the store or its spec already exists in `targetDir`, so a rerun cannot replace a
- * store the user has edited. `generateFiles` overwrites without warning.
- */
-function assertStoreFilesAbsent(tree: Tree, targetDir: string, fileName: string): void {
-  const existing = [`${fileName}.ts`, `${fileName}.spec.ts`]
-    .map(file => joinPathFragments(targetDir, file))
-    .filter(path => tree.exists(path));
-
-  if (existing.length > 0) {
-    throw new Error(
-      `${existing.join(' and ')} already exists. Delete it first to regenerate the store, ` +
-        'or pass a different `name` or `directory`.'
-    );
-  }
-}
-
-function assertValidProjectType(projectConfig: ProjectConfiguration): void {
-  const invalidType = SIGNAL_STORE_INVALID_PROJECT_TYPES.find(type =>
-    isProjectOfType(projectConfig, type)
-  );
-
-  if (invalidType) {
-    throw new Error(
-      `Invalid project type for Signal Store: "${
-        invalidType
-      }". Project type cannot be any of: ${SIGNAL_STORE_INVALID_PROJECT_TYPES.join(', ')}`
-    );
-  }
-}
 
 function normalizeOpts(
   options: SignalStoreGeneratorOptions
