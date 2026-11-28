@@ -1,6 +1,6 @@
 # 23. App-owned libraries — `--app` places a lib under its app and tags it `app:<name>`
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-11-28
 - Deciders: djmcgrath
 - Implemented by: issue #405: an `app` option in `projectDirFromOpts` and `projectTagsFromOptions`
