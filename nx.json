@@ -44,6 +44,12 @@
       "options": {
         "targetName": "check-boundaries"
       }
+    },
+    {
+      "plugin": "@nx/playwright/plugin",
+      "options": {
+        "targetName": "playwright:e2e"
+      }
     }
   ],
   "generators": {
@@ -65,6 +71,12 @@
     "@nx/plugin:plugin": {
       "linter": "eslint",
       "unitTestRunner": "vitest"
+    },
+    "@nx/angular:application": {
+      "e2eTestRunner": "playwright",
+      "linter": "eslint",
+      "style": "scss",
+      "unitTestRunner": "vitest-analog"
     }
   },
   "nxCloudId": "6a95fdc6e0d4baed8e2bbe46",
@@ -102,6 +114,11 @@
       "options": {
         "command": "tsc --noEmit -p {projectRoot}/tsconfig.lib.json && tsc --noEmit -p {projectRoot}/tsconfig.spec.json"
       }
+    },
+    "@angular/build:application": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
     }
   },
   "release": {
