@@ -11,7 +11,14 @@ export default mergeConfig(
       name: 'gamers-source',
       environment: 'jsdom',
       setupFiles: ['src/test-setup.ts'],
-      coverage: { exclude: ['src/test-setup.ts'] }
+      coverage: {
+        exclude: [
+          'src/test-setup.ts',
+          'src/main.ts',
+          'src/app/app.config.ts',
+          'src/app/app.routes.ts'
+        ]
+      }
     }
   })
 );
