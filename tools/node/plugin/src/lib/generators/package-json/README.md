@@ -26,6 +26,9 @@ Creates a minimal `package.json` file in a target directory.
   overwrite, not a field-level merge — any hand-edited custom fields on the existing file are
   discarded.
 - Formats files unless `--skipFormat` is provided.
+- Returns nothing, whether or not the file was written: Nx runs any value a generator returns as a
+  post-flush callback. Programmatic callers get the workspace-relative path from the exported
+  `getPackageJsonPath(dir)`.
 
 ## Usage
 

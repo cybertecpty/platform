@@ -3,13 +3,15 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import type { PackageJson } from 'type-fest';
 import { vi, type MockInstance } from 'vitest';
 import { packageJsonGenerator } from './generator';
+import { getPackageJsonPath } from './generator.utils';
 import type { PackageJsonGeneratorOptions } from './schema';
 
-function run(
+async function run(
   tree: Tree,
   options: Partial<PackageJsonGeneratorOptions> & { dir: string; name: string }
 ): Promise<string> {
-  return packageJsonGenerator(tree, options);
+  await packageJsonGenerator(tree, options);
+  return getPackageJsonPath(options.dir);
 }
 
 describe('packageJsonGenerator', () => {
@@ -172,9 +174,25 @@ describe('packageJsonGenerator', () => {
 
   describe('formatting', () => {
     it('completes without formatting when skipFormat is set', async () => {
+      await packageJsonGenerator(tree, { dir: 'libs/tools', name: 'widget', skipFormat: true });
+
+      expect(tree.exists('libs/tools/package.json')).toBe(true);
+    });
+  });
+
+  describe('return value', () => {
+    it('returns nothing when the file is written, so Nx has no callback to run', async () => {
       await expect(
-        run(tree, { dir: 'libs/tools', name: 'widget', skipFormat: true })
-      ).resolves.toBe('libs/tools/package.json');
+        packageJsonGenerator(tree, { dir: 'libs/tools', name: 'widget' })
+      ).resolves.toBeUndefined();
+    });
+
+    it('returns nothing when the file already exists and is skipped', async () => {
+      tree.write('libs/tools/package.json', '{"name":"stale"}');
+
+      await expect(
+        packageJsonGenerator(tree, { dir: 'libs/tools', name: 'widget' })
+      ).resolves.toBeUndefined();
     });
   });
 });

@@ -1,7 +1,8 @@
 import { getWorkspaceScope, readWorkspacePackageJson } from '@cybertecpty/nx-utils';
-import { formatFiles, joinPathFragments, logger, writeJson, type Tree } from '@nx/devkit';
+import { formatFiles, logger, writeJson, type Tree } from '@nx/devkit';
 import { valid } from 'semver';
 import type { PackageJson } from 'type-fest';
+import { getPackageJsonPath } from './generator.utils';
 import type { PackageJsonGeneratorOptions } from './schema';
 
 /**
@@ -18,13 +19,14 @@ import type { PackageJsonGeneratorOptions } from './schema';
  * workspace scope, a requested dependency not found in the root package.json) is
  * raised before anything is written.
  *
- * Returns the workspace-relative `package.json` path, whether or not it was written
- * this run.
+ * Returns nothing: Nx runs any value a generator returns as a post-flush callback, so a
+ * path would fail with "task is not a function". Programmatic callers that need the path
+ * use `getPackageJsonPath(dir)`.
  */
 export async function packageJsonGenerator(
   tree: Tree,
   options: PackageJsonGeneratorOptions
-): Promise<string> {
+): Promise<void> {
   const {
     dependencies,
     dir,
@@ -38,13 +40,13 @@ export async function packageJsonGenerator(
     vers = '0.0.1'
   } = options;
 
-  const packageJsonPath = joinPathFragments(dir, 'package.json');
+  const packageJsonPath = getPackageJsonPath(dir);
 
   if (tree.exists(packageJsonPath) && !overwrite) {
     logger.warn(
       `"${packageJsonPath}" already exists; pass --overwrite to replace it. Skipping package.json creation.`
     );
-    return packageJsonPath;
+    return;
   }
 
   const version = valid(vers);
@@ -87,8 +89,6 @@ export async function packageJsonGenerator(
   if (!skipFormat) {
     await formatFiles(tree);
   }
-
-  return packageJsonPath;
 }
 
 /**
