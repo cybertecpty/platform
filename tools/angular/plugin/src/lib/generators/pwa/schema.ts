@@ -15,5 +15,5 @@ export interface NgPwaGeneratorOptions {
   /**
    * Skip formatting files.
    */
-  readonly skipFormat?: boolean;
+  skipFormat?: boolean;
 }
