@@ -61,7 +61,8 @@
         "development": {
           "buildTarget": "gamers-source:build:development"
         }
-      }
+      },
+      "dependsOn": ["gamers-source-api:run"]
     },
     "lint": {
       "executor": "@nx/eslint:lint"
@@ -76,5 +77,6 @@
         "spa": true
       }
     }
-  }
+  },
+  "implicitDependencies": ["gamers-source-api"]
 }
