@@ -1,7 +1,8 @@
 # 10. App physical layout — flat directory, explicit tags, exclusive naming
 
 - Status: accepted (amended 2026-10-09: `type:e2e` placement; 2026-10-15: `--domain`
-  validation against tag-collected domains)
+  validation against tag-collected domains; 2026-11-30: `core` and `api` folders, and the
+  tag-selected release group)
 - Date: 2026-09-04
 - Deciders: djmcgrath
 - Implemented by: the `type === 'app'` naming special case in `projectNameFromOpts`
@@ -198,3 +199,44 @@ original text is kept for the record.
 
 Libs scaffolded with `--app` sit inside the app folder, as `apps/<app>/<domain>/.../<type>`, the way
 `apps/<app>/e2e` already does. The app's own name, tags and flat `apps/<name>` placement are unchanged.
+
+## Amendment (2026-11-30): an app's own project sits in `core` or `api`, and the release group is selected by tag
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: `apps/gamers-source/core` (the first Angular app), the `ng-app` generator planned
+  in issue #117, the `apps` release group in `nx.json`, and issue #416 for the .NET API
+
+An app that owns libs (the 2026-11-28 amendment) has more than one project in its folder, so the
+app's own code now sits in a named subfolder, beside `e2e` and the libs it owns. The folder name
+says what the project is:
+
+```
+apps/gamers-source/core         the Angular app (Nx project `gamers-source`)
+apps/gamers-source/api          the .NET API (Nx project `gamers-source-api`, moved by issue #416)
+apps/gamers-source/e2e          its e2e project (Nx project `gamers-source-e2e`)
+apps/gamers-source/<domain>/... the libs the app owns (ADR 0023)
+```
+
+- **Which apps.** Only Angular apps use `core`, and only .NET API apps use `api`. Other apps, such as
+  the Astro site `cybertec-io`, keep the flat `apps/<name>` placement. `gamers-source-api` is still
+  flat until issue #416 moves it.
+- **Names and tags are unchanged.** The Nx project name is still exactly `--name` (so
+  `gamers-source`, not `gamers-source-core`), and `domain:`/`platform:`/`type:` are still explicit
+  generator inputs. A generator that derives a project's directory writes `apps/<name>/core` for
+  an Angular app.
+- **`core` and `api` are reserved.** `--domain` may not be `core` or `api`, as it may not be `e2e`
+  (ADR 0023): a lib at `apps/<app>/core/<type>` would sit inside the app's own project folder.
+- **The `apps` release group is selected by tag, not by path.** `nx.json` selects
+  `tag:type:app` and excludes `tag:platform:backend`, in place of the `apps/*` glob. Every app
+  carries `type:app` (ADR 0004), so an app is in the group whatever its framework or folder, and
+  the e2e projects (`type:e2e`) stay out. The `platform:backend` exclusion stays until the .NET
+  release path is decided (ADR 0011).
+- **A releasable app has a `package.json`.** `nx release` reads an app's current version from the
+  file in its project root and fails without it. The `ng-app` generator writes it
+  (`node-plugin:package-json`: `name`, `version`, `private`).
+
+Supersedes, for these apps, the flat `apps/<name>` placement in "Decision outcome" and the 2026-11-28
+amendment's "flat `apps/<name>` placement are unchanged". It also replaces the 2026-10-09
+amendment's remark that a nested root "does not match the `apps/*` release group glob": the group
+no longer uses that glob. The original text is kept for the record.
