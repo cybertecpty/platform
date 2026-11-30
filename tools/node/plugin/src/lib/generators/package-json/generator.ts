@@ -17,9 +17,6 @@ import type { PackageJsonGeneratorOptions } from './schema';
  * `file-archive` generator. Any other error (an invalid version, an unresolvable
  * workspace scope, a requested dependency not found in the root package.json) is
  * raised before anything is written.
- *
- * Returns nothing: Nx runs any value a generator returns as a post-flush callback, so a
- * path would fail with "task is not a function".
  */
 export async function packageJsonGenerator(
   tree: Tree,
