@@ -17,14 +17,11 @@ import type { PackageJsonGeneratorOptions } from './schema';
  * `file-archive` generator. Any other error (an invalid version, an unresolvable
  * workspace scope, a requested dependency not found in the root package.json) is
  * raised before anything is written.
- *
- * Returns the workspace-relative `package.json` path, whether or not it was written
- * this run.
  */
 export async function packageJsonGenerator(
   tree: Tree,
   options: PackageJsonGeneratorOptions
-): Promise<string> {
+): Promise<void> {
   const {
     dependencies,
     dir,
@@ -44,7 +41,7 @@ export async function packageJsonGenerator(
     logger.warn(
       `"${packageJsonPath}" already exists; pass --overwrite to replace it. Skipping package.json creation.`
     );
-    return packageJsonPath;
+    return;
   }
 
   const version = valid(vers);
@@ -87,8 +84,6 @@ export async function packageJsonGenerator(
   if (!skipFormat) {
     await formatFiles(tree);
   }
-
-  return packageJsonPath;
 }
 
 /**
