@@ -35,6 +35,11 @@ Moved here from `docs/agents/conventions.md` §8. Loads when working in an Nx pl
   (`skipLogger`, `skipFormat`). A feature most runs want is on by default and gets a `skip…`
   option, not an `add…` that defaults to `true`. Never a `skip…` that defaults to `true`, because
   turning it off reads as a double negative (`--skipEvents=false`).
+- A generator that builds identifiers from its `name` option (`{Name}State`, `with{Name}`) allows
+  only kebab-case starting with a letter, because a leading digit gives an identifier that does not
+  compile. Put the pattern in `schema.json`, and check it in code as well (`assertValidName` in the
+  `ngrx-plugin` utils): the exported generator function is callable without the schema, which only
+  the Nx CLI applies.
 - Add an export to a project's barrel with `addProjectExport(tree, projectConfig, modulePath)` from
   `@cybertecpty/nx-utils`, which writes `export * from './lib/…'` relative to the source root from
   the module's workspace-relative path (no extension). Use `addBarrelExport(tree, barrelPath,

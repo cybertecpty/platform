@@ -53,25 +53,46 @@ describe('vitest-config', () => {
       expect(tree.exists(`${ROOT}/vite.config.mts`)).toBe(false);
     });
 
-    it('allows `.mts` imports in `tsconfig.spec.json`, drops `vite/client`, and keeps the rest of it', () => {
+    it('rewrites `.mts` imports in `tsconfig.spec.json`, drops `vite/client`, and keeps the rest of it', () => {
       configureAngularVitestProject(tree, 'billing-ui');
 
       expect(readJson(tree, `${ROOT}/tsconfig.spec.json`)).toEqual({
         ...SPEC_TSCONFIG,
         compilerOptions: {
           ...SPEC_TSCONFIG.compilerOptions,
-          allowImportingTsExtensions: true,
+          rewriteRelativeImportExtensions: true,
           types: ['vitest/globals', 'vitest/importMeta', 'node', 'vitest']
         }
       });
     });
 
-    it('does not set `noEmit`, which stops Analog from compiling components', () => {
+    it.each(['noEmit', 'allowImportingTsExtensions'])(
+      'does not set `%s`, which stops Analog from compiling components',
+      option => {
+        configureAngularVitestProject(tree, 'billing-ui');
+
+        expect(readJson(tree, `${ROOT}/tsconfig.spec.json`).compilerOptions).not.toHaveProperty(
+          option
+        );
+      }
+    );
+
+    it('removes a `noEmit` and `allowImportingTsExtensions` the spec tsconfig already has', () => {
+      writeJson(tree, `${ROOT}/tsconfig.spec.json`, {
+        ...SPEC_TSCONFIG,
+        compilerOptions: {
+          ...SPEC_TSCONFIG.compilerOptions,
+          noEmit: true,
+          allowImportingTsExtensions: true
+        }
+      });
+
       configureAngularVitestProject(tree, 'billing-ui');
 
-      expect(readJson(tree, `${ROOT}/tsconfig.spec.json`).compilerOptions).not.toHaveProperty(
-        'noEmit'
-      );
+      const { compilerOptions } = readJson(tree, `${ROOT}/tsconfig.spec.json`);
+
+      expect(compilerOptions).not.toHaveProperty('noEmit');
+      expect(compilerOptions).not.toHaveProperty('allowImportingTsExtensions');
     });
 
     it('copes with a `tsconfig.spec.json` that lists no `types`', () => {
@@ -80,7 +101,7 @@ describe('vitest-config', () => {
       configureAngularVitestProject(tree, 'billing-ui');
 
       expect(readJson(tree, `${ROOT}/tsconfig.spec.json`).compilerOptions).toEqual({
-        allowImportingTsExtensions: true
+        rewriteRelativeImportExtensions: true
       });
     });
 
