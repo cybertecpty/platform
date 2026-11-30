@@ -124,8 +124,9 @@ An app's own project now sits in `apps/<app>/core` (Angular) or `apps/<app>/api`
 `e2e` project and the libs it owns, so the libs are siblings of those folders. Two statements above
 change with it:
 
-- `--domain` may not be `core` or `api`, as it may not be `e2e`: the lib would sit inside the app's
-  own project folder.
+- "`--domain` may not be `e2e`" becomes a general rule: `--domain` may not put the lib's path inside
+  the root of an existing project, such as the app's `core`, `api` or `e2e` folder. The generator
+  checks the path, not a list of names (ADR 0010, 2026-11-30 amendment).
 - "`apps/<app>/*` stays outside the `apps/*` release glob" no longer applies, because the `apps`
   release group is selected by the `type:app` tag, not by that glob (ADR 0010 and ADR 0011, 2026-11-30
   amendments). The app-owned libs and `e2e` are not `type:app`, so they stay out of the group.
