@@ -1,5 +1,4 @@
 {
   "name": "gaming-collection-api",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "tags": ["platform:backend", "type:api", "domain:gaming-collection"]
 }
