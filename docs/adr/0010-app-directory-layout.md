@@ -225,12 +225,11 @@ apps/gamers-source/<domain>/... the libs the app owns (ADR 0023)
   `gamers-source`, not `gamers-source-core`), and `domain:`/`platform:`/`type:` are still explicit
   generator inputs. A generator that derives a project's directory writes `apps/<name>/core` for
   an Angular app.
-- **An owned lib may not land inside another project's folder.** The app's project folders and the
-  domain folders of its libs share `apps/<app>/`, so a `--domain` named like a project folder
-  (`core`, `api`, `e2e`) would put the lib at `apps/<app>/core/<type>`, inside that project. The
-  generator rejects any `--domain` whose lib path falls under the root of an existing project, in
-  place of the single `e2e` ban of ADR 0023. No list of names is kept, so a future project folder
-  needs no change.
+- **No check for a domain named like a project folder.** The app's project folders and the domain
+  folders of its libs share `apps/<app>/`, so a `--domain` named `core`, `api` or `e2e` would put
+  an owned lib at `apps/<app>/core/<type>`, inside that project. The generators do not guard
+  against it: a feature domain with such a name is unlikely, and a check would need a list of
+  names or a scan of project roots. The `e2e` check of ADR 0023 is removed for the same reason.
 - **The `apps` release group is selected by tag, not by path.** `nx.json` selects
   `tag:type:app` and excludes `tag:platform:backend`, in place of the `apps/*` glob. Every app
   carries `type:app` (ADR 0004), so an app is in the group whatever its framework or folder, and
