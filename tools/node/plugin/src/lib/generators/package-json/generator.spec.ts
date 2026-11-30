@@ -3,7 +3,6 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import type { PackageJson } from 'type-fest';
 import { vi, type MockInstance } from 'vitest';
 import { packageJsonGenerator } from './generator';
-import { getPackageJsonPath } from './generator.utils';
 import type { PackageJsonGeneratorOptions } from './schema';
 
 async function run(
@@ -11,7 +10,7 @@ async function run(
   options: Partial<PackageJsonGeneratorOptions> & { dir: string; name: string }
 ): Promise<string> {
   await packageJsonGenerator(tree, options);
-  return getPackageJsonPath(options.dir);
+  return `${options.dir}/package.json`;
 }
 
 describe('packageJsonGenerator', () => {

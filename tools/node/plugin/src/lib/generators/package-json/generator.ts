@@ -1,8 +1,7 @@
 import { getWorkspaceScope, readWorkspacePackageJson } from '@cybertecpty/nx-utils';
-import { formatFiles, logger, writeJson, type Tree } from '@nx/devkit';
+import { formatFiles, joinPathFragments, logger, writeJson, type Tree } from '@nx/devkit';
 import { valid } from 'semver';
 import type { PackageJson } from 'type-fest';
-import { getPackageJsonPath } from './generator.utils';
 import type { PackageJsonGeneratorOptions } from './schema';
 
 /**
@@ -20,8 +19,7 @@ import type { PackageJsonGeneratorOptions } from './schema';
  * raised before anything is written.
  *
  * Returns nothing: Nx runs any value a generator returns as a post-flush callback, so a
- * path would fail with "task is not a function". Programmatic callers that need the path
- * use `getPackageJsonPath(dir)`.
+ * path would fail with "task is not a function".
  */
 export async function packageJsonGenerator(
   tree: Tree,
@@ -40,7 +38,7 @@ export async function packageJsonGenerator(
     vers = '0.0.1'
   } = options;
 
-  const packageJsonPath = getPackageJsonPath(dir);
+  const packageJsonPath = joinPathFragments(dir, 'package.json');
 
   if (tree.exists(packageJsonPath) && !overwrite) {
     logger.warn(
