@@ -125,7 +125,7 @@
     "projectsRelationship": "independent",
     "groups": {
       "apps": {
-        "projects": ["apps/*", "!tag:platform:backend"]
+        "projects": ["apps/*", "apps/*/core", "!tag:platform:backend"]
       }
     },
     "version": {
