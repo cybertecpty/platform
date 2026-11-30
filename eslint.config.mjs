@@ -124,9 +124,10 @@ export default [
       '**/.angular',
       '**/.astro',
       '**/.remember',
-      // The base Vitest config is workspace tooling outside every project tsconfig, which
+      // The root Vitest configs are workspace tooling outside every project tsconfig, which
       // trips the typed-linting project service.
-      'vitest.base.mts'
+      'vitest.base.mts',
+      'vitest.config.ts'
     ]
   },
   {

@@ -18,6 +18,13 @@ options.
   pnpm nx g @cybertecpty/angular-plugin:ng-lib {type} --domain={domain}
   ```
 
+- [`ng-pwa`](src/lib/generators/pwa/README.md): set up an existing Angular app as a PWA (web app
+  manifest, icons and service worker), wrapping the `@angular/pwa` schematic.
+
+  ```sh
+  pnpm nx g @cybertecpty/angular-plugin:ng-pwa --project={app}
+  ```
+
 A `types` library, and any library that is not Angular-specific, comes from the `ts-lib` generator
 of `js-plugin`.
 

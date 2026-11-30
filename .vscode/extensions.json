@@ -12,6 +12,7 @@
     "anthropic.claude-code",
     "astro-build.astro-vscode",
     "ms-azuretools.vscode-azurestaticwebapps",
-    "bradlc.vscode-tailwindcss"
+    "bradlc.vscode-tailwindcss",
+    "ms-playwright.playwright"
   ]
 }

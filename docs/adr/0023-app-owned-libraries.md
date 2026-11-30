@@ -113,3 +113,23 @@ Chosen option: **2**.
 - ADR 0004 — tags, the constraint matrix, and why a domain should not mix apps and libs.
 - ADR 0009 — the lib layout and derivation this ADR reuses below the app folder.
 - ADR 0010 — the flat `apps/<name>` layout and the nested `e2e` precedent.
+
+## Amendment (2026-11-30): the `core` and `api` folders
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0010 (2026-11-30 amendment); issue #419 removes the `e2e` check from the code
+
+An app's own project now sits in `apps/<app>/core` (Angular) or `apps/<app>/api` (.NET), beside its
+`e2e` project and the libs it owns, so the libs are siblings of those folders. Two statements above
+change with it:
+
+- "`--domain` may not be `e2e`" is dropped. No generator check guards a domain named like a project
+  folder (`core`, `api` or `e2e`), because such a domain is unlikely (ADR 0010, 2026-11-30
+  amendment).
+- "`apps/<app>/*` stays outside the `apps/*` release glob" no longer applies, because the `apps`
+  release group is selected by the `type:app` tag, not by that glob (ADR 0010 and ADR 0011, 2026-11-30
+  amendments). The app-owned libs and `e2e` are not `type:app`, so they stay out of the group.
+
+The ownership rule is unchanged: code under `apps/<app>/` includes the `core` and `api` projects.
+The original text is kept for the record.

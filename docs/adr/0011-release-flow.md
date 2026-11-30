@@ -134,3 +134,16 @@ Chosen option: **3**.
   helpers) and the supporting `git-utils` / `github-utils` libs — the current implementation.
   Not authoritative for future changes to the flow's shape; update this ADR if the shape itself
   changes, not just the code.
+
+## Amendment (2026-11-30): the `apps` release group is selected by tag
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `release.groups.apps` entry of `nx.json`
+
+The group's `projects` are `tag:type:app` and `!tag:platform:backend`, in place of the `apps/*` glob
+this ADR names in "Context and problem statement". An app is in the group whatever its framework or
+folder, which matters once an app's own project sits in a subfolder such as `apps/<name>/core`
+(ADR 0010, 2026-11-30 amendment). The `packages/*` group is unchanged. An app in the group needs a
+`package.json` with a `version` in its project root, because `fallbackCurrentVersionResolver` is
+`disk`. The original text is kept for the record.

@@ -1,0 +1,20 @@
+{
+  "name": "gamers-source-e2e",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/gamers-source/e2e/src",
+  "tags": ["domain:gamers-source", "platform:frontend", "type:e2e"],
+  "implicitDependencies": ["gamers-source"],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^production"],
+      "outputs": ["{projectRoot}/playwright-report", "{projectRoot}/test-results"],
+      "options": {
+        "command": "playwright test",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
