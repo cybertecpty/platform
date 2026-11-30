@@ -3,10 +3,10 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "sourceRoot": "apps/cybertec-io/src",
+  "tags": ["platform:frontend", "type:app", "domain:shared"],
   "metadata": {
     "baseUrl": "https://cybertec.io"
   },
-  "tags": ["platform:frontend", "type:app", "domain:shared"],
   "targets": {
     "build": {
       "executor": "nx:run-commands",
@@ -15,7 +15,7 @@
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
         "command": "astro build",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io"
       }
     },
     "serve": {
@@ -23,7 +23,7 @@
       "continuous": true,
       "options": {
         "command": "astro dev",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io"
       }
     },
     "preview": {
@@ -32,7 +32,7 @@
       "dependsOn": ["build"],
       "options": {
         "command": "astro preview",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io"
       }
     },
     "deploy": {
@@ -46,7 +46,7 @@
       "inputs": ["default", "^production"],
       "options": {
         "command": "vitest run",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io"
       }
     },
     "typecheck": {
@@ -54,7 +54,7 @@
       "cache": true,
       "options": {
         "command": "astro check",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io"
       }
     }
   }

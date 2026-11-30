@@ -8,7 +8,7 @@
     "ng-pwa": {
       "factory": "./src/lib/generators/pwa/generator",
       "schema": "./src/lib/generators/pwa/schema.json",
-      "description": "ng-pwa generator"
+      "description": "Set up an existing Angular app as a PWA, wrapping the @angular/pwa schematic."
     }
   }
 }

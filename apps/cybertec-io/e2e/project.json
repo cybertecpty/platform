@@ -13,7 +13,7 @@
       "outputs": ["{projectRoot}/playwright-report", "{projectRoot}/test-results"],
       "options": {
         "command": "playwright test",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io/e2e"
       }
     },
     "lighthouse": {},
@@ -21,7 +21,7 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "node -e \"if (!process.env.BASE_URL) { console.error('smoke needs BASE_URL (the URL of the deployed app)'); process.exit(1); }\" && playwright test",
-        "cwd": "{projectRoot}"
+        "cwd": "apps/cybertec-io/e2e"
       }
     }
   }

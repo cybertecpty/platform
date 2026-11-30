@@ -1,18 +1,33 @@
 {
   "$schema": "https://json-schema.org/schema",
-  "$id": "NgPwa",
-  "title": "",
+  "$id": "NgPwaGeneratorSchema",
+  "title": "Setup an app for PWA support",
   "type": "object",
   "properties": {
-    "name": {
+    "project": {
       "type": "string",
-      "description": "",
+      "description": "The name of the project to transform into a PWA.",
+      "x-prompt": "What is the name of the app project that should be transforwed into a PWA?",
       "$default": {
         "$source": "argv",
         "index": 0
-      },
-      "x-prompt": "What name would you like to use?"
+      }
+    },
+    "target": {
+      "type": "string",
+      "description": "The build target to apply the service worker to. This is typically `build`, indicating that the service worker should be generated during the standard build process.",
+      "default": "build"
+    },
+    "title": {
+      "type": "string",
+      "description": "The title of the application. This will be used in the web app manifest, which is a JSON file that provides metadata about your PWA (e.g., name, icons, display options)."
+    },
+    "skipFormat": {
+      "description": "Skip formatting files.",
+      "type": "boolean",
+      "default": false,
+      "x-priority": "internal"
     }
   },
-  "required": ["name"]
+  "required": ["project"]
 }
