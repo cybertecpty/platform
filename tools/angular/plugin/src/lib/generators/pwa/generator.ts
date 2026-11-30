@@ -15,7 +15,12 @@ export async function ngPwaGenerator(
   rawOptions: NgPwaGeneratorOptions
 ): Promise<GeneratorCallback> {
   const generator = wrapAngularDevkitSchematic('@angular/pwa', 'pwa');
-  const callback = await generator(tree, omit(rawOptions, 'skipFormat'));
+  const callback = await generator(
+    tree,
+    // Omit any custom options that the wrapped generator
+    // doesn't support and would cause it to throw.
+    omit(rawOptions, 'skipFormat')
+  );
 
   if (!rawOptions.skipFormat) {
     await formatFiles(tree);
