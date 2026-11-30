@@ -118,7 +118,7 @@ Chosen option: **2**.
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: ADR 0010 (2026-11-30 amendment)
+- Implemented by: ADR 0010 (2026-11-30 amendment); issue #419 removes the `e2e` check from the code
 
 An app's own project now sits in `apps/<app>/core` (Angular) or `apps/<app>/api` (.NET), beside its
 `e2e` project and the libs it owns, so the libs are siblings of those folders. Two statements above
