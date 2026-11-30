@@ -77,6 +77,5 @@
         "spa": true
       }
     }
-  },
-  "implicitDependencies": ["gamers-source-api"]
+  }
 }

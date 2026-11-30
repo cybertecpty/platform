@@ -205,7 +205,8 @@ Libs scaffolded with `--app` sit inside the app folder, as `apps/<app>/<domain>/
 - Status: accepted
 - Deciders: djmcgrath
 - Implemented by: `apps/gamers-source/core` (the first Angular app), the `ng-app` generator planned
-  in issue #117, the `apps` release group in `nx.json`, and `apps/gamers-source/api` (issue #416) for the .NET API
+  in issue #117, the `apps` release group in `nx.json`, and `apps/gamers-source/api` (issue #416)
+  for the .NET API
 
 An app that owns libs (the 2026-11-28 amendment) has more than one project in its folder, so the
 app's own code now sits in a named subfolder, beside `e2e` and the libs it owns. The folder name
