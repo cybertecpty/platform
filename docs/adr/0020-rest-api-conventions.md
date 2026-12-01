@@ -4,7 +4,7 @@
 - Date: 2026-10-28
 - Deciders: djmcgrath
 - Implemented by: issue #238; the first endpoint is `GET /collections/{collectionId}` in
-  `libs/gaming-collection/api`, hosted by `apps/gamers-source-api`
+  `libs/gaming-collection/api`, hosted by `apps/gamers-source/api`
 - Builds on: ADR 0017 (`dotnet-backend`), whose generated TypeScript client makes the API
   contract the frontend's source of truth
 

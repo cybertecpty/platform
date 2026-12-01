@@ -197,7 +197,7 @@ describe('ngLibGenerator', () => {
         tags: ['domain:cybertec-io', 'platform:frontend', 'type:app']
       });
       addProjectConfiguration(tree, 'gamers-source-api', {
-        root: 'apps/gamers-source-api',
+        root: 'apps/gamers-source/api',
         tags: ['domain:gamers-source', 'platform:backend', 'type:app']
       });
     });

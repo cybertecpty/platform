@@ -485,7 +485,7 @@ runs and where its rules come from, with the alternatives considered.
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: issue #229 (`apps/gamers-source-api`, `libs/gaming-collection/api`)
+- Implemented by: issue #229 (`apps/gamers-source/api`, `libs/gaming-collection/api`)
 
 The first project checks the items of "Unverified until the first .NET project exists" and the
 settings #197 added without exercising them. A change from the earlier wording is marked.
