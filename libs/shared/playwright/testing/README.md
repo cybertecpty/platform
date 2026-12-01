@@ -44,6 +44,9 @@ export default defineConfig({ use: { baseURL }, webServer /* ... */ });
 - **`<TARGET>_PORT` pins it** (`E2E_PORT`, `LIGHTHOUSE_PORT`; non-alphanumerics in the target
   become `_`) to get out of a hash collision. A value that isn't a whole number from 1024 to
   65535 throws.
+- **A Playwright config stays self-contained.** It must not import `@nx/devkit` or any Nx
+  module: Nx's native binding fails to load in Playwright's ESM config loader and the run crashes.
+  Build the config from `definePreviewConfig` and plain Node imports.
 - **`reuseExistingServer` is always `false`.** Two paths can hash to the same port, and reusing
   whatever answers there would test another worktree's server. Playwright fails loudly instead.
 - **`BASE_URL` targets a running site** (a deployed URL) and returns no `webServer`.
