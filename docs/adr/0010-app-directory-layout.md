@@ -205,7 +205,8 @@ Libs scaffolded with `--app` sit inside the app folder, as `apps/<app>/<domain>/
 - Status: accepted
 - Deciders: djmcgrath
 - Implemented by: `apps/gamers-source/core` (the first Angular app), the `ng-app` generator planned
-  in issue #117, the `apps` release group in `nx.json`, and issue #416 for the .NET API
+  in issue #117, the `apps` release group in `nx.json`, and `apps/gamers-source/api` (issue #416)
+  for the .NET API
 
 An app that owns libs (the 2026-11-28 amendment) has more than one project in its folder, so the
 app's own code now sits in a named subfolder, beside `e2e` and the libs it owns. The folder name
@@ -213,14 +214,13 @@ says what the project is:
 
 ```
 apps/gamers-source/core         the Angular app (Nx project `gamers-source`)
-apps/gamers-source/api          the .NET API (Nx project `gamers-source-api`, moved by issue #416)
+apps/gamers-source/api          the .NET API (Nx project `gamers-source-api`)
 apps/gamers-source/e2e          its e2e project (Nx project `gamers-source-e2e`)
 apps/gamers-source/<domain>/... the libs the app owns (ADR 0023)
 ```
 
 - **Which apps.** Only Angular apps use `core`, and only .NET API apps use `api`. Other apps, such as
-  the Astro site `cybertec-io`, keep the flat `apps/<name>` placement. `gamers-source-api` is still
-  flat until issue #416 moves it.
+  the Astro site `cybertec-io`, keep the flat `apps/<name>` placement.
 - **Names and tags are unchanged.** The Nx project name is still exactly `--name` (so
   `gamers-source`, not `gamers-source-core`), and `domain:`/`platform:`/`type:` are still explicit
   generator inputs. A generator that derives a project's directory writes `apps/<name>/core` for

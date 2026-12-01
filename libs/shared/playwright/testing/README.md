@@ -31,6 +31,7 @@ Playwright config, so no app hand-rolls its preview server:
 ```ts
 // apps/{app}/e2e/playwright.config.ts
 const { baseURL, webServer } = definePreviewConfig({
+  project: '{app}',
   target: 'e2e', // 'lighthouse' in playwright.lighthouse.config.ts
   workspaceRoot: resolve(__dirname, '../../..'),
   previewCommand: port => `pnpm exec astro preview --root apps/{app} --port ${port}`
@@ -38,9 +39,9 @@ const { baseURL, webServer } = definePreviewConfig({
 export default defineConfig({ use: { baseURL }, webServer /* ... */ });
 ```
 
-- **The port is derived from the checkout path and the target** (`derivePort`, range
-  4400-4899), so git worktrees each serve their own build and the `e2e` and `lighthouse` targets,
-  which can run at the same time, never share a port.
+- **The port is derived from the checkout path, the project and the target** (`derivePort`, range
+  4400-4899), so git worktrees each serve their own build, and two apps, or the `e2e` and
+  `lighthouse` targets of one app, which can run at the same time, never share a port.
 - **`<TARGET>_PORT` pins it** (`E2E_PORT`, `LIGHTHOUSE_PORT`; non-alphanumerics in the target
   become `_`) to get out of a hash collision. A value that isn't a whole number from 1024 to
   65535 throws.
