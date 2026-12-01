@@ -4,6 +4,11 @@ import { derivePort, MAX_PORT, MIN_UNPRIVILEGED_PORT, type PortRange } from './d
 
 export interface DefinePreviewConfigOptions {
   /**
+   * The Nx project the config serves, e.g. `cybertec-io`. It salts the derived port so apps that
+   * run at the same time in one checkout get different ports.
+   */
+  project: string;
+  /**
    * The Nx target the config serves, e.g. `e2e` or `lighthouse`. It salts the derived port so
    * targets that run at the same time get different ports, and names the override variable
    * (`E2E_PORT`, `LIGHTHOUSE_PORT`).
@@ -35,21 +40,25 @@ const STARTUP_TIMEOUT_MS = 120_000;
  * Builds the `baseURL` and `webServer` of an `-e2e` project's Playwright config, so every
  * target of every app serves its production build the same way.
  *
- * The port comes from the checkout path and the target, so worktrees and the `e2e` and
- * `lighthouse` targets never share one. `<TARGET>_PORT` pins it to get out of a hash collision.
+ * The port comes from the checkout path, the project and the target, so worktrees, apps, and the
+ * `e2e` and `lighthouse` targets never share one. `<TARGET>_PORT` pins it to get out of a hash
+ * collision.
  * `reuseExistingServer` is off: a server already answering on the port belongs to someone else,
  * and testing it would pass or fail for the wrong tree. Playwright fails loudly instead.
  *
  * Setting `BASE_URL` targets an already-running site and starts no server.
  */
 export function definePreviewConfig({
+  project,
   target,
   workspaceRoot,
   previewCommand,
   env = process.env
 }: DefinePreviewConfigOptions): PreviewConfig {
-  // The target is part of the hashed key, so `e2e` and `lighthouse` of one checkout differ.
-  const port = pinnedPort(target, env) ?? derivePort(`${workspaceRoot}#${target}`, PORT_RANGE);
+  // The project and target are part of the hashed key, so two apps, and the `e2e` and
+  // `lighthouse` targets of one app, get different ports in one checkout.
+  const port =
+    pinnedPort(target, env) ?? derivePort(`${workspaceRoot}#${project}#${target}`, PORT_RANGE);
   const deployedUrl = env['BASE_URL'];
 
   // The port is still resolved above, so a malformed override fails here too, not only

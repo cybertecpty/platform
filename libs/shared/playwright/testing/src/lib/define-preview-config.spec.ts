@@ -5,6 +5,7 @@ describe('define-preview-config', () => {
     const createOptionsFixture = (
       overrides: Partial<DefinePreviewConfigOptions> = {}
     ): DefinePreviewConfigOptions => ({
+      project: 'web-app',
       target: 'e2e',
       workspaceRoot: '/work/platform',
       previewCommand: port => `serve --port ${port}`,
@@ -22,6 +23,14 @@ describe('define-preview-config', () => {
       it('differs between targets of one checkout', () => {
         const ports = ['e2e', 'lighthouse', 'smoke'].map(
           target => definePreviewConfig(createOptionsFixture({ target })).port
+        );
+
+        expect(new Set(ports).size).toBe(ports.length);
+      });
+
+      it('differs between projects of one checkout', () => {
+        const ports = ['cybertec-io', 'gamers-source', 'web-app'].map(
+          project => definePreviewConfig(createOptionsFixture({ project })).port
         );
 
         expect(new Set(ports).size).toBe(ports.length);
