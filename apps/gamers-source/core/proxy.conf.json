@@ -1,9 +1,9 @@
 {
-  "/gamers-source-api": {
+  "/api": {
     "target": "http://localhost:5121",
     "secure": false,
     "pathRewrite": {
-      "^/gamers-source-api": ""
+      "^/api": ""
     }
   }
 }
