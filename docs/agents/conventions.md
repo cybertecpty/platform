@@ -452,6 +452,16 @@ existing dependency, an Nx plugin, or a shared helper. The full vetting checklis
 0003 entry-point bans: `lodash` → `lodash-es`, `zod` → `zod/mini` in frontend/shared code) is in
 the `add-dependency` skill.
 
+### Moving a project
+
+Move an Nx project with `pnpm exec nx g @nx/workspace:move --project {name} --destination {path}`,
+never `git mv` or `mv`. The destination is relative to the workspace root, so it includes `apps/` or
+`libs/`. On Windows a folder move fails with "Permission denied" while build output is held open, and
+a `rm -rf` of the source after the failed move deletes tracked files.
+
+The generator does not update `.csproj` relative `ProjectReference` paths, `Platform.slnx`, proxy
+configs or docs. Edit those by hand, then run `dotnet restore`.
+
 ### Formatting
 
 Run `nx format:write --files={paths}` after editing, and actually run it before
