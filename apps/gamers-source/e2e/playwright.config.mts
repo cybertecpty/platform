@@ -7,7 +7,8 @@ import { resolve } from 'node:path';
 // load inside Playwright's ESM config loader. The webServer serves the production build of the
 // app through its `serve-static` target, so the tests exercise the shipped output.
 //
-// `definePreviewConfig` owns the port (per checkout, project and target, pinned by `<TARGET>_PORT`),
+// `definePreviewConfig` owns the port (per checkout, project and target, pinned by
+// `<TARGET>_PORT`),
 // `reuseExistingServer: false` and `BASE_URL`, which points the run at a deployed site and
 // skips the local webServer.
 export function createConfig(target = 'e2e') {

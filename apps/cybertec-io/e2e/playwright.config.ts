@@ -9,7 +9,8 @@ import { resolve } from 'node:path';
 // exercises the real shipped output, not the dev server. The project.json `e2e` target
 // dependsOn cybertec-io:build, so the build output exists before this ever runs.
 //
-// `definePreviewConfig` owns the port (per checkout, project and target, pinned by `<TARGET>_PORT`),
+// `definePreviewConfig` owns the port (per checkout, project and target, pinned by
+// `<TARGET>_PORT`),
 // `reuseExistingServer: false` and `BASE_URL` (the post-deploy `smoke` target points it at the
 // deployed URL, which skips the local webServer). Only the command is Astro's: `--ignore-lock`
 // is needed because Astro keeps one `.astro/preview.json` lock per project root and refuses a
