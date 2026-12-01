@@ -456,8 +456,8 @@ the `add-dependency` skill.
 
 Move an Nx project with `pnpm exec nx g @nx/workspace:move --project {name} --destination {path}`,
 never `git mv` or `mv`. The destination is relative to the workspace root, so it includes `apps/` or
-`libs/`. On Windows a folder move fails with "Permission denied" while build output is held open, and
-a `rm -rf` of the source after the failed move deletes tracked files.
+`libs/`. A `git mv` of a .NET project folder failed on Windows with "Permission denied" (cause not
+diagnosed), and a `rm -rf` of the source after the failed move deleted tracked files.
 
 The generator does not update `.csproj` relative `ProjectReference` paths, `Platform.slnx`, proxy
 configs or docs. Edit those by hand, then run `dotnet restore`.
