@@ -1,3 +1,5 @@
+export { default as ngCompGenerator } from './lib/generators/component/generator';
+export type { NgCompGeneratorOptions } from './lib/generators/component/schema';
 export { default as ngLibGenerator } from './lib/generators/library/generator';
 export type { NgLibGeneratorOptions } from './lib/generators/library/schema';
 export { default as ngPwaGenerator } from './lib/generators/pwa/generator';

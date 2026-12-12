@@ -2,6 +2,7 @@ import { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
   createProjectTag,
   formatProjectTags,
+  getProjectType,
   groupProjectTags,
   hasProjectTag,
   isProjectOfType,
@@ -264,6 +265,24 @@ describe('project-tags', () => {
 
     it('returns an empty string for no tags', () => {
       expect(formatProjectTags([])).toBe('');
+    });
+  });
+
+  describe('getProjectType', () => {
+    it('returns the value of the type tag', () => {
+      expect(getProjectType({ tags: ['platform:frontend', 'type:feature'] })).toBe('feature');
+    });
+
+    it('returns the first type tag when there are several', () => {
+      expect(getProjectType({ tags: ['type:ui', 'type:core'] })).toBe('ui');
+    });
+
+    it('returns undefined when there is no type tag', () => {
+      expect(getProjectType({ tags: ['platform:frontend'] })).toBeUndefined();
+    });
+
+    it('returns undefined when the project has no tags', () => {
+      expect(getProjectType({})).toBeUndefined();
     });
   });
 

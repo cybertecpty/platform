@@ -28,6 +28,15 @@ export function formatProjectTags(tags: readonly string[]): string {
 }
 
 /**
+ * Returns the first `type` tag of a project, or `undefined` if none. A project with no tags is of no type.
+ */
+export function getProjectType(
+  projectConfig: Pick<ProjectConfiguration, 'tags'>
+): NxProjectType | undefined {
+  return projectTagValues(projectConfig.tags ?? [], 'type')[0] as NxProjectType | undefined;
+}
+
+/**
  * Groups tags by key, so `['type:api', 'type:app']` becomes `{ type: ['api', 'app'] }`.
  * A tag with no valid separator is skipped.
  */

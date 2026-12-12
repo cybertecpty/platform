@@ -1,5 +1,8 @@
+import { NAME_PATTERN } from '@cybertecpty/nx-utils';
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { signalStoreGenerator } from './generator';
 import type { SignalStoreGeneratorOptions } from './schema';
 
@@ -250,4 +253,14 @@ describe('signalStoreGenerator', () => {
       expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
     }
   );
+});
+
+describe('schema.json name pattern', () => {
+  it('matches NAME_PATTERN', () => {
+    const { properties } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')) as {
+      properties: { name: { pattern: string } };
+    };
+
+    expect(properties.name.pattern).toBe(NAME_PATTERN.source);
+  });
 });
