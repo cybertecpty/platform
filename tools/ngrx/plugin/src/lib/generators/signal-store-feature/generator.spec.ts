@@ -1,5 +1,8 @@
+import { NAME_PATTERN } from '@cybertecpty/nx-utils';
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { signalStoreFeatureGenerator } from './generator';
 import type { SignalStoreFeatureGeneratorOptions } from './schema';
 
@@ -147,5 +150,15 @@ describe('signalStoreFeatureGenerator', () => {
       'Leave off the "with-" prefix'
     );
     expect(tree.exists(FEATURE_DIR)).toBe(false);
+  });
+});
+
+describe('schema.json name pattern', () => {
+  it('matches NAME_PATTERN', () => {
+    const { properties } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')) as {
+      properties: { name: { pattern: string } };
+    };
+
+    expect(properties.name.pattern).toBe(NAME_PATTERN.source);
   });
 });

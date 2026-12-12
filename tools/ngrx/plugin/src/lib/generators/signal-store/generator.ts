@@ -1,4 +1,9 @@
-import { addProjectExport, projectSrcLibPath } from '@cybertecpty/nx-utils';
+import {
+  addProjectExport,
+  assertFilesAbsent,
+  assertValidName,
+  projectSrcLibPath
+} from '@cybertecpty/nx-utils';
 import {
   formatFiles,
   generateFiles,
@@ -8,8 +13,6 @@ import {
   type Tree
 } from '@nx/devkit';
 import { startCase } from 'lodash-es';
-import { assertFilesAbsent } from '../../utils/assert-files-absent';
-import { assertValidName } from '../../utils/assert-valid-name';
 import { assertValidProjectType } from '../../utils/assert-valid-project-type';
 import type { NormalizedSignalStoreGeneratorOptions, SignalStoreGeneratorOptions } from './schema';
 

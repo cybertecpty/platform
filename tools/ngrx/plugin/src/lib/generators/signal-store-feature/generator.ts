@@ -1,4 +1,9 @@
-import { addProjectExport, projectSrcLibPath } from '@cybertecpty/nx-utils';
+import {
+  addProjectExport,
+  assertFilesAbsent,
+  assertValidName,
+  projectSrcLibPath
+} from '@cybertecpty/nx-utils';
 import {
   formatFiles,
   generateFiles,
@@ -7,8 +12,6 @@ import {
   readProjectConfiguration,
   type Tree
 } from '@nx/devkit';
-import { assertFilesAbsent } from '../../utils/assert-files-absent';
-import { assertValidName } from '../../utils/assert-valid-name';
 import { assertValidProjectType } from '../../utils/assert-valid-project-type';
 import type {
   NormalizedSignalStoreFeatureGeneratorOptions,
