@@ -117,15 +117,6 @@ describe('project-options', () => {
       ).toThrow('`app` cannot be set for the `shared` domain');
     });
 
-    it.each(['e2e', 'e2e/smoke'])(
-      'rejects the domain `%s`, which sits inside the e2e project',
-      domain => {
-        expect(() =>
-          assertValidAppOption({ app: 'vault', domain, platform: 'frontend', type: 'ui' })
-        ).toThrow('`domain` cannot start with `e2e`');
-      }
-    );
-
     it('rejects a malformed app name', () => {
       expect(() =>
         assertValidAppOption({

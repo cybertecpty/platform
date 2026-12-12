@@ -64,7 +64,6 @@ Chosen option: **2**.
   - `--app` is rejected with `platform: tools`, with `domain: shared` (a shared lib belongs to no
     one app) and with `type: app`.
   - The lib's `platform` must equal the app's, or be `shared`.
-  - `--domain` may not be `e2e`, which would put the lib inside the app's e2e project.
 - **Ownership rule:** a lib under `apps/<app>/` may be imported only by code under `apps/<app>/`:
   the app itself and its other libs. Code anywhere else, including another app's libs, may not.
 - **Enforcement is by location, with an ESLint ban, not an Nx row.** `@nx/enforce-module-boundaries`
@@ -118,7 +117,7 @@ Chosen option: **2**.
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: ADR 0010 (2026-11-30 amendment); issue #419 removes the `e2e` check from the code
+- Implemented by: ADR 0010 (2026-11-30 amendment)
 
 An app's own project now sits in `apps/<app>/core` (Angular) or `apps/<app>/api` (.NET), beside its
 `e2e` project and the libs it owns, so the libs are siblings of those folders. Two statements above
