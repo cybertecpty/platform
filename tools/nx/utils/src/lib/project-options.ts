@@ -79,14 +79,13 @@ export const PATH_SEGMENT_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /**
  * Throws unless `options.app` (the app that owns a lib, ADR 0023) is absent or valid: a
  * well-formed path segment on a library of a product domain. Rejects an app project, a
- * `platform:tools` project, the `shared` domain (which a project gets when it names none), and a
- * domain starting with `e2e`, which would place the lib inside the app's e2e project.
+ * `platform:tools` project, and the `shared` domain (which a project gets when it names none).
  *
  * Checks the options only. That the app exists, and that the platforms agree, needs the
  * workspace: see `assertOwningApp`.
  */
 export function assertValidAppOption(options: NxProjectOptions): void {
-  const { app, domain, platform, type } = options;
+  const { app, platform, type } = options;
 
   if (!app) {
     return;
@@ -105,13 +104,6 @@ export function assertValidAppOption(options: NxProjectOptions): void {
   if (normalizeDomainPath(options) === 'shared') {
     throw new Error(
       '`app` cannot be set for the `shared` domain, which belongs to no one app. Pass a product `--domain`.'
-    );
-  }
-
-  if (domain?.split('/')[0] === 'e2e') {
-    throw new Error(
-      '`domain` cannot start with `e2e` for a lib owned by an app: it would sit inside the' +
-        " app's e2e project."
     );
   }
 }
