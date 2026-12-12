@@ -37,9 +37,13 @@ Moved here from `docs/agents/conventions.md` §8. Loads when working in an Nx pl
   turning it off reads as a double negative (`--skipEvents=false`).
 - A generator that builds identifiers from its `name` option (`{Name}State`, `with{Name}`) allows
   only kebab-case starting with a letter, because a leading digit gives an identifier that does not
-  compile. Put the pattern in `schema.json`, and check it in code as well (`assertValidName` in the
-  `ngrx-plugin` utils): the exported generator function is callable without the schema, which only
-  the Nx CLI applies.
+  compile. Put the pattern in `schema.json`, and check it in code as well (`assertValidName` from
+  `@cybertecpty/nx-utils`): the exported generator function is callable without the schema, which
+  only the Nx CLI applies.
+- A generator that writes a named artifact refuses to overwrite one that exists, with
+  `assertFilesAbsent(tree, directory, fileName)` from `@cybertecpty/nx-utils`. `generateFiles` and
+  most upstream generators replace a file without a warning, so a rerun would erase the user's
+  edits. Check before calling the upstream generator.
 - Add an export to a project's barrel with `addProjectExport(tree, projectConfig, modulePath)` from
   `@cybertecpty/nx-utils`, which writes `export * from './lib/…'` relative to the source root from
   the module's workspace-relative path (no extension). Use `addBarrelExport(tree, barrelPath,
@@ -49,7 +53,10 @@ statement)` for any other export statement. Neither sorts or formats, so run `fo
 - Before the PR, run the generator for real, not only as a dry run, and run what it made through the
   project's own checks. A spec with a fake upstream generator, and `--dry-run`, show file names. They
   don't show whether the generated project passes `nx test`, `nx lint` and `nx typecheck`, or how it
-  meets the workspace's existing targets and config. Do it in a throwaway worktree (see
+  meets the workspace's existing targets and config. A generator that wraps an upstream one also gets
+  three runs a spec with a fake upstream cannot give: rerun it after editing a generated file (is
+  the edit kept?), run it twice and read the barrel (is an export added twice?), and pass options
+  that conflict (does `name` agree with the last segment of `path`?). Do all of this in a throwaway worktree (see
   `commit-push-pr`, "Before you start"): generate one project of each type the generator makes, run
   `nx run-many -t test lint typecheck -p {projects}` (and `build` for a buildable one), and read the diff
   of `nx.json`, `package.json` and `tsconfig.base.json`, which an upstream generator may have written
