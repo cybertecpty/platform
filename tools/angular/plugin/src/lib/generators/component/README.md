@@ -16,7 +16,8 @@ The generator:
 4. Runs the `@nx/angular` component generator, with the component's files in the library's
    `src/lib` folder: in `components/{name}` unless `--path` says otherwise.
 5. Adds the component to the library's `index.ts`, once, unless `--export=false` or the component
-   has a default export.
+   has a default export. A component that is not standalone is exported by the `@nx/angular`
+   generator instead.
 6. Formats the files, unless `--skipFormat` is set.
 
 Components are standalone and get an `.scss` style file by default. The change detection strategy is
@@ -36,7 +37,8 @@ nx g @cybertecpty/angular-plugin:ng-comp {name} --project={library}
   It must be a `core`, `feature` or `ui` library.
 - `path` — the folder to create the component in, relative to the library's `src/lib` folder. The
   files go directly in it, so the default `components/{name}` gives
-  `components/{name}/{name}.ts`. The component is always named by `name`.
+  `components/{name}/{name}.ts`. The component is always named by `name`. The folder must be inside
+  `src/lib`.
 - `prefix` — the prefix of the generated selector.
 - `selector` — the full selector, instead of one built from the prefix and name.
 - `skipSelector` — generate no selector. Defaults to `false`.
@@ -56,7 +58,9 @@ nx g @cybertecpty/angular-plugin:ng-comp {name} --project={library}
 - `module` — the NgModule that declares the component. Only for a non-standalone component.
 - `skipImport` — do not import the component into its NgModule. Defaults to `false`.
 - `export` — export the component from the library's entry point (`index.ts`). Defaults to `true`.
-  A component with a default export is not exported from it.
+  A component with a default export is not exported from it. For a component that is not
+  standalone, the `@nx/angular` generator does the exporting, and also lists it in the NgModule's
+  `exports`.
 - `exportDefault` — use a default export, not a named one. Defaults to `false`.
 - `skipTests` — do not create a `spec.ts` file. Defaults to `false`.
 - `skipFormat` — skip formatting the generated files. Defaults to `false`.

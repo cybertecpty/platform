@@ -42,7 +42,7 @@ export async function ngCompGenerator(
 
   await nxComponentGenerator(tree, normalizeOptions(directory, rawOptions));
 
-  if (rawOptions.export !== false && !rawOptions.exportDefault) {
+  if (!exportsThroughNx(rawOptions) && rawOptions.export !== false && !rawOptions.exportDefault) {
     addProjectExport(tree, projectConfig, joinPathFragments(directory, fileName));
   }
 
@@ -65,7 +65,7 @@ function assertValidProject(projectConfig: ProjectConfiguration): void {
     throw new Error(
       `The project "${projectConfig.name}" is not a valid project type for this generator. Expected one of: ${validProjectTypes.join(
         ', '
-      )}, but instead has type "${projectType}".`
+      )}, but instead has ${projectType ? `type "${projectType}"` : 'no type tag'}.`
     );
   }
 }
@@ -78,10 +78,19 @@ function componentDirectory(
   projectConfig: ProjectConfiguration,
   rawOptions: NgCompGeneratorOptions
 ): string {
-  return joinPathFragments(
-    projectSrcLibPath(projectConfig),
+  const projectSrcLib = projectSrcLibPath(projectConfig);
+  const directory = joinPathFragments(
+    projectSrcLib,
     rawOptions.path ?? joinPathFragments('components', rawOptions.name)
   );
+
+  if (directory !== projectSrcLib && !directory.startsWith(`${projectSrcLib}/`)) {
+    throw new Error(
+      `The path "${rawOptions.path}" is outside the src/lib folder of the project "${projectConfig.name}".`
+    );
+  }
+
+  return directory;
 }
 
 /**
@@ -90,6 +99,15 @@ function componentDirectory(
  */
 function componentFileName(rawOptions: NgCompGeneratorOptions): string {
   return rawOptions.type ? `${rawOptions.name}.${rawOptions.type}` : rawOptions.name;
+}
+
+/**
+ * Whether the `@nx/angular` component generator does the exporting. It must for a component that is
+ * not standalone: it also lists the component in its NgModule's `exports`, which this generator
+ * does not.
+ */
+function exportsThroughNx(rawOptions: NgCompGeneratorOptions): boolean {
+  return rawOptions.standalone === false;
 }
 
 /**
@@ -103,7 +121,7 @@ function normalizeOptions(
 ): NormalizedNgCompGeneratorOptions {
   return {
     ...rawOptions,
-    export: false,
+    export: exportsThroughNx(rawOptions) ? rawOptions.export : false,
     path: joinPathFragments(directory, rawOptions.name),
     skipFormat: true
   };

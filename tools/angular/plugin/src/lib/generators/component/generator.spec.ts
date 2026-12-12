@@ -54,7 +54,7 @@ describe('ngCompGenerator', () => {
 
   it.each([
     ['an app project', ['type:app'], 'type "app"'],
-    ['a project with no type', [], 'type "undefined"']
+    ['a project with no type', [], 'no type tag']
   ])('rejects %s and generates nothing', async (_label, tags, message) => {
     tree = createTreeWithEmptyWorkspace();
     addProject(tree, tags);
@@ -142,6 +142,24 @@ describe('ngCompGenerator', () => {
     expect(tree.read(BARREL, 'utf-8')).toBe(
       "export * from './lib/components/book-card/book-card.component';\n"
     );
+  });
+
+  it.each(['../other/src/lib/x', '../../../../outside'])(
+    'rejects the path "%s" outside the project src/lib folder and generates nothing',
+    async path => {
+      await expect(generate({ path })).rejects.toThrow('outside the src/lib folder');
+      expect(componentGeneratorMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it('leaves the export to the Nx component generator for a component that is not standalone', async () => {
+    await generate({ standalone: false, export: true });
+
+    expect(componentGeneratorMock).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ export: true })
+    );
+    expect(tree.exists(BARREL)).toBe(false);
   });
 
   it('leaves the Nx component generator to export nothing, so the barrel gets one line', async () => {
