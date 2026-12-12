@@ -9,6 +9,13 @@ wraps the `@nx/angular` generators and applies the naming, directory, tag and te
 Each generator's folder under `src/lib/generators/` has its own `README.md` with the full list of
 options.
 
+- [`ng-comp`](src/lib/generators/component/README.md): create an Angular component in a `core`,
+  `feature` or `ui` library, under its `src/lib` folder, wrapping `@nx/angular:component`.
+
+  ```sh
+  pnpm nx g @cybertecpty/angular-plugin:ng-comp {name} --project={library}
+  ```
+
 - [`ng-lib`](src/lib/generators/library/README.md): create an Angular library (`core`,
   `data-access`, `feature`, `ui`, `testing` or `utils`) under
   `libs/<domain>[/<subdomain>...]/[<group>/]<type>` (or `apps/<app>/...` with `--app`, ADR 0023),

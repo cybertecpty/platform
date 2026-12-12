@@ -1,16 +1,110 @@
-import { formatFiles, logger, type Tree } from '@nx/devkit';
-import type { NgCompGeneratorOptions } from './schema';
+import type { NxProjectLibType } from '@cybertecpty/nx-types';
+import {
+  addProjectExport,
+  assertFilesAbsent,
+  assertValidName,
+  getProjectType,
+  isProjectOfType,
+  projectSrcLibPath
+} from '@cybertecpty/nx-utils';
+import { componentGenerator as nxComponentGenerator } from '@nx/angular/generators';
+import {
+  formatFiles,
+  joinPathFragments,
+  readProjectConfiguration,
+  type ProjectConfiguration,
+  type Tree
+} from '@nx/devkit';
+import type { NgCompGeneratorOptions, NormalizedNgCompGeneratorOptions } from './schema';
 
 /**
- * TODO: describe what the `ng-comp` generator scaffolds.
+ * Creates an Angular component in a `core`, `feature` or `ui` library by running the `@nx/angular`
+ * component generator, in the folder `path` names under the library's `src/lib` (`components/{name}`
+ * by default), and exports it from the library's barrel unless `export` is false. A component with
+ * a default export is not added to the barrel, because `export *` does not re-export a default.
+ * Throws, and writes nothing, when `name` is not kebab-case starting with a letter, the project is
+ * of another type, or the component's file already exists.
  */
 export async function ngCompGenerator(
   tree: Tree,
   rawOptions: NgCompGeneratorOptions
 ): Promise<void> {
-  logger.info(`TODO: implement the "${rawOptions.name}" generator`);
+  assertValidName(rawOptions.name);
 
-  await formatFiles(tree);
+  const projectConfig = readProjectConfiguration(tree, rawOptions.project);
+
+  assertValidProject(projectConfig);
+
+  const directory = componentDirectory(projectConfig, rawOptions);
+  const fileName = componentFileName(rawOptions);
+
+  assertFilesAbsent(tree, directory, fileName);
+
+  await nxComponentGenerator(tree, normalizeOptions(directory, rawOptions));
+
+  if (rawOptions.export !== false && !rawOptions.exportDefault) {
+    addProjectExport(tree, projectConfig, joinPathFragments(directory, fileName));
+  }
+
+  if (!rawOptions.skipFormat) {
+    await formatFiles(tree);
+  }
 }
 
 export default ngCompGenerator;
+
+/**
+ * Ensures that the project is of a valid type for this generator. Throws an error if not.
+ */
+function assertValidProject(projectConfig: ProjectConfiguration): void {
+  const validProjectTypes: NxProjectLibType[] = ['core', 'feature', 'ui'];
+
+  if (!validProjectTypes.some(type => isProjectOfType(projectConfig, type))) {
+    const projectType = getProjectType(projectConfig);
+
+    throw new Error(
+      `The project "${projectConfig.name}" is not a valid project type for this generator. Expected one of: ${validProjectTypes.join(
+        ', '
+      )}, but instead has type "${projectType}".`
+    );
+  }
+}
+
+/**
+ * The folder the component's files go in: `path` under the library's `src/lib`, or
+ * `components/{name}` when there is none.
+ */
+function componentDirectory(
+  projectConfig: ProjectConfiguration,
+  rawOptions: NgCompGeneratorOptions
+): string {
+  return joinPathFragments(
+    projectSrcLibPath(projectConfig),
+    rawOptions.path ?? joinPathFragments('components', rawOptions.name)
+  );
+}
+
+/**
+ * The component's file name without its extension: `{name}`, or `{name}.{type}` when a `type` is
+ * given.
+ */
+function componentFileName(rawOptions: NgCompGeneratorOptions): string {
+  return rawOptions.type ? `${rawOptions.name}.${rawOptions.type}` : rawOptions.name;
+}
+
+/**
+ * The options for the `@nx/angular` component generator. Its `path` is the component's file path
+ * without an extension, so it ends in the name. It neither formats nor exports: this generator does
+ * both, so the files are formatted once and an export is never added twice.
+ */
+function normalizeOptions(
+  directory: string,
+  rawOptions: NgCompGeneratorOptions
+): NormalizedNgCompGeneratorOptions {
+  return {
+    ...rawOptions,
+    export: false,
+    path: joinPathFragments(directory, rawOptions.name),
+    skipFormat: true
+  };
+}
