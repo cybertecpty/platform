@@ -38,6 +38,7 @@
     "astro": "^7.3.4",
     "debug": "^4.4.3",
     "lodash-es": "^4.18.1",
+    "rxjs": "^7.8.2",
     "sharp": "^0.35.4",
     "tar": "^7.5.22",
     "zod": "^4.5.4"
@@ -59,6 +60,7 @@
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.7.2",
+    "@faker-js/faker": "^10.6.0",
     "@ngrx/eslint-plugin": "^22.0.0",
     "@nx/angular": "23.1.1",
     "@nx/devkit": "23.1.1",
