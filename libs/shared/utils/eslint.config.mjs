@@ -10,7 +10,10 @@ export default [
         {
           ignoredFiles: [
             '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
-            '{projectRoot}/vitest.config.{js,cjs,mjs,ts,cts,mts}'
+            '{projectRoot}/vitest.config.{js,cjs,mjs,ts,cts,mts}',
+            // Type-level test fixtures are not part of the build output; their
+            // dev-only imports (expect-type) don't belong in `dependencies`.
+            '{projectRoot}/src/**/*.test-d.ts'
           ]
         }
       ]
