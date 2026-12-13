@@ -17,7 +17,13 @@ export const PLATFORM_USER_AGENT = new InjectionToken<string>('PLATFORM_USER_AGE
  * user agent is taken from the `navigator.userAgent` property. On the server platform,
  * the user agent should be provided using the `PLATFORM_USER_AGENT` injection token.
  * See comments for the providePlatformUserAgent function for instructions
- * on how to set this up for server-side rendering (SSR) applications.
+ * on how to set this up for server-side rendering (SSR) applications. Without
+ * that provider the server user agent is empty, so every detection flag is false.
+ *
+ * Flags are computed from the request header on the server and from the browser
+ * on the client, so they can differ between the two (for example an iPad in
+ * desktop mode). Use them in the browser, or behind `isBrowser()`, rather than
+ * to shape server-rendered markup, to avoid hydration mismatches.
  *
  * Example usage:
  *
@@ -124,7 +130,7 @@ export class Platform {
 
   /**
    * Whether the current user agent is Safari.
-   * Note that this excludes Chrome, Edge, Opera and Android browsers.
+   * Note that this excludes Chrome, Edge, Opera, Firefox on iOS and Android browsers.
    */
   readonly isSafari = computed(() => {
     const ua = this.userAgent();

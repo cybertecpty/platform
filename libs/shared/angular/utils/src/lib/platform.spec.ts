@@ -31,7 +31,7 @@ function setup(providers: Provider[] = []) {
   return TestBed.inject(Platform);
 }
 
-describe('PlatformService', () => {
+describe('Platform', () => {
   // Reset any navigator changes between tests
   afterEach(() => {
     // Restore to a benign default
@@ -226,6 +226,13 @@ describe('PlatformService', () => {
       expect(svc.isAndroid()).toBe(true);
       expect(svc.isMobile()).toBe(true);
       expect(svc.platformLabel()).toBe('android');
+    });
+
+    it('setUserAgent() lowercases the user agent', () => {
+      const svc = setup([{ provide: PLATFORM_ID, useValue: 'browser' }]);
+      svc.setUserAgent('ANDROID');
+      expect(svc.userAgent()).toBe('android');
+      expect(svc.isAndroid()).toBe(true);
     });
 
     it('detects Firefox', () => {
