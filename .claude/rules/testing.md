@@ -106,3 +106,8 @@ defaults. Loads when working on specs, test artifacts, `type:testing` libs, or V
   without type-checking and `build` excludes `*.spec.ts`, so a spec-only type error (a bad
   cast, a `never`-typed arg) slips through both. `.claude/rules/project-config.md` covers
   the `typecheck` stub every project needs.
+- **A lib's first `*.test-d.ts` needs wiring.** Add `src/**/*.test-d.ts` to its
+  `tsconfig.spec.json` `include` (the `typecheck` target only checks type tests listed there), and
+  add `{projectRoot}/src/**/*.test-d.ts` to the `ignoredFiles` of its `@nx/dependency-checks`
+  block in `eslint.config.mjs`, or lint demands `expect-type` in the lib's `dependencies`. Import
+  `expectTypeOf` from `expect-type`. `libs/shared/types` is the model.
