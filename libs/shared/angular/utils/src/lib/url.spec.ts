@@ -48,6 +48,10 @@ describe('Url', () => {
     expect(service).toBeTruthy();
   });
 
+  afterEach(() => {
+    vitest.restoreAllMocks();
+  });
+
   describe('buildUrl', () => {
     it('returns an absolute URL for a route string', () => {
       const service = setup();
@@ -80,6 +84,15 @@ describe('Url', () => {
       expect(routerMock.createUrlTree).toHaveBeenCalledWith(['teams', 'alpha'], extras);
       expect(routerMock.serializeUrl).toHaveBeenCalledWith(urlTree);
     });
+
+    it.each(['//evil.example.test/phish', 'https://evil.example.test/phish'])(
+      'throws when the route string %s resolves to another origin',
+      route => {
+        const service = setup();
+
+        expect(() => service.buildUrl(route)).toThrow('does not resolve to the current origin');
+      }
+    );
 
     it('omits the port segment when the current location has no port', () => {
       const service = setup({ origin: 'https://app.example.test' });
@@ -131,7 +144,7 @@ describe('Url', () => {
       expect(
         service.toNavigationRoute('https://app.example.test:4200/teams/alpha?debug=true#members')
       ).toEqual({
-        linkParams: ['/teams/alpha'],
+        linkParams: ['/', 'teams', 'alpha'],
         fragment: 'members',
         queryParams: { debug: 'true' }
       });
@@ -142,7 +155,31 @@ describe('Url', () => {
 
       expect(
         service.toNavigationRoute(new URL('https://app.example.test:4200/teams/alpha'))
-      ).toEqual({ linkParams: ['/teams/alpha'], fragment: undefined, queryParams: {} });
+      ).toEqual({ linkParams: ['/', 'teams', 'alpha'], fragment: undefined, queryParams: {} });
+    });
+
+    it('decodes path segments so the router does not encode them twice', () => {
+      const service = setup();
+
+      expect(
+        service.toNavigationRoute('https://app.example.test:4200/teams/my%20team/a%2Fb')?.linkParams
+      ).toEqual(['/', 'teams', 'my team', 'a/b']);
+    });
+
+    it('keeps a malformed percent escape as written', () => {
+      const service = setup();
+
+      expect(
+        service.toNavigationRoute('https://app.example.test:4200/teams/100%')?.linkParams
+      ).toEqual(['/', 'teams', '100%']);
+    });
+
+    it('returns only the root link param for the root path', () => {
+      const service = setup();
+
+      expect(service.toNavigationRoute('https://app.example.test:4200/')?.linkParams).toEqual([
+        '/'
+      ]);
     });
 
     it.each(['https://other.example.test:4200/login', '/teams/alpha', 'not a url'])(

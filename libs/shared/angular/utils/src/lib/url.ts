@@ -20,7 +20,8 @@ export class Url {
   readonly #origin = this.#document.location.origin;
 
   /**
-   * Builds an absolute URL from either a route string or Angular router link parameters.
+   * Builds an absolute URL on the current origin from either a route string or Angular router link parameters.
+   * @throws When a route string is absolute or protocol-relative and resolves to a different origin.
    */
   buildUrl(route: string): URL;
   buildUrl(linkParams: Array<string>, extras?: NavigationExtras): URL;
@@ -28,8 +29,13 @@ export class Url {
     const route = isString(routeOrLinkParams)
       ? routeOrLinkParams
       : this.#router.serializeUrl(this.#router.createUrlTree(routeOrLinkParams, extras));
+    const url = new URL(route, `${this.#origin}/`);
 
-    return new URL(route, `${this.#origin}/`);
+    if (url.origin !== this.#origin) {
+      throw new Error(`Route "${route}" does not resolve to the current origin`);
+    }
+
+    return url;
   }
 
   /**
@@ -58,10 +64,22 @@ export class Url {
     const { pathname, searchParams, hash } = normalizedUrl;
 
     return {
-      linkParams: [pathname],
+      linkParams: ['/', ...pathname.split('/').filter(Boolean).map(this.#decodeSegment)],
       fragment: hash ? hash.substring(1) : undefined,
       queryParams: convertUrlSearchParamsToRecord(searchParams)
     };
+  }
+
+  /**
+   * Decodes one percent-encoded path segment, because the router encodes link params itself.
+   * A malformed escape is kept as written.
+   */
+  #decodeSegment(segment: string): string {
+    try {
+      return decodeURIComponent(segment);
+    } catch {
+      return segment;
+    }
   }
 
   /**
