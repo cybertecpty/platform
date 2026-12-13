@@ -34,6 +34,19 @@ production only `warn` and `error` are logged until enabled through `localStorag
   and fragment included, so a transport that leaves the device must strip sensitive parameters
   itself.
 
+## Platform user agent
+
+On the server, `Platform` in `angular-utils` reads the request's user agent. Add
+`providePlatformUserAgent` to the providers of the SSR application's `app.config.server.ts`:
+
+```ts
+export const serverConfig = mergeApplicationConfig(appConfig, {
+  providers: [providePlatformUserAgent()]
+});
+```
+
+It supplies the `user-agent` request header on the server and an empty string in the browser.
+
 ## Running unit tests
 
 Run `nx test angular-core` to execute the unit tests via [Vitest](https://vitest.dev/).

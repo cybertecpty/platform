@@ -43,6 +43,35 @@ export const checkoutRoutes: Routes = [
 style of `provideRouter(routes, ...withX())`. `mapFeaturesToProviders` flattens a list of features
 into one provider list.
 
+## Platform
+
+`Platform` reports where the app runs: `isBrowser` and `isServer`, the lower-cased `userAgent`, and
+`isAndroid`, `isIOS`, `isChrome`, `isEdge`, `isFirefox` and `isSafari`, plus `isMobile`, `isDesktop`
+and a `platformLabel` (`server`, `ios`, `android` or `browser`). `setUserAgent()` overrides the user
+agent, mainly for tests, and is the only way to change it.
+
+```ts
+private readonly platform = inject(Platform);
+```
+
+- **SSR needs a provider.** On the server the user agent comes from `PLATFORM_USER_AGENT`, which
+  defaults to an empty string, so every detection flag is false until the application registers
+  `providePlatformUserAgent` from `angular-core`.
+- **Server and browser can disagree.** An iPad in desktop mode sends a Macintosh user agent, and only
+  the browser's touch-point count tells it apart, so `isIOS` is false for it on the server. Use the
+  flags in the browser, or behind `isBrowser()`, rather than to shape server-rendered markup, to
+  avoid hydration mismatches.
+
+## Url
+
+`Url` builds and checks same-origin URLs:
+
+- `buildUrl` returns an absolute `URL` on the current origin from a route string or router link
+  parameters. It throws when a route string resolves to another origin.
+- `isFullUrl` is true for an absolute URL on the current origin.
+- `toNavigationRoute` turns a same-origin absolute URL into link parameters, fragment and query
+  parameters for the router. It returns `null` and logs a warning for anything else.
+
 ## Running unit tests
 
 Run `nx test angular-utils` to execute the unit tests via [Vitest](https://vitest.dev/).
