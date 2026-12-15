@@ -1,4 +1,5 @@
 import { gitLocalUserEmail, gitLocalUserName } from '@cybertecpty/git-utils';
+import { UNKNOWN_RELEASE_AUTHOR } from '@cybertecpty/types';
 import * as devkit from '@nx/devkit';
 import { addProjectConfiguration, readJson, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
@@ -185,14 +186,16 @@ describe('releaseManifestGenerator', () => {
       );
     });
 
-    it('omits the author key entirely when no name resolves and none is given', async () => {
+    it('falls back to `Unknown` when no name resolves and none is given', async () => {
       gitLocalUserNameMock.mockResolvedValue('');
       gitLocalUserEmailMock.mockResolvedValue('');
       seedLib(tree);
 
       await run(tree, { project: 'shared-thing' });
 
-      expect(readJson(tree, `${LIB_ROOT}/release-manifest.json`)).not.toHaveProperty('author');
+      expect(readJson(tree, `${LIB_ROOT}/release-manifest.json`).author).toBe(
+        UNKNOWN_RELEASE_AUTHOR
+      );
     });
   });
 

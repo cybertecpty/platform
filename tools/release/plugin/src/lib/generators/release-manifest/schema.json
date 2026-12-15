@@ -47,7 +47,7 @@
     },
     "author": {
       "type": "string",
-      "description": "Release author. Defaults to `<git user name> (<git user email>)`, dropping the email when it is not configured. Omitted from the manifest entirely when no name can be resolved."
+      "description": "Release author. Defaults to `<git user name> (<git user email>)` (the email is dropped when it is not configured) or 'Unknown' when no name could be resolved and none was supplied."
     },
     "dirPath": {
       "type": "string",

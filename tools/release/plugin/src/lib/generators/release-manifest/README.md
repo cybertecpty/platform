@@ -8,12 +8,12 @@ alongside the built output.
 - Resolves the target project from the workspace configuration (errors if it does not exist).
 - Validates `version` as a semantic version and `releaseDate` as a parseable date **before** writing
   anything.
-- Writes a `release-manifest.json` containing `author` (optional), `project`, `releaseDate`,
+- Writes a `release-manifest.json` containing `author`, `project`, `releaseDate`,
   `sourceCommit`, and `version`, with the keys in alphabetical order.
 - Writes the file at the project root. `--dirPath` moves it elsewhere within the project (a `..`
   segment is rejected).
 - Defaults `author` to `<git user name> (<git user email>)`, dropping the email when it is not
-  configured. The whole key is omitted when no name can be resolved and `--author` is not given.
+  configured. Falls back to `Unknown` when no name can be resolved and `--author` is not given.
 - Normalizes `releaseDate` to an ISO 8601 UTC string. Defaults to the current time.
 - Overwrites an existing `release-manifest.json` without prompting.
 - Formats generated files unless `--skipFormat` is passed.
@@ -41,10 +41,10 @@ pnpm nx g @cybertecpty/release-plugin:release-manifest <project> <version> --sou
 }
 ```
 
-`author` is `<git user name> (<git user email>)` (email dropped when unset); it is absent when no
+`author` is `<git user name> (<git user email>)` (email dropped when unset); it is `Unknown` when no
 name resolves.
 
-The file's shape is the `ReleaseManifest` interface exported from
+The file's shape is the `ReleaseManifest` schema and type exported from
 [`@cybertecpty/types`](../../../../../../../libs/shared/types/src/lib/release.ts) — apps and
 libraries that read the manifest at runtime should import it from there.
 
