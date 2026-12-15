@@ -1,5 +1,5 @@
 import { gitLocalUserEmail, gitLocalUserName } from '@cybertecpty/git-utils';
-import type { ReleaseManifest } from '@cybertecpty/types';
+import { type ReleaseManifest, UNKNOWN_RELEASE_AUTHOR } from '@cybertecpty/types';
 import {
   formatFiles,
   joinPathFragments,
@@ -46,7 +46,7 @@ export async function releaseManifestGenerator(
   const manifestPath = joinPathFragments(manifestDir, MANIFEST_FILENAME);
 
   const manifest: ReleaseManifest = {
-    ...(author === '' ? {} : { author }),
+    author,
     project,
     releaseDate,
     sourceCommit,
@@ -88,7 +88,7 @@ function normalizeReleaseDate(input: string | undefined): string {
  * - an explicit non-empty `--author` wins;
  * - otherwise `<git user name> (<git user email>)`, dropping the parenthesized
  *   email when it is not configured;
- * - returns `''` when no name can be resolved, so the caller omits the key.
+ * - or `UNKNOWN_RELEASE_AUTHOR` if a Git user name couldn't be resolved.
  */
 async function resolveAuthor(explicit: string | undefined): Promise<string> {
   if (explicit !== undefined && explicit !== '') {
@@ -98,7 +98,7 @@ async function resolveAuthor(explicit: string | undefined): Promise<string> {
   const name = (await gitLocalUserName()).trim();
 
   if (name === '') {
-    return '';
+    return UNKNOWN_RELEASE_AUTHOR;
   }
 
   const email = (await gitLocalUserEmail()).trim();

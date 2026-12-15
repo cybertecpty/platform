@@ -1,8 +1,8 @@
 export interface ReleaseManifestGeneratorOptions {
   /**
-   * Release author. Defaults to `<git user name> (<git user email>)`, dropping
-   * the email when it is not configured. When no name resolves, the `author`
-   * key is omitted from the manifest.
+   * Release author. Defaults to `<git user name> (<git user email>)` (the email
+   * is dropped when it is not configured) or 'Unknown' when no name could be
+   * resolved and none was supplied.
    */
   author?: string;
   /**
