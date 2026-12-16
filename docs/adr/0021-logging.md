@@ -172,3 +172,9 @@ unchanged.
 - **Scope.** Only top-level state fields are matched, by name. A nested secret needs its own
   top-level field to omit, or the whole parent omitted. A message logged straight through `Logger`
   is still written as given.
+
+## Amendment (2026-12-16): the NgRx libs folded into the Angular libs
+
+`withEventsLogging` now lives in `angular-core` and `withStateLogger` in `angular-utils`, and the
+`ngrx-core` and `ngrx-utils` projects no longer exist. Read the `ngrx-core` and `ngrx-utils`
+mentions above as those two libs. Nothing else in this ADR changes.
