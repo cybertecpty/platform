@@ -133,11 +133,11 @@ type depend on, `type:ui` included). The library is not buildable: consumers com
 
 - Status: accepted
 - Deciders: djmcg
-- Implemented by: issue #398 (`withStateLogger` in `angular-utils`, `withEventsLogging` in `angular-core`)
+- Implemented by: issue #398 (`withStateLogger` in `ngrx-utils`, `withEventsLogging` in `ngrx-core`)
 
 `provideLogger` in `@cybertecpty/angular-core` takes features that change how the root `Logger`
 behaves (`withLoggerTransports`, `withRouterEventsLogging`). A feature in another lib, such as
-`withEventsLogging`, has to plug into it too.
+`withEventsLogging` in `ngrx-core`, has to plug into it too.
 
 ### Considered options
 
@@ -149,7 +149,7 @@ behaves (`withLoggerTransports`, `withRouterEventsLogging`). A feature in anothe
    `LoggerFeature<string>` is structurally identical to `AngularProviderFeature<string>` and checks
    nothing unless it carries a marker, which each feature then has to declare.
 3. **A union of every logger feature, as `LoggerFeatures` was.** Rejected: `angular-core` cannot
-   name a feature from another lib without a dependency cycle.
+   name a feature in `ngrx-core` without a dependency cycle.
 
 ### Consequences
 
@@ -176,6 +176,5 @@ unchanged.
 ## Amendment (2026-12-16): the NgRx libs folded into the Angular libs
 
 `withEventsLogging` now lives in `angular-core` and `withStateLogger` in `angular-utils`, and the
-`ngrx-core` and `ngrx-utils` projects no longer exist. Nothing else in this ADR changes. The
-dependency-cycle reason for rejecting option 3 above no longer applies, because every feature now
-sits in `angular-core` or `angular-utils`; the chosen option still stands.
+`ngrx-core` and `ngrx-utils` projects no longer exist. Read the `ngrx-core` and `ngrx-utils`
+mentions above as those two libs. Nothing else in this ADR changes.
