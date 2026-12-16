@@ -462,6 +462,11 @@ diagnosed), and a `rm -rf` of the source after the failed move deleted tracked f
 The generator does not update `.csproj` relative `ProjectReference` paths, `Platform.slnx`, proxy
 configs or docs. Edit those by hand, then run `dotnet restore`.
 
+To fold one project into another instead, `git mv` the source files into the target project, then
+retire the emptied project with `pnpm exec nx g @nx/workspace:remove {name}` (dry-run it first with
+`--dry-run`). It deletes the project folder and its `tsconfig.base.json` path alias, so neither is
+edited by hand.
+
 ### Formatting
 
 Run `nx format:write --files={paths}` after editing, and actually run it before
