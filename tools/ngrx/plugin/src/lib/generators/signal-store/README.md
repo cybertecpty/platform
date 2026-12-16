@@ -7,7 +7,7 @@ The store file is named for the store (`book-search` becomes `book-search-store.
 - a state type, empty for you to fill in, and its initial state,
 - an event group for the store, with no events yet,
 - the `signalStore(...)` itself, provided in root and logging its state changes with
-  `withStateLogger` from `@cybertecpty/ngrx-utils`.
+  `withStateLogger` from `@cybertecpty/angular-utils`.
 
 The spec injects the store and checks it exists. Both files go in the `lib` folder of the project's
 source root, under `--directory`.

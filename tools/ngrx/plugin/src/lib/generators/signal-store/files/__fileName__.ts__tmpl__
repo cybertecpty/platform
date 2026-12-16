@@ -1,7 +1,7 @@
 import { signalStore, withState } from '@ngrx/signals';<% if (addEntities) { %>
 import { withEntities } from '@ngrx/signals/entities';<% } %><% if (!skipEvents) { %>
 import { eventGroup } from '@ngrx/signals/events';<% } %><% if (!skipLogger) { %>
-import { withStateLogger } from '@cybertecpty/ngrx-utils';<% } %>
+import { withStateLogger } from '@cybertecpty/angular-utils';<% } %>
 <% if (addEntities) { %>
 export interface <%= className %>Entity {
   id: string;

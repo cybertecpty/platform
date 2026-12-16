@@ -55,7 +55,7 @@ describe('signalStoreGenerator', () => {
     const store = tree.read(`${STORE_DIR}/book-search-store.ts`, 'utf-8');
 
     expect(store).toContain("{ providedIn: 'root' }");
-    expect(store).toContain("import { withStateLogger } from '@cybertecpty/ngrx-utils'");
+    expect(store).toContain("import { withStateLogger } from '@cybertecpty/angular-utils'");
     expect(store).toContain("withStateLogger('BookSearchStore')");
   });
 

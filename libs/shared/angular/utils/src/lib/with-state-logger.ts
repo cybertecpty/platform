@@ -1,5 +1,5 @@
-import { injectLogger } from '@cybertecpty/angular-utils';
 import { getState, signalStoreFeature, watchState, withHooks } from '@ngrx/signals';
+import { injectLogger } from './inject-logger';
 
 /** Replaces the value of a masked state field in the logged state. */
 const REDACTED = '[REDACTED]';
