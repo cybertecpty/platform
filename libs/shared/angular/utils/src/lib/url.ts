@@ -1,9 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Service, inject } from '@angular/core';
 import { type NavigationExtras, Router } from '@angular/router';
+import { injectLogger } from '@cybertecpty/angular-logging-utils';
 import { convertUrlSearchParamsToRecord } from '@cybertecpty/utils';
 import { isString } from 'lodash-es';
-import { injectLogger } from './inject-logger';
 
 export interface NavigationRoute {
   fragment?: string;

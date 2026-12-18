@@ -3,9 +3,17 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
+      "@cybertecpty/angular-config-core": ["./libs/shared/angular/config/core/src/index.ts"],
+      "@cybertecpty/angular-config-utils": ["./libs/shared/angular/config/utils/src/index.ts"],
       "@cybertecpty/angular-core": ["./libs/shared/angular/core/src/index.ts"],
+      "@cybertecpty/angular-logging-core": ["./libs/shared/angular/logging/core/src/index.ts"],
+      "@cybertecpty/angular-logging-testing": [
+        "./libs/shared/angular/logging/testing/src/index.ts"
+      ],
+      "@cybertecpty/angular-logging-utils": ["./libs/shared/angular/logging/utils/src/index.ts"],
+      "@cybertecpty/angular-platform-core": ["./libs/shared/angular/platform/core/src/index.ts"],
+      "@cybertecpty/angular-platform-utils": ["./libs/shared/angular/platform/utils/src/index.ts"],
       "@cybertecpty/angular-plugin": ["./tools/angular/plugin/src/index.ts"],
-      "@cybertecpty/angular-testing": ["./libs/shared/angular/testing/src/index.ts"],
       "@cybertecpty/angular-utils": ["./libs/shared/angular/utils/src/index.ts"],
       "@cybertecpty/azure-plugin": ["./tools/azure/plugin/src/index.ts"],
       "@cybertecpty/dotnet-plugin": ["./tools/dotnet/plugin/src/index.ts"],

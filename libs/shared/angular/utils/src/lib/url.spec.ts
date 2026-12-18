@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { NavigationExtras, Router, UrlTree } from '@angular/router';
-import { provideMockLogger } from '@cybertecpty/angular-testing';
+import { provideMockLogger } from '@cybertecpty/angular-logging-testing';
 import { Logger } from '@cybertecpty/logging-utils';
 import { Url } from './url';
 

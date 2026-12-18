@@ -1,0 +1,11 @@
+{
+  "name": "angular-platform-core",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/angular/platform/core/src",
+  "prefix": "ct",
+  "projectType": "library",
+  "tags": ["domain:shared", "platform:frontend", "type:core"],
+  "targets": {
+    "typecheck": {}
+  }
+}

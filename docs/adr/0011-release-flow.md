@@ -152,7 +152,7 @@ folder, which matters once an app's own project sits in a subfolder such as `app
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: issue #450 (`withReleaseManifest` in `angular-core`)
+- Implemented by: issue #450 (`withReleaseManifest` in `angular-config-core`)
 
 "Release manifest" above calls the file the project's own runtime source of truth. An Angular app
 now reads it that way: `withReleaseManifest()` fetches `/release-manifest.json` at startup,

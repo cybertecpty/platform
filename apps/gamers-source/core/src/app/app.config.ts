@@ -2,13 +2,12 @@ import type { ApplicationConfig } from '@angular/core';
 import { isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { provideAppConfig, withReleaseManifest } from '@cybertecpty/angular-config-core';
 import {
-  provideAppConfig,
   provideLogger,
-  withReleaseManifest,
   withRouterEventsLogging,
   withStoreEventsLogging
-} from '@cybertecpty/angular-core';
+} from '@cybertecpty/angular-logging-core';
 import { appRoutes } from './app.routes';
 
 export const appCode = 'GS';

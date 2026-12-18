@@ -782,3 +782,10 @@ A lib scaffolded with `--app` carries `app:<name>` as well as its `platform:`, `
 `domain:` tags. The matrix is unchanged: ownership cannot be a row, because a row is selected by the
 source project's tags and has no negation, so ADR 0023 enforces it by location with an ESLint import
 ban. Its `domain:` is a real domain, not the app's own, so a domain still does not mix apps and libs.
+
+## Amendment (2026-12-18): the shared Angular libs split into subgroups
+
+`angular-core`, `angular-utils` and `angular-testing` are split into `angular-logging-*`,
+`angular-config-*` and `angular-platform-*` libs under `libs/shared/angular/{name}/`, each tagged
+`domain:shared`, `platform:frontend` and its own `type:`. The 2026-11-23 amendment applies to each
+shared `core` lib. `angular-testing` no longer exists.

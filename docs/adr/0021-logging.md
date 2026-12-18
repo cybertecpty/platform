@@ -184,3 +184,10 @@ mentions above as those two libs. Nothing else in this ADR changes.
 `withEventsLogging` is now `withStoreEventsLogging`, so its name says which events it logs next to
 `withRouterEventsLogging`. Its `LoggerFeatureKind` member is `StoreEventsLogging`. Read every
 `withEventsLogging` above as `withStoreEventsLogging`. Nothing else in this ADR changes.
+
+## Amendment (2026-12-18): the logger libs split out of the Angular libs
+
+The logger code now lives in `angular-logging-core` (`provideLogger` and its features, including
+`withStoreEventsLogging`), `angular-logging-utils` (`injectLogger`, `withStateLogger`) and
+`angular-logging-testing` (`provideMockLogger`). Read `angular-core` and `angular-utils` above as
+those libs. Nothing else in this ADR changes.
