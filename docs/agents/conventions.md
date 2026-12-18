@@ -564,7 +564,9 @@ name (§2).
 - **A green `pnpm verify` served from the Nx cache proves nothing about a command that only runs on
   a cache miss.** After changing something Nx runs as a task's command (an MSBuild hook, a target,
   an executor), run the affected targets with `--skip-nx-cache` before pushing. CI starts cold: the
-  #221 build hook passed `verify` locally and failed in CI as a recursive Nx task.
+  #221 build hook passed `verify` locally and failed in CI as a recursive Nx task. `pnpm verify`
+  also skips `e2e` and `lighthouse`, which CI runs, so for an app with an `-e2e` project run
+  `pnpm exec nx e2e {app}-e2e --skip-nx-cache` (and `lighthouse`, if it has one) before pushing.
 - **Nx caches a failed run of a flaky task and replays it.** After a one-off failure (a timeout
   under load) a rerun of `pnpm verify` reports `Nx detected a flaky task` and fails in seconds
   with 100% cache hits, even though the task passes alone. A `--skip-nx-cache` pass does not clear
