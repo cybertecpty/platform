@@ -1,4 +1,5 @@
-import { inject, provideAppInitializer } from '@angular/core';
+import { DOCUMENT, isPlatformServer } from '@angular/common';
+import { inject, PLATFORM_ID, provideAppInitializer } from '@angular/core';
 import { AppConfigStore } from '@cybertecpty/angular-config-utils';
 import { Logger } from '@cybertecpty/logging-utils';
 import { ReleaseManifest } from '@cybertecpty/types';
@@ -10,9 +11,10 @@ export type ReleaseManifestFeature = AppConfigFeature<AppConfigFeatureKind.Relea
 const RELEASE_MANIFEST_TIMEOUT_MS = 5000;
 
 /**
- * Loads `/release-manifest.json` at startup into the app config's `release`. A manifest that is
+ * Loads `release-manifest.json` at startup into the app config's `release`, resolved against the
+ * document's base URL so an app served under a sub-path finds its own manifest. A manifest that is
  * missing, unreachable or invalid leaves `release` as `null` and logs a warning when a `Logger`
- * is provided, so a version lookup never blocks bootstrap.
+ * is provided, so a version lookup never blocks bootstrap. The server platform makes no request.
  */
 export function withReleaseManifest(): ReleaseManifestFeature {
   return {
@@ -21,10 +23,16 @@ export function withReleaseManifest(): ReleaseManifestFeature {
       provideAppInitializer(async () => {
         // `inject` only works before the first `await`.
         const appConfigStore = inject(AppConfigStore);
+        const document = inject(DOCUMENT);
+        const isServer = isPlatformServer(inject(PLATFORM_ID));
         const logger = inject(Logger, { optional: true })?.extendScope('release-manifest');
 
+        if (isServer) {
+          return;
+        }
+
         try {
-          const response = await fetch('/release-manifest.json', {
+          const response = await fetch(new URL('release-manifest.json', document.baseURI).href, {
             cache: 'no-store',
             signal: AbortSignal.timeout(RELEASE_MANIFEST_TIMEOUT_MS)
           });

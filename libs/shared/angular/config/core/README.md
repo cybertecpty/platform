@@ -36,16 +36,18 @@ export const appConfig: ApplicationConfig = {
 
 ## Features
 
-| Feature                 | Effect                                                      |
-| ----------------------- | ----------------------------------------------------------- |
-| `withReleaseManifest()` | Loads `/release-manifest.json` into the config's `release`. |
+| Feature                 | Effect                                                     |
+| ----------------------- | ---------------------------------------------------------- |
+| `withReleaseManifest()` | Loads `release-manifest.json` into the config's `release`. |
 
-- **`withReleaseManifest`** fetches the manifest at startup, bypassing the HTTP cache. A manifest
+- **`withReleaseManifest`** fetches the manifest at startup, bypassing the HTTP cache. It reads
+  `release-manifest.json` relative to the document's `<base href>`, so an app served under a
+  sub-path finds its own manifest. On the server platform it makes no request. A manifest
   that is missing, unreachable, invalid or slower than five seconds leaves `release` as `null` and
   logs a warning when a `Logger` is provided. It never blocks startup.
 - **The app has to serve the manifest.** The `release` generator writes `release-manifest.json` at
   the project root, so add it to the build target's `assets`. A PWA also needs a `dataGroups` entry
-  for `/release-manifest.json` with the `freshness` strategy in `ngsw-config.json`, or the service
+  for `release-manifest.json` with the `freshness` strategy in `ngsw-config.json`, or the service
   worker can serve a stale version after an update.
 
 ## Running unit tests

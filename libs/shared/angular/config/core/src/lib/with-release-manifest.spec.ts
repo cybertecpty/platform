@@ -1,4 +1,4 @@
-import { ApplicationInitStatus, type Provider } from '@angular/core';
+import { ApplicationInitStatus, PLATFORM_ID, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppConfigStore } from '@cybertecpty/angular-config-utils';
 import { createMockLogger } from '@cybertecpty/logging-testing';
@@ -55,10 +55,41 @@ describe('withReleaseManifest', () => {
 
     await setUp();
 
-    expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/release-manifest.json', {
-      cache: 'no-store',
-      signal: expect.any(AbortSignal)
-    });
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      new URL('release-manifest.json', document.baseURI).href,
+      { cache: 'no-store', signal: expect.any(AbortSignal) }
+    );
+  });
+
+  it('requests the manifest from the document base href', async () => {
+    respondWith(manifest);
+    const base = document.createElement('base');
+    base.href = '/apps/gamers-source/';
+    document.head.append(base);
+
+    try {
+      await setUp();
+    } finally {
+      base.remove();
+    }
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      new URL('/apps/gamers-source/release-manifest.json', document.baseURI).href,
+      expect.anything()
+    );
+  });
+
+  it('makes no request and logs nothing on the server', async () => {
+    const { logger, scopedLogger } = createMockLogger();
+
+    const store = await setUp([
+      { provide: PLATFORM_ID, useValue: 'server' },
+      { provide: Logger, useValue: logger }
+    ]);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(store.release()).toBeNull();
+    expect(scopedLogger.warn).not.toHaveBeenCalled();
   });
 
   it('gives up on a request that does not settle, so startup is not blocked', async () => {
