@@ -462,6 +462,11 @@ diagnosed), and a `rm -rf` of the source after the failed move deleted tracked f
 The generator does not update `.csproj` relative `ProjectReference` paths, `Platform.slnx`, proxy
 configs or docs. Edit those by hand, then run `dotnet restore`.
 
+For a TypeScript project it also leaves the moved `vitest.config.mts` as it was: the relative
+import of `vitest.base.mts` is one level too shallow when the destination is deeper, so every `test`
+and `lint` run fails to load the config. Fix that path, the `name` in the same file, the dependency
+name in any dependent `package.json`, and README links.
+
 To fold one project into another instead, `git mv` the source files into the target project, then
 retire the emptied project with `pnpm exec nx g @nx/workspace:remove {name}` (dry-run it first with
 `--dry-run`). It deletes the project folder and its `tsconfig.base.json` path alias, so neither is
