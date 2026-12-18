@@ -47,8 +47,8 @@
     },
     "group": {
       "type": "string",
-      "description": "An optional label distinguishing this library from siblings of the same type within its domain. Omittable for a domain-singleton type; expected from the first library for a type that's typically many-per-domain (`utils`, `testing`) to avoid a rename later (ADR 0009).",
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      "description": "An optional label (and optional `/`-separated nested labels, e.g. `angular/logging`) distinguishing this library from siblings of the same type within its domain. Omittable for a domain-singleton type; expected from the first library for a type that's typically many-per-domain (`utils`, `testing`) to avoid a rename later (ADR 0009).",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
     "name": {
       "type": "string",

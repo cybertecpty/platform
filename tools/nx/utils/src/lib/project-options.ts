@@ -112,9 +112,8 @@ export function assertValidAppOption(options: NxProjectOptions): void {
  * Throws unless `value` is a single well-formed path segment: lowercase
  * alphanumeric words joined by single hyphens. Rejects empty strings,
  * leading/trailing/doubled hyphens, slashes, and uppercase — the class of
- * malformed input a leading/trailing/doubled `/` in `domain`, a stray `/` in
- * `group`, or a multi-segment generator `directory` would otherwise pass
- * through silently.
+ * malformed input a leading/trailing/doubled `/` in `domain` or `group`, or a
+ * multi-segment generator `directory` would otherwise pass through silently.
  */
 export function assertValidPathSegment(value: string, optionName: string): void {
   if (!PATH_SEGMENT_PATTERN.test(value)) {
@@ -273,8 +272,7 @@ export function projectDirFromOpts(opts: NxProjectOptions): string {
   }
 
   if (group) {
-    assertValidPathSegment(group, 'group');
-    dir = joinPathFragments(dir, group);
+    dir = joinPathFragments(dir, ...splitGroupPath(group));
   }
 
   return joinPathFragments(dir, type);
@@ -323,8 +321,8 @@ export function projectNameFromOpts(opts: NxProjectOptions): string {
   }
 
   if (group) {
-    assertValidPathSegment(group, 'group');
-    name = name ? `${name}-${group}` : group;
+    const groupName = splitGroupPath(group).join('-');
+    name = name ? `${name}-${groupName}` : groupName;
   }
 
   return name ? `${name}-${type}` : type;
@@ -334,13 +332,16 @@ export function projectNameFromOpts(opts: NxProjectOptions): string {
  * Splits a domain path into its `/`-separated segments, validating each one.
  */
 export function splitDomainPath(path: string): string[] {
-  const segments = path.split('/');
+  return splitValidatedPath(path, 'domain');
+}
 
-  for (const segment of segments) {
-    assertValidPathSegment(segment, 'domain');
-  }
-
-  return segments;
+/**
+ * Splits a group path into its `/`-separated segments, validating each one.
+ * A group may nest (`angular/logging`); the segments become directories and,
+ * joined with hyphens, part of the project name (ADR 0009).
+ */
+export function splitGroupPath(path: string): string[] {
+  return splitValidatedPath(path, 'group');
 }
 
 /**
@@ -350,4 +351,14 @@ export function stripProjectTypeFromName(projectName: string): string {
   const suffixPattern = new RegExp(`-(${NX_PROJECT_TYPES.join('|')})$`, 'g');
 
   return projectName.replace(suffixPattern, '');
+}
+
+function splitValidatedPath(path: string, optionName: 'domain' | 'group'): string[] {
+  const segments = path.split('/');
+
+  for (const segment of segments) {
+    assertValidPathSegment(segment, optionName);
+  }
+
+  return segments;
 }

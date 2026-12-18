@@ -77,6 +77,21 @@ describe('jsLibGenerator', () => {
       });
     });
 
+    it('derives the name and directory with a nested `group`', async () => {
+      await run(tree, {
+        domain: 'shared',
+        platform: 'shared',
+        type: 'utils',
+        group: 'format/currency'
+      });
+
+      expect(forwardedOptions()).toMatchObject({
+        name: 'format-currency-utils',
+        directory: 'libs/shared/format/currency/utils',
+        tags: 'domain:shared,platform:shared,type:utils'
+      });
+    });
+
     it('derives the name and directory from a multi-segment (subdomain) domain', async () => {
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 

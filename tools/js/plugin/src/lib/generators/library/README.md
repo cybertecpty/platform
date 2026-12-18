@@ -57,7 +57,7 @@ pnpm nx g @cybertecpty/js-plugin:ts-lib <type> --domain=<domain> [options]
 | `domain`             | string  | yes, except for `tools` | —        | Product domain, optionally with `/`-separated subdomains (e.g. `billing/checkout`).                    |
 | `platform`           | string  | yes                     | —        | `frontend` \| `shared` \| `tools`. `frontend` is rejected for `utils` and `testing` (use `ng-lib`).    |
 | `app`                | string  | no                      | —        | Owning app (ADR 0023): places the library under `apps/<app>/...` and adds an `app:<app>` tag.          |
-| `group`              | string  | no                      | —        | Distinguishes this library from siblings of the same type within its domain.                           |
+| `group`              | string  | no                      | —        | Distinguishes this library from siblings of the same type within its domain. May nest with `/`.        |
 | `name`               | string  | no                      | derived  | Literal project-name override. Does not change where the project lives.                                |
 | `bundler`            | string  | no                      | `none`   | `swc` \| `tsc` \| `rollup` \| `vite` \| `esbuild` \| `none`. Forced to `none` for `testing`.           |
 | `linter`             | string  | no                      | `eslint` | `eslint` \| `none`.                                                                                    |
@@ -81,6 +81,9 @@ pnpm nx g @cybertecpty/js-plugin:ts-lib <type> --domain=<domain> [options]
 ```bash
 # libs/billing/orchestration/utils, tagged platform:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=billing --platform=shared --group=orchestration
+
+# libs/billing/format/currency/utils, named billing-format-currency-utils, tagged domain:billing
+pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=billing --platform=shared --group=format/currency
 
 # libs/billing/checkout/types, tagged domain:billing-checkout, platform:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib types --domain=billing/checkout --platform=shared

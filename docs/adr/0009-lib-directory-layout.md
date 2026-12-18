@@ -606,3 +606,22 @@ sit in the `shared` domain, as `angular-core` does. No directory, naming or tag 
 With `--app`, the lib's directory is `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>`: the
 layout above with `libs` replaced by `apps/<app>`. Name, import path and the other tags are derived
 as before, and the lib also carries `app:<app>`. There is still no `--directory` passthrough.
+
+## Amendment (2026-12-18): a group may nest
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #448
+
+`<group>` is one or more `/`-separated segments, each validated like any other path segment. The
+layout becomes `libs/<domain>[/<subdomain>...]/[<group>[/<group>...]/]<type>`. Each segment is a
+directory, and the segments joined with hyphens are the group's part of the project name:
+`--domain=shared --group=angular/logging` with type `utils` is `libs/shared/angular/logging/utils`,
+named `angular-logging-utils`, tagged `domain:shared`.
+
+A group is still cosmetic: nesting adds no tag and no enforcement. The alternative, a subdomain
+(`--domain=shared/angular`), changes the `domain:` tag and splits a family of libs across two domain
+tags, which a nested group avoids.
+
+`--group=angular/logging` and `--group=angular-logging` derive the same project name at different
+paths. Nx rejects the duplicate name, so the collision is loud, not silent.

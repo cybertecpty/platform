@@ -148,6 +148,16 @@ describe('ngLibGenerator', () => {
       });
     });
 
+    it('derives the name, directory and tags from a nested group', async () => {
+      await run(tree, { type: 'utils', domain: 'shared', group: 'angular/logging' });
+
+      expect(forwardedOptions()).toMatchObject({
+        name: 'angular-logging-utils',
+        directory: 'libs/shared/angular/logging/utils',
+        tags: 'domain:shared,platform:frontend,type:utils'
+      });
+    });
+
     it('derives the name, directory and tags and forwards them to `@nx/angular:library`', async () => {
       await run(tree, { type: 'ui' });
 
