@@ -5,7 +5,6 @@
     "paths": {
       "@cybertecpty/angular-config-core": ["./libs/shared/angular/config/core/src/index.ts"],
       "@cybertecpty/angular-config-utils": ["./libs/shared/angular/config/utils/src/index.ts"],
-      "@cybertecpty/angular-core": ["./libs/shared/angular/core/src/index.ts"],
       "@cybertecpty/angular-logging-core": ["./libs/shared/angular/logging/core/src/index.ts"],
       "@cybertecpty/angular-logging-testing": [
         "./libs/shared/angular/logging/testing/src/index.ts"

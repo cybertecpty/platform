@@ -788,4 +788,4 @@ ban. Its `domain:` is a real domain, not the app's own, so a domain still does n
 `angular-core`, `angular-utils` and `angular-testing` are split into `angular-logging-*`,
 `angular-config-*` and `angular-platform-*` libs under `libs/shared/angular/{name}/`, each tagged
 `domain:shared`, `platform:frontend` and its own `type:`. The 2026-11-23 amendment applies to each
-shared `core` lib. `angular-testing` no longer exists.
+shared `core` lib. `angular-core` and `angular-testing` no longer exist.
