@@ -1,7 +1,7 @@
 # `file-archive` generator
 
 Walks a source directory and writes every file under it into a single `.zip` or `.tar` archive,
-built on `FileBufferArchiver` from [`@cybertecpty/fs-utils`](../../../../../../libs/shared/fs/utils).
+built on `FileBufferArchiver` from [`@cybertecpty/node-fs-utils`](../../../../../../libs/shared/node/fs/utils).
 
 ## What it does
 

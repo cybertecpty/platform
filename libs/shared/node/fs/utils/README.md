@@ -1,4 +1,4 @@
-# fs-utils
+# node-fs-utils
 
 Filesystem-related utilities shared across `platform:backend` (Node-only) projects.
 
@@ -23,6 +23,6 @@ Filesystem-related utilities shared across `platform:backend` (Node-only) projec
 
 ## Tests
 
-`nx test fs-utils` — Vitest, exercising the real `archiver` dependency (no mocking)
+`nx test node-fs-utils` — Vitest, exercising the real `archiver` dependency (no mocking)
 and verifying output by round-tripping through `adm-zip` / `tar` (dev-only, test-only
 dependencies).

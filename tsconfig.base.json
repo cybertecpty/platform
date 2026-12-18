@@ -17,7 +17,6 @@
       "@cybertecpty/angular-utils": ["./libs/shared/angular/utils/src/index.ts"],
       "@cybertecpty/azure-plugin": ["./tools/azure/plugin/src/index.ts"],
       "@cybertecpty/dotnet-plugin": ["./tools/dotnet/plugin/src/index.ts"],
-      "@cybertecpty/fs-utils": ["./libs/shared/fs/utils/src/index.ts"],
       "@cybertecpty/git-testing": ["./tools/git/testing/src/index.ts"],
       "@cybertecpty/git-utils": ["./tools/git/utils/src/index.ts"],
       "@cybertecpty/github-utils": ["./tools/github/utils/src/index.ts"],
@@ -34,7 +33,8 @@
       "@cybertecpty/release-plugin": ["./tools/release/plugin/src/index.ts"],
       "@cybertecpty/types": ["./libs/shared/types/src/index.ts"],
       "@cybertecpty/utils": ["./libs/shared/utils/src/index.ts"],
-      "@cybertecpty/vitest-testing": ["./libs/shared/vitest/testing/src/index.ts"]
+      "@cybertecpty/vitest-testing": ["./libs/shared/vitest/testing/src/index.ts"],
+      "@cybertecpty/node-fs-utils": ["./libs/shared/node/fs/utils/src/index.ts"]
     },
     "target": "es2022",
     "module": "esnext",
