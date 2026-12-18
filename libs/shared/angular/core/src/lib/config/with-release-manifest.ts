@@ -6,6 +6,9 @@ import { type AppConfigFeature, AppConfigFeatureKind } from './app-config-featur
 
 export type ReleaseManifestFeature = AppConfigFeature<AppConfigFeatureKind.ReleaseManifest>;
 
+/** How long startup waits for the manifest before it gives up and leaves the release unset. */
+const RELEASE_MANIFEST_TIMEOUT_MS = 5000;
+
 /**
  * Loads `/release-manifest.json` at startup into the app config's `release`. A manifest that is
  * missing, unreachable or invalid leaves `release` as `null` and logs a warning when a `Logger`
@@ -21,7 +24,10 @@ export function withReleaseManifest(): ReleaseManifestFeature {
         const logger = inject(Logger, { optional: true })?.extendScope('release-manifest');
 
         try {
-          const response = await fetch('/release-manifest.json', { cache: 'no-store' });
+          const response = await fetch('/release-manifest.json', {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(RELEASE_MANIFEST_TIMEOUT_MS)
+          });
 
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);

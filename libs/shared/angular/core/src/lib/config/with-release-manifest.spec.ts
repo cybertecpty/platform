@@ -56,8 +56,36 @@ describe('withReleaseManifest', () => {
     await setUp();
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/release-manifest.json', {
-      cache: 'no-store'
+      cache: 'no-store',
+      signal: expect.any(AbortSignal)
     });
+  });
+
+  it('gives up on a request that does not settle, so startup is not blocked', async () => {
+    const { logger, scopedLogger } = createMockLogger();
+    const timeout = new AbortController();
+    vitest.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+    fetchMock.mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('The operation timed out.', 'TimeoutError'))
+          );
+        })
+    );
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Logger, useValue: logger },
+        provideAppConfig({ appName: 'Test App' }, withReleaseManifest())
+      ]
+    });
+    const initialized = TestBed.inject(ApplicationInitStatus).donePromise;
+
+    timeout.abort(new DOMException('The operation timed out.', 'TimeoutError'));
+    await initialized;
+
+    expect(TestBed.inject(AppConfigStore).release()).toBeNull();
+    expect(scopedLogger.warn).toHaveBeenCalledOnce();
   });
 
   it('leaves the release unset and logs a warning when the manifest is not found', async () => {

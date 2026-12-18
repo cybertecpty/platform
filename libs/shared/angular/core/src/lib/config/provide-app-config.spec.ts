@@ -36,6 +36,32 @@ describe('provideAppConfig', () => {
 
       expect(config.appCode).toBe('INV');
     });
+
+    it('derives the code from the letters and digits of the app name only', () => {
+      const config = resolveConfig({ appName: "A Gamer's Source" });
+
+      expect(config.appCode).toBe('AGA');
+    });
+
+    it('derives the code when the given code is only whitespace', () => {
+      const config = resolveConfig({ appName: 'Inventory', appCode: '  ' });
+
+      expect(config.appCode).toBe('INV');
+    });
+
+    it.each([
+      ['too short', 'I'],
+      ['too long', 'INVE'],
+      ['not letters or digits', 'IN:']
+    ])('throws when the config is provided with a code that is %s', (_label, appCode) => {
+      expect(() => provideAppConfig({ appName: 'Inventory', appCode })).toThrow(
+        `App code "${appCode}" is invalid`
+      );
+    });
+
+    it('throws when the config is provided with no usable code and an app name without letters', () => {
+      expect(() => provideAppConfig({ appName: '!!' })).toThrow('App code "" is invalid');
+    });
   });
 
   describe('api', () => {
@@ -49,6 +75,15 @@ describe('provideAppConfig', () => {
       const config = resolveConfig({
         appName: 'Inventory',
         api: { baseUrl: 'https://api.example.com/', pathPrefix: null }
+      });
+
+      expect(config.api.baseUrl).toBe('https://api.example.com');
+    });
+
+    it('removes every trailing slash from the base URL', () => {
+      const config = resolveConfig({
+        appName: 'Inventory',
+        api: { baseUrl: 'https://api.example.com//', pathPrefix: null }
       });
 
       expect(config.api.baseUrl).toBe('https://api.example.com');
@@ -87,6 +122,7 @@ describe('provideAppConfig', () => {
       ['/api', '/api'],
       ['/api/', '/api'],
       ['api/', '/api'],
+      ['//api//', '/api'],
       ['/v1/api/', '/v1/api']
     ])('normalizes the path prefix "%s" to "%s"', (pathPrefix, expected) => {
       const config = resolveConfig({
@@ -95,6 +131,15 @@ describe('provideAppConfig', () => {
       });
 
       expect(config.api.pathPrefix).toBe(expected);
+    });
+
+    it.each(['/', '//'])('leaves a path prefix of "%s" unset', pathPrefix => {
+      const config = resolveConfig({
+        appName: 'Inventory',
+        api: { baseUrl: null, pathPrefix }
+      });
+
+      expect(config.api.pathPrefix).toBeNull();
     });
 
     it('leaves an empty path prefix unset', () => {

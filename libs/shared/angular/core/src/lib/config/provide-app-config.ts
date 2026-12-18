@@ -37,7 +37,7 @@ function normalizeApiConfig(config: ApiConfigState | undefined): ApiConfigState 
   let api: ApiConfigState = { baseUrl: null, pathPrefix: null };
 
   if (config) {
-    let { baseUrl, pathPrefix } = config;
+    const { baseUrl, pathPrefix } = config;
 
     if (baseUrl) {
       if (!isValidHttpUrl(baseUrl)) {
@@ -48,24 +48,17 @@ function normalizeApiConfig(config: ApiConfigState | undefined): ApiConfigState 
         );
       }
 
-      // Remove trailing slash if present
-      if (baseUrl.endsWith('/')) {
-        baseUrl = baseUrl.slice(0, -1);
-      }
-
-      api = { ...api, baseUrl };
+      api = { ...api, baseUrl: baseUrl.replace(/\/+$/, '') };
     }
 
     if (pathPrefix) {
-      // Ensure pathPrefix starts with a leading slash but does not end with a trailing slash
-      if (!pathPrefix.startsWith('/')) {
-        pathPrefix = `/${pathPrefix}`;
-      }
-      if (pathPrefix.endsWith('/')) {
-        pathPrefix = pathPrefix.slice(0, -1);
-      }
+      // Ensure pathPrefix starts with a leading slash but does not end with a trailing slash.
+      // A prefix that is only slashes is no prefix.
+      const segments = pathPrefix.replace(/^\/+|\/+$/g, '');
 
-      api = { ...api, pathPrefix };
+      if (segments) {
+        api = { ...api, pathPrefix: `/${segments}` };
+      }
     }
   }
 
@@ -74,10 +67,21 @@ function normalizeApiConfig(config: ApiConfigState | undefined): ApiConfigState 
 
 /**
  * Normalizes the application code by ensuring it is uppercase and trimmed.
- * If no code is provided, generates one from the project name.
+ * If no code is provided, generates one from the letters and digits of the app name.
+ *
+ * @throws When the result is not two or three letters or digits, because the code prefixes log
+ * namespaces and other identifiers
  */
-function normalizeAppCode(code: string | undefined, projectName: string): string {
-  return (code || projectName.slice(0, 3)).trim().toUpperCase();
+function normalizeAppCode(code: string | undefined, appName: string): string {
+  const normalized = (code?.trim() || appName.replace(/[^a-z0-9]/gi, '').slice(0, 3)).toUpperCase();
+
+  if (!/^[A-Z0-9]{2,3}$/.test(normalized)) {
+    throw new Error(
+      `App code "${normalized}" is invalid. It must be two or three letters or digits; set appCode explicitly.`
+    );
+  }
+
+  return normalized;
 }
 
 /**
