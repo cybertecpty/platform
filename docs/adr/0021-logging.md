@@ -178,3 +178,9 @@ unchanged.
 `withEventsLogging` now lives in `angular-core` and `withStateLogger` in `angular-utils`, and the
 `ngrx-core` and `ngrx-utils` projects no longer exist. Read the `ngrx-core` and `ngrx-utils`
 mentions above as those two libs. Nothing else in this ADR changes.
+
+## Amendment (2026-12-17): `withEventsLogging` renamed `withStoreEventsLogging`
+
+`withEventsLogging` is now `withStoreEventsLogging`, so its name says which events it logs next to
+`withRouterEventsLogging`. Its `LoggerFeatureKind` member is `StoreEventsLogging`. Read every
+`withEventsLogging` above as `withStoreEventsLogging`. Nothing else in this ADR changes.

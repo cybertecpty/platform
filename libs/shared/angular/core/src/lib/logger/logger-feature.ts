@@ -7,7 +7,7 @@ export type LoggerFeature<T extends LoggerFeatureKind = LoggerFeatureKind> =
  * Discriminates the logger features that `provideLogger` accepts.
  */
 export enum LoggerFeatureKind {
-  EventsLogging = 'EventsLogging',
   RouterEventsLogging = 'RouterEventsLogging',
+  StoreEventsLogging = 'StoreEventsLogging',
   Transports = 'Transports'
 }

@@ -4,11 +4,11 @@ import { Logger } from '@cybertecpty/logging-utils';
 import { Events } from '@ngrx/signals/events';
 import { type LoggerFeature, LoggerFeatureKind } from './logger-feature';
 
-export type EventsLogging = LoggerFeature<LoggerFeatureKind.EventsLogging>;
+export type StoreEventsLoggingFeature = LoggerFeature<LoggerFeatureKind.StoreEventsLogging>;
 
-export function withEventsLogging(): EventsLogging {
+export function withStoreEventsLogging(): StoreEventsLoggingFeature {
   return {
-    kind: LoggerFeatureKind.EventsLogging,
+    kind: LoggerFeatureKind.StoreEventsLogging,
     providers: [
       provideEnvironmentInitializer(() => {
         subscribeToStoreEvents(inject(Logger), inject(Events), inject(DestroyRef));
