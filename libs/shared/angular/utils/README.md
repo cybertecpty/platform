@@ -1,24 +1,14 @@
 # angular-utils
 
 Helpers that feature libraries and applications share without depending on application-level
-setup. Logger, app config and platform helpers live in `angular-logging-utils`,
-`angular-config-utils` and `angular-platform-utils`.
+setup. Logger, app config, platform and router helpers live in `angular-logging-utils`,
+`angular-config-utils`, `angular-platform-utils` and `angular-router-utils`.
 
 ## Provider features
 
 `AngularProviderFeature` is the shape of a `withX()` feature, a `kind` and its `providers`, in the
 style of `provideRouter(routes, ...withX())`. `mapFeaturesToProviders` flattens a list of features
 into one provider list.
-
-## Url
-
-`Url` builds and checks same-origin URLs:
-
-- `buildUrl` returns an absolute `URL` on the current origin from a route string or router link
-  parameters. It throws when a route string resolves to another origin.
-- `isFullUrl` is true for an absolute URL on the current origin.
-- `toNavigationRoute` turns a same-origin absolute URL into link parameters, fragment and query
-  parameters for the router. It returns `null` and logs a warning for anything else.
 
 ## Viewport
 

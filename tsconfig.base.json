@@ -13,6 +13,7 @@
       "@cybertecpty/angular-platform-core": ["./libs/shared/angular/platform/core/src/index.ts"],
       "@cybertecpty/angular-platform-utils": ["./libs/shared/angular/platform/utils/src/index.ts"],
       "@cybertecpty/angular-plugin": ["./tools/angular/plugin/src/index.ts"],
+      "@cybertecpty/angular-router-utils": ["./libs/shared/angular/router/utils/src/index.ts"],
       "@cybertecpty/angular-utils": ["./libs/shared/angular/utils/src/index.ts"],
       "@cybertecpty/azure-plugin": ["./tools/azure/plugin/src/index.ts"],
       "@cybertecpty/dotnet-plugin": ["./tools/dotnet/plugin/src/index.ts"],
