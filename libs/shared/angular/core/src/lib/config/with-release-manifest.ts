@@ -1,0 +1,37 @@
+import { inject, provideAppInitializer } from '@angular/core';
+import { AppConfigStore } from '@cybertecpty/angular-utils';
+import { Logger } from '@cybertecpty/logging-utils';
+import { ReleaseManifest } from '@cybertecpty/types';
+import { type AppConfigFeature, AppConfigFeatureKind } from './app-config-feature';
+
+export type ReleaseManifestFeature = AppConfigFeature<AppConfigFeatureKind.ReleaseManifest>;
+
+/**
+ * Loads `/release-manifest.json` at startup into the app config's `release`. A manifest that is
+ * missing, unreachable or invalid leaves `release` as `null` and logs a warning when a `Logger`
+ * is provided, so a version lookup never blocks bootstrap.
+ */
+export function withReleaseManifest(): ReleaseManifestFeature {
+  return {
+    kind: AppConfigFeatureKind.ReleaseManifest,
+    providers: [
+      provideAppInitializer(async () => {
+        // `inject` only works before the first `await`.
+        const appConfigStore = inject(AppConfigStore);
+        const logger = inject(Logger, { optional: true })?.extendScope('release-manifest');
+
+        try {
+          const response = await fetch('/release-manifest.json', { cache: 'no-store' });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          appConfigStore.setRelease(ReleaseManifest.parse(await response.json()));
+        } catch (error) {
+          logger?.warn('Release manifest unavailable; the release stays unset', error);
+        }
+      })
+    ]
+  };
+}

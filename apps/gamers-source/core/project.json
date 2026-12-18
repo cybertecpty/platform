@@ -19,6 +19,10 @@
           {
             "glob": "**/*",
             "input": "apps/gamers-source/core/public"
+          },
+          {
+            "glob": "release-manifest.json",
+            "input": "apps/gamers-source/core"
           }
         ],
         "styles": ["apps/gamers-source/core/src/styles.scss"]
