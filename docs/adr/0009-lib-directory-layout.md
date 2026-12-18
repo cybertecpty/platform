@@ -625,3 +625,14 @@ tags, which a nested group avoids.
 
 `--group=angular/logging` and `--group=angular-logging` derive the same project name at different
 paths. Nx rejects the duplicate name, so the collision is loud, not silent.
+
+## Amendment (2026-12-18): the shared Angular libs split into subgroups
+
+The shared `core` libs are now `angular-logging-core`, `angular-config-core` and
+`angular-platform-core`, under `libs/shared/angular/{name}/core`. See ADR 0004's 2026-12-18 amendment.
+
+## Amendment (2026-12-18): `fs-utils` moved to `node-fs-utils`
+
+`libs/shared/fs/utils` (`fs-utils`, `@cybertecpty/fs-utils`) is now `libs/shared/node/fs/utils`
+(`node-fs-utils`, `@cybertecpty/node-fs-utils`), grouped under `node` to show that it is Node-only.
+Read `fs-utils` above as that lib. It keeps its `platform:backend` tag, which `ts-lib` cannot generate.

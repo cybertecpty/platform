@@ -1,4 +1,4 @@
-import { FileBufferArchiver, listFiles, type FileArchiveSource } from '@cybertecpty/fs-utils';
+import { FileBufferArchiver, listFiles, type FileArchiveSource } from '@cybertecpty/node-fs-utils';
 import { resolveOutputFolder } from '@cybertecpty/nx-utils';
 import { joinPathFragments, logger, normalizePath, type PromiseExecutor } from '@nx/devkit';
 import { existsSync, statSync } from 'node:fs';

@@ -1,4 +1,4 @@
-import { FileBufferArchiver, type FileArchiveSource } from '@cybertecpty/fs-utils';
+import { FileBufferArchiver, type FileArchiveSource } from '@cybertecpty/node-fs-utils';
 import { listFilesRecursively } from '@cybertecpty/nx-utils';
 import { joinPathFragments, logger, normalizePath, type Tree } from '@nx/devkit';
 import { basename, posix } from 'node:path';

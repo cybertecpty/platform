@@ -6,7 +6,7 @@
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
   "dependencies": {
-    "@cybertecpty/fs-utils": "0.0.1",
+    "@cybertecpty/node-fs-utils": "0.0.1",
     "@cybertecpty/nx-utils": "0.0.1",
     "@nx/devkit": "23.1.1",
     "semver": "^7.8.5",

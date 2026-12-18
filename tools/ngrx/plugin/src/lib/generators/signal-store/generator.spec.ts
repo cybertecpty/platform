@@ -55,7 +55,7 @@ describe('signalStoreGenerator', () => {
     const store = tree.read(`${STORE_DIR}/book-search-store.ts`, 'utf-8');
 
     expect(store).toContain("{ providedIn: 'root' }");
-    expect(store).toContain("import { withStateLogger } from '@cybertecpty/angular-utils'");
+    expect(store).toContain("import { withStateLogger } from '@cybertecpty/angular-logging-utils'");
     expect(store).toContain("withStateLogger('BookSearchStore')");
   });
 
@@ -81,7 +81,9 @@ describe('signalStoreGenerator', () => {
     it('provides the logger by default, because the store logs its state', async () => {
       await generate();
 
-      expect(readSpec()).toContain("import { provideLogger } from '@cybertecpty/angular-core';");
+      expect(readSpec()).toContain(
+        "import { provideLogger } from '@cybertecpty/angular-logging-core';"
+      );
       expect(readSpec()).toContain("providers: [provideLogger('test')]");
     });
 
