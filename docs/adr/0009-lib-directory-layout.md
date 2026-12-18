@@ -85,8 +85,8 @@ libs/<domain>[/<subdomain>...]/[<group>/]<type>
   `game-collector-checkout` would not be.
 - **`<group>`** — an optional label for a lib within its (sub)domain
   (`collection-browser`, `orchestration`). A group is **cosmetic only** — unlike a
-  subdomain, it carries no tag and no enforcement. Set with `--group`; distinct from
-  `--name` (below).
+  subdomain, it carries no tag and no enforcement. Set with `--group` (which may nest, see
+  the 2026-12-18 amendment); distinct from `--name` (below).
 - **`<type>`** — always the last segment, one of ADR 0004's closed `type:` values.
 
 Examples:
@@ -120,7 +120,7 @@ type shows up — which, for `feature` in particular, is expected from the start
 `--group` and `--name` are two separate flags answering two different questions, and are
 never resolved from the same input:
 
-- **`--group`** feeds the derivation formula. Given, it's a path segment (`<group>/<type>`)
+- **`--group`** feeds the derivation formula. Given, it's a path segment (`<group>/<type>`; nestable, see the 2026-12-18 amendment)
   composed into the project name (`<domain>[-<subdomain>]-<group>-<type>`); omitted, the
   path and name collapse to `<domain>[-<subdomain>...]-<type>`.
 - **`--name`** is Nx's own literal-override flag, passed straight through to the
@@ -606,3 +606,22 @@ sit in the `shared` domain, as `angular-core` does. No directory, naming or tag 
 With `--app`, the lib's directory is `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>`: the
 layout above with `libs` replaced by `apps/<app>`. Name, import path and the other tags are derived
 as before, and the lib also carries `app:<app>`. There is still no `--directory` passthrough.
+
+## Amendment (2026-12-18): a group may nest
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #448
+
+`<group>` is one or more `/`-separated segments, each validated like any other path segment. The
+layout becomes `libs/<domain>[/<subdomain>...]/[<group>[/<group>...]/]<type>`. Each segment is a
+directory, and the segments joined with hyphens are the group's part of the project name:
+`--domain=shared --group=angular/logging` with type `utils` is `libs/shared/angular/logging/utils`,
+named `angular-logging-utils`, tagged `domain:shared`.
+
+A group is still cosmetic: nesting adds no tag and no enforcement. The alternative, a subdomain
+(`--domain=shared/angular`), changes the `domain:` tag and splits a family of libs across two domain
+tags, which a nested group avoids.
+
+`--group=angular/logging` and `--group=angular-logging` derive the same project name at different
+paths. Nx rejects the duplicate name, so the collision is loud, not silent.

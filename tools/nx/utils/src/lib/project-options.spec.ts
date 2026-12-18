@@ -13,6 +13,7 @@ import {
   projectDirFromOpts,
   projectNameFromOpts,
   splitDomainPath,
+  splitGroupPath,
   stripProjectTypeFromName
 } from './project-options';
 
@@ -434,17 +435,27 @@ describe('project-options', () => {
       );
     });
 
-    it('rejects a group containing a slash', () => {
-      expect(() =>
+    it('nests a multi-segment group between the domain and the type', () => {
+      expect(
         projectDirFromOpts({
-          domain: 'billing',
-          group: 'foo/bar',
-          platform: 'backend',
-          type: 'services'
+          domain: 'shared',
+          group: 'angular/logging',
+          platform: 'frontend',
+          type: 'utils'
         })
-      ).toThrow(
-        '`group` segment "foo/bar" must be lowercase alphanumeric words joined by single hyphens.'
+      ).toBe('libs/shared/angular/logging/utils');
+    });
+
+    it('nests a multi-segment group under a tools project', () => {
+      expect(projectDirFromOpts({ group: 'git/hooks', platform: 'tools', type: 'utils' })).toBe(
+        'tools/git/hooks/utils'
       );
+    });
+
+    it.each(['/foo', 'foo/', 'foo//bar', 'foo/Bar'])('rejects the malformed group "%s"', group => {
+      expect(() =>
+        projectDirFromOpts({ domain: 'billing', group, platform: 'backend', type: 'services' })
+      ).toThrow('`group` segment');
     });
   });
 
@@ -552,18 +563,38 @@ describe('project-options', () => {
       ).toThrow('`name` must be provided to derive a project name for app projects.');
     });
 
-    it('throws for a group containing a slash', () => {
-      expect(() =>
+    it('joins the segments of a multi-segment group with hyphens', () => {
+      expect(
         projectNameFromOpts({
-          domain: 'billing',
-          group: 'foo/bar',
-          platform: 'backend',
-          type: 'services'
+          domain: 'shared',
+          group: 'angular/logging',
+          platform: 'frontend',
+          type: 'utils'
         })
-      ).toThrow(
-        '`group` segment "foo/bar" must be lowercase alphanumeric words joined by single hyphens.'
-      );
+      ).toBe('angular-logging-utils');
     });
+
+    it('derives the same name for `angular/logging` and `angular-logging` at different paths', () => {
+      const nested = {
+        domain: 'shared',
+        group: 'angular/logging',
+        platform: 'frontend',
+        type: 'utils'
+      } as const;
+      const hyphenated = { ...nested, group: 'angular-logging' };
+
+      expect(projectNameFromOpts(nested)).toBe(projectNameFromOpts(hyphenated));
+      expect(projectDirFromOpts(nested)).not.toBe(projectDirFromOpts(hyphenated));
+    });
+
+    it.each(['/foo', 'foo/', 'foo//bar', 'foo/Bar'])(
+      'throws for the malformed group "%s"',
+      group => {
+        expect(() =>
+          projectNameFromOpts({ domain: 'billing', group, platform: 'backend', type: 'services' })
+        ).toThrow('`group` segment');
+      }
+    );
 
     it('throws for an uppercase group', () => {
       expect(() =>
@@ -591,6 +622,22 @@ describe('project-options', () => {
     it('throws for a segment that fails path-segment validation', () => {
       expect(() => splitDomainPath('billing/Checkout')).toThrow(
         '`domain` segment "Checkout" must be lowercase alphanumeric words joined by single hyphens.'
+      );
+    });
+  });
+
+  describe('splitGroupPath', () => {
+    it('returns a single-element array for a group with one segment', () => {
+      expect(splitGroupPath('logging')).toEqual(['logging']);
+    });
+
+    it('splits a nested group on slashes', () => {
+      expect(splitGroupPath('angular/logging')).toEqual(['angular', 'logging']);
+    });
+
+    it('throws for a segment that fails path-segment validation', () => {
+      expect(() => splitGroupPath('angular/Logging')).toThrow(
+        '`group` segment "Logging" must be lowercase alphanumeric words joined by single hyphens.'
       );
     });
   });

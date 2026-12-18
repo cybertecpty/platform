@@ -37,9 +37,10 @@ export interface NxProjectOptions<
   /**
    * An optional label distinguishing this project from siblings of the same
    * type within its domain. Added to the project name and directory between
-   * the domain and the type (e.g. `<domain>/<group>/<type>`). Must be a
-   * single segment — lowercase alphanumeric words joined by single hyphens,
-   * no slashes.
+   * the domain and the type (e.g. `<domain>/<group>/<type>`). May nest with
+   * `/` (`angular/logging`); each segment is lowercase alphanumeric words
+   * joined by single hyphens, with no leading, trailing, or doubled slashes.
+   * The segments become directories and, joined with hyphens, part of the name.
    *
    * Cosmetic only — unlike a subdomain, it carries no tag and isn't enforced
    * by module boundaries. Omittable for domain-singleton types (`infra`,
