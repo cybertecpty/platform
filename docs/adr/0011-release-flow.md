@@ -147,3 +147,27 @@ folder, which matters once an app's own project sits in a subfolder such as `app
 (ADR 0010, 2026-11-30 amendment). The `packages/*` group is unchanged. An app in the group needs a
 `package.json` with a `version` in its project root, because `fallbackCurrentVersionResolver` is
 `disk`. The original text is kept for the record.
+
+## Amendment (2026-12-18): an Angular app reads its release manifest at runtime
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #450 (`withReleaseManifest` in `angular-core`)
+
+"Release manifest" above calls the file the project's own runtime source of truth. An Angular app
+now reads it that way: `withReleaseManifest()` fetches `/release-manifest.json` at startup,
+bypassing the HTTP cache, and sets the `release` of the app config.
+
+- **The file is a plain static asset.** The generator writes it at the project root, so the app's
+  build target copies it into the output through `assets`, and a PWA serves it with the `freshness`
+  strategy in `ngsw-config.json` so an update never reports a stale version.
+- **A manifest that cannot be read never blocks startup.** A missing, unreachable, invalid or slow
+  (five seconds) manifest leaves `release` unset and logs a warning. An app with no release yet has
+  no manifest, so that is its normal state until the first release.
+- **Alternative: inject the version at build time.** It saves the startup request, but it ties the
+  build to the release step and needs the manifest to exist before every build, including local
+  ones. Reading a static file keeps the build independent of the release step.
+- **Cost.** The first render waits for one extra request, bounded by the timeout.
+
+An app that is not Angular decides for itself how to read the manifest. Nothing else in this ADR
+changes.

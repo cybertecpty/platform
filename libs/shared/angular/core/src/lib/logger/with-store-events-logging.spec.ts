@@ -3,12 +3,12 @@ import { createMockLogger } from '@cybertecpty/logging-testing';
 import { Logger } from '@cybertecpty/logging-utils';
 import { type } from '@ngrx/signals';
 import { Dispatcher, event } from '@ngrx/signals/events';
-import { withEventsLogging } from './with-events-logging';
+import { withStoreEventsLogging } from './with-store-events-logging';
 
 const reset = event('reset');
 const countSet = event('countSet', type<number>());
 
-describe('withEventsLogging', () => {
+describe('withStoreEventsLogging', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
@@ -16,7 +16,7 @@ describe('withEventsLogging', () => {
   const setUp = () => {
     const mock = createMockLogger();
     TestBed.configureTestingModule({
-      providers: [{ provide: Logger, useValue: mock.logger }, ...withEventsLogging().providers]
+      providers: [{ provide: Logger, useValue: mock.logger }, ...withStoreEventsLogging().providers]
     });
     const dispatcher = TestBed.inject(Dispatcher);
 

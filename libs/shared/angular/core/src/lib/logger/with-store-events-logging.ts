@@ -2,13 +2,13 @@ import { DestroyRef, inject, provideEnvironmentInitializer } from '@angular/core
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Logger } from '@cybertecpty/logging-utils';
 import { Events } from '@ngrx/signals/events';
-import { type SignalStoreFeature, SignalStoreFeatureKind } from './signal-store-feature';
+import { type LoggerFeature, LoggerFeatureKind } from './logger-feature';
 
-export type EventsLogging = SignalStoreFeature<SignalStoreFeatureKind.EventsLogging>;
+export type StoreEventsLoggingFeature = LoggerFeature<LoggerFeatureKind.StoreEventsLogging>;
 
-export function withEventsLogging(): EventsLogging {
+export function withStoreEventsLogging(): StoreEventsLoggingFeature {
   return {
-    kind: SignalStoreFeatureKind.EventsLogging,
+    kind: LoggerFeatureKind.StoreEventsLogging,
     providers: [
       provideEnvironmentInitializer(() => {
         subscribeToStoreEvents(inject(Logger), inject(Events), inject(DestroyRef));

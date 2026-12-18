@@ -19,6 +19,10 @@
           {
             "glob": "**/*",
             "input": "apps/gamers-source/core/public"
+          },
+          {
+            "glob": "release-manifest.json",
+            "input": "apps/gamers-source/core"
           }
         ],
         "styles": ["apps/gamers-source/core/src/styles.scss"]
@@ -70,9 +74,10 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
+      "dependsOn": ["build"],
       "options": {
-        "buildTarget": "gamers-source:build",
         "port": 4200,
+        "watch": false,
         "staticFilePath": "dist/apps/gamers-source/core/browser",
         "spa": true
       }

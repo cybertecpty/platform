@@ -1,6 +1,7 @@
 import { inject, makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
-import { mapFeaturesToProviders, type AngularProviderFeature } from '@cybertecpty/angular-utils';
+import { mapFeaturesToProviders } from '@cybertecpty/angular-utils';
 import { Logger } from '@cybertecpty/logging-utils';
+import type { LoggerFeature } from './logger-feature';
 import { LOGGER_TRANSPORTS } from './with-logger-transports';
 
 /**
@@ -10,10 +11,7 @@ import { LOGGER_TRANSPORTS } from './with-logger-transports';
  * @param appCode The root namespace, lower-cased, that every scoped logger extends
  * @param features Optional `withX()` features that configure the logger
  */
-export function provideLogger(
-  appCode: string,
-  ...features: AngularProviderFeature[]
-): EnvironmentProviders {
+export function provideLogger(appCode: string, ...features: LoggerFeature[]): EnvironmentProviders {
   return makeEnvironmentProviders([
     ...mapFeaturesToProviders(...features),
     {
