@@ -85,8 +85,8 @@ libs/<domain>[/<subdomain>...]/[<group>/]<type>
   `game-collector-checkout` would not be.
 - **`<group>`** — an optional label for a lib within its (sub)domain
   (`collection-browser`, `orchestration`). A group is **cosmetic only** — unlike a
-  subdomain, it carries no tag and no enforcement. Set with `--group`; distinct from
-  `--name` (below).
+  subdomain, it carries no tag and no enforcement. Set with `--group` (which may nest, see
+  the 2026-12-18 amendment); distinct from `--name` (below).
 - **`<type>`** — always the last segment, one of ADR 0004's closed `type:` values.
 
 Examples:
@@ -120,7 +120,7 @@ type shows up — which, for `feature` in particular, is expected from the start
 `--group` and `--name` are two separate flags answering two different questions, and are
 never resolved from the same input:
 
-- **`--group`** feeds the derivation formula. Given, it's a path segment (`<group>/<type>`)
+- **`--group`** feeds the derivation formula. Given, it's a path segment (`<group>/<type>`; nestable, see the 2026-12-18 amendment)
   composed into the project name (`<domain>[-<subdomain>]-<group>-<type>`); omitted, the
   path and name collapse to `<domain>[-<subdomain>...]-<type>`.
 - **`--name`** is Nx's own literal-override flag, passed straight through to the
