@@ -9,6 +9,7 @@
     "e2e": {
       "executor": "nx:run-commands",
       "cache": true,
+      "dependsOn": ["^build"],
       "inputs": ["default", "^production"],
       "outputs": ["{projectRoot}/playwright-report", "{projectRoot}/test-results"],
       "options": {
