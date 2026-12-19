@@ -7,7 +7,7 @@
     "affected:lint": "pnpm exec nx affected -t lint",
     "affected:test": "pnpm exec nx affected -t test",
     "clean": "pnpm exec nx daemon --stop && pnpm exec rimraf .nx/cache .nx/workspace-data dist coverage tmp out-tsc .angular",
-    "clean:modules": "pnpm exec nx daemon --stop && pnpm exec rimraf node_modules",
+    "clean:modules": "pnpm exec nx daemon --stop && pnpm dlx rimraf@6.1.5 node_modules",
     "format": "pnpm exec nx run-many -t format && pnpm exec nx format:write",
     "format:check": "pnpm exec nx format:check",
     "lint": "pnpm exec nx run-many -t lint",
