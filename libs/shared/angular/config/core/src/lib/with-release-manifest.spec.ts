@@ -74,7 +74,7 @@ describe('withReleaseManifest', () => {
     }
 
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
-      new URL('/apps/gamers-source/release-manifest.json', document.baseURI).href,
+      `${location.origin}/apps/gamers-source/release-manifest.json`,
       expect.anything()
     );
   });
@@ -89,6 +89,7 @@ describe('withReleaseManifest', () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(store.release()).toBeNull();
+    expect(logger.extendScope).not.toHaveBeenCalled();
     expect(scopedLogger.warn).not.toHaveBeenCalled();
   });
 

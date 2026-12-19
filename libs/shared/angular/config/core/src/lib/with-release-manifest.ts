@@ -25,11 +25,12 @@ export function withReleaseManifest(): ReleaseManifestFeature {
         const appConfigStore = inject(AppConfigStore);
         const document = inject(DOCUMENT);
         const isServer = isPlatformServer(inject(PLATFORM_ID));
-        const logger = inject(Logger, { optional: true })?.extendScope('release-manifest');
 
         if (isServer) {
           return;
         }
+
+        const logger = inject(Logger, { optional: true })?.extendScope('release-manifest');
 
         try {
           const response = await fetch(new URL('release-manifest.json', document.baseURI).href, {

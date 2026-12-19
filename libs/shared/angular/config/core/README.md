@@ -47,7 +47,7 @@ export const appConfig: ApplicationConfig = {
   logs a warning when a `Logger` is provided. It never blocks startup.
 - **The app has to serve the manifest.** The `release` generator writes `release-manifest.json` at
   the project root, so add it to the build target's `assets`. A PWA also needs a `dataGroups` entry
-  for `release-manifest.json` with the `freshness` strategy in `ngsw-config.json`, or the service
+  for `/release-manifest.json` with the `freshness` strategy in `ngsw-config.json`, or the service
   worker can serve a stale version after an update.
 
 ## Running unit tests
