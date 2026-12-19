@@ -565,13 +565,15 @@ name (§2).
 - After TS/config/schema/barrel/generator changes, run targeted tests first, then a
   build check (`nx run-many -t build -p {affected}` or the narrowest equivalent) when
   declaration emit or compilation could be affected.
-- After Nx config changes, reset the Nx graph with `pnpm clean` before trusting results.
-- **Reset with `pnpm clean`, not `nx reset`.** `pnpm clean` stops the Nx daemon, then removes the Nx
-  cache and workspace data and the gitignored build output (`dist`, `coverage`, `tmp`, `out-tsc`,
-  `.angular`, `test-results`, `__screenshots__`). `pnpm clean:modules` removes `node_modules`; run
-  `pnpm install` afterwards. Both work with `node_modules` absent. `nx reset` fails on Windows with
-  `EBUSY`: it reopens its own workspace-data database and then cannot delete it. `clean` stops only
-  this clone's daemon, so a live Nx daemon in another worktree can still hold
+- After Nx config changes, reset the Nx graph with `pnpm clean:nx` before trusting results.
+- **Reset with `pnpm clean:nx`, `pnpm clean` or `pnpm clean:modules`, not `nx reset`.** `pnpm clean:nx`
+  stops the Nx daemon, then removes only the Nx cache and workspace data: use it to refresh a stale
+  project graph, since it keeps `dist`. `pnpm clean` does the same and also removes the gitignored
+  build output (`dist`, `coverage`, `tmp`, `out-tsc`, `.angular`, `test-results`, `__screenshots__`).
+  `pnpm clean:modules` removes `node_modules`; run `pnpm install` afterwards. All three work with
+  `node_modules` absent. `nx reset` fails on Windows with
+  `EBUSY`: it reopens its own workspace-data database and then cannot delete it. The clean scripts stop
+  only this clone's daemon, so a live Nx daemon in another worktree can still hold
   `.nx/workspace-data` and fail the run with `EBUSY`: stop that daemon, then rerun.
 - **A green `pnpm verify` served from the Nx cache proves nothing about a command that only runs on
   a cache miss.** After changing something Nx runs as a task's command (an MSBuild hook, a target,

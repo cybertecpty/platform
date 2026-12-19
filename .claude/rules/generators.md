@@ -60,7 +60,7 @@ statement)` for any other export statement. Neither sorts or formats, so run `fo
   `commit-push-pr`, "Before you start"): generate one project of each type the generator makes, run
   `nx run-many -t test lint typecheck -p {projects}` (and `build` for a buildable one), and read the diff
   of `nx.json`, `package.json` and `tsconfig.base.json`, which an upstream generator may have written
-  to. Run `nx reset` after generating and before `nx lint`: the project graph computed before the
+  to. Run `pnpm clean:nx` after generating and before `nx lint`: the project graph computed before the
   generator ran is stale, so `@nx/dependency-checks` reports the wrong packages and `lint --fix`
   writes them. Don't `rm -rf dist` while cleaning up: builds that depend on the removed outputs fail
   with `Cannot find module '@cybertecpty/...'`. Rebuild with `nx build {project} --skip-nx-cache`.
