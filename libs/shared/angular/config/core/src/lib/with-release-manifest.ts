@@ -1,6 +1,7 @@
-import { DOCUMENT, isPlatformServer } from '@angular/common';
+import { isPlatformServer } from '@angular/common';
 import { inject, PLATFORM_ID, provideAppInitializer } from '@angular/core';
 import { AppConfigStore } from '@cybertecpty/angular-config-utils';
+import { injectBaseUrl } from '@cybertecpty/angular-utils';
 import { Logger } from '@cybertecpty/logging-utils';
 import { ReleaseManifest } from '@cybertecpty/types';
 import { type AppConfigFeature, AppConfigFeatureKind } from './app-config-feature';
@@ -23,17 +24,17 @@ export function withReleaseManifest(): ReleaseManifestFeature {
       provideAppInitializer(async () => {
         // `inject` only works before the first `await`.
         const appConfigStore = inject(AppConfigStore);
-        const document = inject(DOCUMENT);
         const isServer = isPlatformServer(inject(PLATFORM_ID));
 
         if (isServer) {
           return;
         }
 
+        const baseUrl = injectBaseUrl();
         const logger = inject(Logger, { optional: true })?.extendScope('release-manifest');
 
         try {
-          const response = await fetch(new URL('release-manifest.json', document.baseURI).href, {
+          const response = await fetch(new URL('release-manifest.json', baseUrl).href, {
             cache: 'no-store',
             signal: AbortSignal.timeout(RELEASE_MANIFEST_TIMEOUT_MS)
           });

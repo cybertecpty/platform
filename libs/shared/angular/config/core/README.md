@@ -41,7 +41,8 @@ export const appConfig: ApplicationConfig = {
 | `withReleaseManifest()` | Loads `release-manifest.json` into the config's `release`. |
 
 - **`withReleaseManifest`** fetches the manifest at startup, bypassing the HTTP cache. It reads
-  `release-manifest.json` relative to the document's `<base href>`, so an app served under a
+  `release-manifest.json` relative to the document's base URL (`injectBaseUrl()` from `angular-utils`, the same base `Url`
+  resolves against), so an app served under a
   sub-path finds its own manifest. On the server platform it makes no request. A manifest
   that is missing, unreachable, invalid or slower than five seconds leaves `release` as `null` and
   logs a warning when a `Logger` is provided. It never blocks startup.

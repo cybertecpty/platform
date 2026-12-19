@@ -10,6 +10,12 @@ setup. Logger, app config, platform and router helpers live in `angular-logging-
 style of `provideRouter(routes, ...withX())`. `mapFeaturesToProviders` flattens a list of features
 into one provider list.
 
+## Base URL
+
+`injectBaseUrl()` returns the document's base URL (`document.baseURI`, which follows `<base href>`)
+as a `URL`. Resolve app-relative URLs against it, as `Url` and `withReleaseManifest()` do, so an app
+served under a sub-path stays under that path. Call it in an injection context.
+
 ## Viewport
 
 `ViewportStore` is a root-provided signal store for the viewport size. It exposes `width`, `height`
