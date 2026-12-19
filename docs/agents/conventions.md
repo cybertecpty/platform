@@ -565,7 +565,14 @@ name (§2).
 - After TS/config/schema/barrel/generator changes, run targeted tests first, then a
   build check (`nx run-many -t build -p {affected}` or the narrowest equivalent) when
   declaration emit or compilation could be affected.
-- After Nx config changes, reset the Nx graph before trusting results.
+- After Nx config changes, reset the Nx graph with `pnpm clean` before trusting results.
+- **Reset with `pnpm clean`, not `nx reset`.** `pnpm clean` stops the Nx daemon, then removes the Nx
+  cache and workspace data and the gitignored build output (`dist`, `coverage`, `tmp`, `out-tsc`,
+  `.angular`, `test-results`, `__screenshots__`). `pnpm clean:modules` removes `node_modules`; run
+  `pnpm install` afterwards. Both work with `node_modules` absent. `nx reset` fails on Windows with
+  `EBUSY`: it reopens its own workspace-data database and then cannot delete it. `clean` stops only
+  this clone's daemon, so a live Nx daemon in another worktree can still hold
+  `.nx/workspace-data` and fail the run with `EBUSY`: stop that daemon, then rerun.
 - **A green `pnpm verify` served from the Nx cache proves nothing about a command that only runs on
   a cache miss.** After changing something Nx runs as a task's command (an MSBuild hook, a target,
   an executor), run the affected targets with `--skip-nx-cache` before pushing. CI starts cold: the
@@ -575,7 +582,7 @@ name (§2).
 - **Nx caches a failed run of a flaky task and replays it.** After a one-off failure (a timeout
   under load) a rerun of `pnpm verify` reports `Nx detected a flaky task` and fails in seconds
   with 100% cache hits, even though the task passes alone. A `--skip-nx-cache` pass does not clear
-  it. Run `pnpm exec nx reset`, then `pnpm verify` again.
+  it. Run `pnpm clean`, then `pnpm verify` again.
 - Diagnose CI failures from the real run log, not by guessing.
 - If your agent has no automatic format hook, run
   `nx format:write --files={paths}` after editing.
