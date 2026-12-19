@@ -6,18 +6,13 @@ import { Logger } from '@cybertecpty/logging-utils';
 import { Url } from './url';
 
 describe('Url', () => {
-  let documentMock: Pick<Document, 'location'>;
+  let documentMock: Pick<Document, 'baseURI'>;
   let routerMock: Pick<Router, 'createUrlTree' | 'serializeUrl'>;
 
   const urlTree = {} as UrlTree;
 
-  const setup = (location?: Partial<Location>): Url => {
-    documentMock = {
-      location: {
-        origin: 'https://app.example.test:4200',
-        ...location
-      } as Location
-    };
+  const setup = (baseURI = 'https://app.example.test:4200/'): Url => {
+    documentMock = { baseURI };
     routerMock = {
       createUrlTree: vitest.fn(() => urlTree),
       serializeUrl: vitest.fn(() => '/teams/alpha?debug=true')
@@ -95,9 +90,56 @@ describe('Url', () => {
     );
 
     it('omits the port segment when the current location has no port', () => {
-      const service = setup({ origin: 'https://app.example.test' });
+      const service = setup('https://app.example.test/');
 
       expect(service.buildUrl('/test/123')).toEqual(new URL('https://app.example.test/test/123'));
+    });
+  });
+
+  describe('buildUrl under a sub-path base href', () => {
+    const base = 'https://app.example.test:4200/apps/gamers/';
+
+    it.each(['/teams/alpha', 'teams/alpha'])(
+      'resolves the route string %s under the base path',
+      route => {
+        const service = setup(base);
+
+        expect(service.buildUrl(route)).toEqual(
+          new URL('https://app.example.test:4200/apps/gamers/teams/alpha')
+        );
+      }
+    );
+
+    it('resolves router link params under the base path', () => {
+      const service = setup(base);
+
+      expect(service.buildUrl(['teams', 'alpha'])).toEqual(
+        new URL('https://app.example.test:4200/apps/gamers/teams/alpha?debug=true')
+      );
+    });
+
+    it('resolves against the parent of a base href without a trailing slash, as browsers do', () => {
+      const service = setup('https://app.example.test:4200/apps/gamers');
+
+      expect(service.buildUrl('/teams').pathname).toBe('/apps/teams');
+    });
+
+    it('still rejects another origin', () => {
+      const service = setup(base);
+
+      expect(() => service.buildUrl('//evil.example.test/phish')).toThrow(
+        'does not resolve to the current origin'
+      );
+    });
+
+    it('round-trips through toNavigationRoute', () => {
+      const service = setup(base);
+
+      expect(service.toNavigationRoute(service.buildUrl('/teams/my%20team'))?.linkParams).toEqual([
+        '/',
+        'teams',
+        'my team'
+      ]);
     });
   });
 
@@ -134,6 +176,43 @@ describe('Url', () => {
       const testUrl = 'https://app.example.test:4200@other.example.test/test/123';
 
       expect(service.isFullUrl(testUrl)).toBe(false);
+    });
+  });
+
+  describe('under a sub-path base href', () => {
+    const base = 'https://app.example.test:4200/apps/gamers/';
+
+    it('accepts a URL under the base path and rejects one outside it', () => {
+      const service = setup(base);
+
+      expect(service.isFullUrl('https://app.example.test:4200/apps/gamers/teams')).toBe(true);
+      expect(service.isFullUrl('https://app.example.test:4200/apps/gamers')).toBe(true);
+      expect(service.isFullUrl('https://app.example.test:4200/apps/other/teams')).toBe(false);
+      expect(service.isFullUrl('https://app.example.test:4200/apps/gamers-two/')).toBe(false);
+    });
+
+    it('returns link params relative to the base path', () => {
+      const service = setup(base);
+
+      expect(
+        service.toNavigationRoute('https://app.example.test:4200/apps/gamers/teams/alpha?x=1#top')
+      ).toEqual({ linkParams: ['/', 'teams', 'alpha'], fragment: 'top', queryParams: { x: '1' } });
+    });
+
+    it('returns only the root link param for the base path itself', () => {
+      const service = setup(base);
+
+      expect(
+        service.toNavigationRoute('https://app.example.test:4200/apps/gamers/')?.linkParams
+      ).toEqual(['/']);
+    });
+
+    it('returns null and warns for a URL outside the base path', () => {
+      const service = setup(base);
+      const warn = vitest.spyOn(Logger.prototype, 'warn');
+
+      expect(service.toNavigationRoute('https://app.example.test:4200/teams/alpha')).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(1);
     });
   });
 
