@@ -155,8 +155,9 @@ folder, which matters once an app's own project sits in a subfolder such as `app
 - Implemented by: issue #450 (`withReleaseManifest` in `angular-config-core`)
 
 "Release manifest" above calls the file the project's own runtime source of truth. An Angular app
-now reads it that way: `withReleaseManifest()` fetches `/release-manifest.json` at startup,
-bypassing the HTTP cache, and sets the `release` of the app config.
+now reads it that way: `withReleaseManifest()` fetches `release-manifest.json` at startup,
+resolved against the document's `<base href>` and bypassing the HTTP cache, and sets the `release`
+of the app config. It makes no request on the server platform.
 
 - **The file is a plain static asset.** The generator writes it at the project root, so the app's
   build target copies it into the output through `assets`, and a PWA serves it with the `freshness`
