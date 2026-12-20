@@ -8,7 +8,8 @@ import { HttpContext, HttpContextToken } from '@angular/common/http';
 export const API_REQUEST = new HttpContextToken<boolean>(() => false);
 
 /**
- * Marks a request's options as an API request, keeping the caller's other options and context.
+ * Marks a request's options as an API request, keeping the caller's other options and context. The
+ * caller's `HttpContext` is copied, not changed, so a context shared between requests stays unmarked.
  *
  * @param options The request options, or `undefined` for none
  * @returns The options with the `API_REQUEST` token set on their context
@@ -16,8 +17,16 @@ export const API_REQUEST = new HttpContextToken<boolean>(() => false);
 export function withApiContext<Options extends { context?: HttpContext }>(
   options?: Options
 ): Options & { context: HttpContext } {
-  return {
-    ...options,
-    context: (options?.context ?? new HttpContext()).set(API_REQUEST, true)
-  } as Options & { context: HttpContext };
+  const context = new HttpContext();
+  const source = options?.context;
+
+  if (source) {
+    for (const token of source.keys()) {
+      context.set(token, source.get(token));
+    }
+  }
+
+  return { ...options, context: context.set(API_REQUEST, true) } as Options & {
+    context: HttpContext;
+  };
 }

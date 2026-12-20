@@ -248,6 +248,22 @@ describe('withApiInterceptor', () => {
       });
     });
 
+    it('errors with an invalid response ApiError when a success status has an unreadable body', () => {
+      const http = setUp({ baseUrl: null, pathPrefix: '/api' });
+      const getCaught = getApi(http, '/collections/1');
+
+      httpTesting
+        .expectOne('/api/collections/1')
+        .error(new ProgressEvent('error'), { status: 200, statusText: 'OK' });
+
+      expect(getCaught()).toEqual({
+        instance: '/api/collections/1',
+        status: 200,
+        title: 'Invalid Response',
+        type: 'urn:problem:invalid-response'
+      });
+    });
+
     it('rethrows an error that is not an HttpErrorResponse as it is', () => {
       const failure = new Error('boom');
       const http = setUp({ baseUrl: null, pathPrefix: null }, () => throwError(() => failure));
@@ -274,6 +290,23 @@ describe('withApiInterceptor', () => {
       expect(error).toHaveBeenCalledWith(
         'API request failed',
         expect.objectContaining({ status: 500, traceId: 'abc' })
+      );
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('logs an unreadable success response as an error', () => {
+      const error = vi.spyOn(Logger.prototype, 'error');
+      const warn = vi.spyOn(Logger.prototype, 'warn');
+      const http = setUp();
+
+      getApi(http);
+      httpTesting
+        .expectOne('/users/1')
+        .error(new ProgressEvent('error'), { status: 200, statusText: 'OK' });
+
+      expect(error).toHaveBeenCalledWith(
+        'API request failed',
+        expect.objectContaining({ status: 200 })
       );
       expect(warn).not.toHaveBeenCalled();
     });

@@ -109,7 +109,9 @@ Chosen option: **3**.
     not `application/problem+json` or lacks the required members (a gateway error), it
     synthesizes a fallback with the real status, the status phrase as `title`, and the same
     status-to-`type` mapping as the backend. A request that got no HTTP response (status `0`)
-    gets a client-only `type` (`urn:problem:network-error`), `status: 0` and no `traceId`.
+    gets a client-only `type` (`urn:problem:network-error`), `status: 0` and no `traceId`. A
+    success status whose body `HttpClient` could not read (an HTML page served with `200`) gets
+    `urn:problem:invalid-response` and keeps its status.
   - **Logging:** a failure is logged through `Logger` (ADR 0021) when one is provided, including
     `traceId`.
 - **Other status classes.** `405` and `415` get a body from status-code pages only when the

@@ -22,4 +22,12 @@ describe('withApiContext', () => {
     expect(result.context.get(other)).toBe('custom');
     expect(result.params).toEqual({ page: '2' });
   });
+
+  it('leaves the context of the given options unmarked', () => {
+    const context = new HttpContext();
+
+    withApiContext({ context });
+
+    expect(context.get(API_REQUEST)).toBe(false);
+  });
 });
