@@ -44,6 +44,15 @@ describe('dotnetLibGenerator', () => {
       );
     });
 
+    it('scaffolds a utils library', async () => {
+      await run({ domain: 'billing', type: 'utils' });
+
+      const config = readProjectConfiguration(tree, 'billing-utils');
+      expect(config.root).toBe('libs/billing/utils');
+      expect(config.tags).toContain('type:utils');
+      expect(tree.exists('libs/billing/utils/BillingUtils.csproj')).toBe(true);
+    });
+
     it('joins a subdomain into the name, path and domain tag', async () => {
       await run({ domain: 'billing/checkout', type: 'infra' });
 
@@ -105,7 +114,7 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
-    it.each(['app', 'ui', 'utils', 'testing'])('rejects the type %s', async type => {
+    it.each(['app', 'ui', 'types', 'testing'])('rejects the type %s', async type => {
       await expect(run({ type: type as DotnetLibGeneratorOptions['type'] })).rejects.toThrow(
         '`type` must be one of'
       );

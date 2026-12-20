@@ -1,13 +1,13 @@
 import { assertDotnetLibOptions } from './assert-dotnet-lib-options';
 
 describe('assertDotnetLibOptions', () => {
-  it.each(['api', 'infra', 'services'])('accepts the type %s', type => {
+  it.each(['api', 'infra', 'services', 'utils'])('accepts the type %s', type => {
     expect(() => assertDotnetLibOptions({ domain: 'billing', type })).not.toThrow();
   });
 
-  it.each(['app', 'ui', 'utils', 'testing'])('rejects the type %s', type => {
+  it.each(['app', 'ui', 'types', 'testing'])('rejects the type %s', type => {
     expect(() => assertDotnetLibOptions({ domain: 'billing', type })).toThrow(
-      '`type` must be one of api, infra, services'
+      '`type` must be one of api, infra, services, utils'
     );
   });
 

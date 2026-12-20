@@ -15,4 +15,4 @@ export type DotnetLibGeneratorOptions = Except<
 /**
  * The `type:` values this generator may scaffold: the backend library types of ADR 0004.
  */
-export type DotnetLibType = Exclude<BackendLibType, 'testing' | 'utils'>;
+export type DotnetLibType = Exclude<BackendLibType, 'testing' | 'types'>;

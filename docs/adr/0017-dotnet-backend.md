@@ -590,7 +590,7 @@ project invisible to the workspace's checks or judged wrongly by the boundary ch
 ### Decision
 
 - **A backend library is scaffolded by `@cybertecpty/dotnet-plugin:dotnet-lib`**, which takes a
-  `type` (`api`, `infra` or `services`), a `domain` and an optional `group`. Placement and the
+  `type` (`api`, `infra`, `services` or `utils`), a `domain` and an optional `group`. Placement and the
   kebab-case name are derived as ADRs 0009 and 0010 say; the tags come from the options, never
   from the `.csproj` (ADR 0004).
 - **The generator writes the `.csproj` from a template and uses the .NET CLI only to register the
@@ -605,3 +605,6 @@ project invisible to the workspace's checks or judged wrongly by the boundary ch
   is written.
 - **Not covered**: an ASP.NET Core app and a .NET test project. They stay `dotnet new` until a
   generator for each is filed.
+  `type:types` is not offered either: ADR 0004 defines it as type-only exports with no runtime, which
+  a class library does not fit. `type:utils` is, because the `api`, `services` and `infra` rows of
+  ADR 0004's matrix allow it.

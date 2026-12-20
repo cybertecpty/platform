@@ -2,7 +2,7 @@ import { domainPathToName } from '@cybertecpty/nx-utils';
 import type { DotnetLibType } from '../generators/library/schema';
 
 /** The `type:` values the `dotnet-lib` generator accepts; `schema.json` lists the same ones. */
-export const DOTNET_LIB_TYPES: readonly DotnetLibType[] = ['api', 'infra', 'services'];
+export const DOTNET_LIB_TYPES: readonly DotnetLibType[] = ['api', 'infra', 'services', 'utils'];
 
 /**
  * Throws unless `type` is one the `dotnet-lib` generator scaffolds and `domain` is a well-formed

@@ -19,7 +19,7 @@
     "type": {
       "type": "string",
       "description": "The project's `type:` tag and the final directory segment.",
-      "enum": ["api", "infra", "services"],
+      "enum": ["api", "infra", "services", "utils"],
       "x-priority": "important",
       "$default": {
         "$source": "argv",
