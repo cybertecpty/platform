@@ -582,6 +582,40 @@ So ASP.NET Core resolves it from the services container instead of guessing it i
 
 </details>
 
+### Minimal APIs versus controllers
+
+ASP.NET Core has two ways to write endpoints. **Controllers** are classes marked with
+`[ApiController]` whose methods are actions. **Minimal APIs** map a route straight to a method, as
+in the entry above. They share the same pipeline, but some conveniences belong to only one of them:
+
+- **`[ApiController]` is a controller feature.** It makes the framework return a `400` problem
+  details response by itself when the request fails model validation. A Minimal API has no such
+  attribute, so none of that applies.
+- **Minimal API validation is opt-in.** From .NET 10 it is switched on with
+  `builder.Services.AddValidation()`, and then DataAnnotations attributes on the request types
+  (`[Required]`, `[Range]`) are checked before the handler runs.
+- **The error key for a model-level error is MVC behaviour.** The empty-string key `""` that
+  `ModelState` uses for an error about the whole object comes from controllers. Do not assume
+  Minimal API validation uses it. (Unverified.)
+
+**Check yourself**
+
+<details>
+<summary>Why does <code>[ApiController]</code> do nothing for a Minimal API endpoint?</summary>
+
+It is an attribute on controller classes, and Minimal API endpoints are not controllers. The
+validation behaviour has to be switched on separately.
+
+</details>
+
+<details>
+<summary>What turns on request validation for Minimal APIs in .NET 10?</summary>
+
+`builder.Services.AddValidation()`, plus validation attributes on the request types.
+(Reported from the documentation, not tried in a running app.)
+
+</details>
+
 ### Routes, constraints and parameter binding
 
 A **route template** such as `/orders/{orderId}` has a **route parameter** in braces. A
@@ -695,10 +729,69 @@ Scoped, so each request gets its own and it is released when the request ends.
 `AddProblemDetails()` and `UseStatusCodePages()` make every error response a standard
 `application/problem+json` document (RFC 9457), including a `404` with no body.
 
+The pieces, and what each one covers:
+
+- **`AddProblemDetails()`** registers the service that writes problem documents. Its
+  `CustomizeProblemDetails` option runs for every document, so it is the place to add a field such
+  as a trace id.
+- **`UseExceptionHandler()`** catches an unhandled exception and writes a `500` problem document.
+  An `IExceptionHandler` is only needed to map a particular exception to another status.
+- **`UseStatusCodePages()`** fills in a body for a bare error status (`404`, `405`) that has none.
+- **Order matters:** the exception handler goes first so it wraps everything after it.
+
+**Gotchas** (from the documentation; not tried in a running app):
+
+- **Binding errors can differ by environment.** `ThrowOnBadRequest` defaults to `true` in
+  Development, so malformed JSON throws a `BadHttpRequestException` into the exception handler,
+  which can turn it into a `500` instead of a `400`. In Production it is a plain `400`. Map that
+  exception to its own status code, and set the option the same way in every environment.
+- **The default trace id is not the W3C trace id.** It is `Activity.Id`, the full
+  `00-<trace>-<span>-<flags>` form, not the 32-character trace id on its own.
+- **`ProducesProblem` only documents.** It adds the response to the OpenAPI document and changes
+  nothing at runtime.
+
+**Check yourself**
+
+<details>
+<summary>Which middleware turns an unhandled exception into a problem document?</summary>
+
+`UseExceptionHandler()`, with problem details registered through `AddProblemDetails()`.
+
+</details>
+
+<details>
+<summary>Why can the same malformed request return different statuses in Development and Production?</summary>
+
+`ThrowOnBadRequest` defaults to `true` in Development, so the failure takes the exception path and
+can come out as a `500`. In Production it is returned directly as a `400`.
+
+</details>
+
 ### JSON
 
 ASP.NET Core writes camelCase JSON by default. `JsonStringEnumConverter` writes enums as their
 names, so `OrderStatus.Shipped` is `"Shipped"` and not `2`.
+
+### REST API vocabulary
+
+Words that are easy to mix up:
+
+- **Base URL:** the scheme, host and any version or prefix, such as `https://api.example.com/v1`.
+- **Path:** the part after the host, such as `/orders/42`.
+- **Route:** a path pattern with parameters, such as `/orders/{orderId}`. It is the server's view.
+- **Endpoint:** the method plus the path, such as `GET /orders/{orderId}`. Some people use it for
+  the whole URL, so the word is loose.
+- **Query string:** everything after `?`, used for filters and paging.
+
+**Check yourself**
+
+<details>
+<summary>What is the difference between a route and a path?</summary>
+
+A route is the pattern with placeholders (`/orders/{orderId}`), and a path is one concrete value of
+it (`/orders/42`).
+
+</details>
 
 ## Build and tooling
 

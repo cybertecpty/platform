@@ -1,0 +1,252 @@
+# TypeScript study guide
+
+Reading material for learning TypeScript and JavaScript language features. It is not a rule file
+and agents do not need to load it. The examples are generic and are not tied to any particular codebase, so they
+stay correct as code changes. It follows the same conventions as `dotnet.md` in this folder.
+
+## How entries are written
+
+- **By topic, not by date.** Add to an existing topic before starting a new one.
+- **One entry per concept:** what it is in a sentence or two, why it is used, a short generic
+  example, then a few "Check yourself" questions. The answers are folded away so you can cover them
+  and test recall.
+- **Generic examples only.** Use made-up types such as `Order` or `Product`. Do not quote or link to
+  a specific project's code, files or decision records.
+- **Plain language.** Say which language version introduced a feature when that helps you date it.
+- **Mark anything unverified.** Say so, instead of stating it as fact.
+
+## Language basics
+
+### Defaults in destructuring apply only to `undefined`
+
+A default in a destructuring pattern is used when the value is `undefined`, and only then:
+
+```ts
+const { a = 1, b = 2, c = 3 } = { a: undefined, b: null, c: 0 };
+// a === 1, b === null, c === 0
+```
+
+`null`, `0`, `''` and `false` are all kept. Default parameter values work the same way. To fall back
+on both `null` and `undefined`, use the nullish coalescing operator `??` after reading the value:
+`const b = obj.b ?? 2`.
+
+**Check yourself**
+
+<details>
+<summary>What does <code>const { n = 5 } = { n: null }</code> give for <code>n</code>?</summary>
+
+`null`. Only `undefined` triggers the default.
+
+</details>
+
+### Conditional spread
+
+To add a property to an object only when it has a value, spread a conditional:
+
+```ts
+const result = {
+  id,
+  ...(note !== undefined && { note })
+};
+```
+
+Spreading `false` adds nothing, so `note` is absent from the object rather than present with the
+value `undefined`. That matters when a type declares `note?: string` and forbids an explicit
+`undefined` (the `exactOptionalPropertyTypes` option), and when a strict equality check such as
+Vitest's `toStrictEqual` tells the two apart.
+
+**Check yourself**
+
+<details>
+<summary>What does <code>{ ...(false) }</code> evaluate to?</summary>
+
+An empty object. Spreading a non-object such as `false` adds no properties.
+
+</details>
+
+## Types
+
+### `Parameters<F>` on an overloaded function
+
+`Parameters<F>` gives the parameter types of a function type. When the function has several
+**overloads**, TypeScript uses the **last** signature:
+
+```ts
+declare function read(id: string): string;
+declare function read(id: string, raw: true): Uint8Array;
+
+type ReadParams = Parameters<typeof read>; // [id: string, raw: true]
+```
+
+That can be useful when the last overload is the one you want (a library whose final overload is
+the JSON-returning form, say), and surprising when it is not. State it in a comment where the type
+is used, so nobody "fixes" it later.
+
+**Check yourself**
+
+<details>
+<summary>Which overload does <code>Parameters</code> pick?</summary>
+
+The last one declared.
+
+</details>
+
+### Type guards and `unknown`
+
+Values from outside the program, such as a caught error or a parsed JSON body, are `unknown`.
+TypeScript will not let you read members from `unknown`, so you narrow it first. A **type guard** is
+a function whose return type is a type predicate:
+
+```ts
+function isOrder(value: unknown): value is Order {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const { id, total } = value as Record<string, unknown>;
+
+  return typeof id === 'string' && typeof total === 'number';
+}
+```
+
+Where it returns `true`, the caller sees `value` as an `Order`. A function that merely returns
+`boolean`, such as Lodash's `isPlainObject`, does not narrow anything. Keep a guard shallow and
+check only the members the code relies on. A strict check that rejects a slightly off body throws
+away the parts that were fine.
+
+**Check yourself**
+
+<details>
+<summary>Why does <code>value is Order</code> narrow the caller's type when <code>boolean</code> does not?</summary>
+
+The predicate tells the compiler that a `true` result means the value has that type. A plain
+`boolean` carries no information about the value.
+
+</details>
+
+### `satisfies` versus a type annotation
+
+Both check a value against a type, but they differ in what the variable's type becomes. A
+`: Type` annotation **replaces** the value's own type with the declared one, which widens narrow
+literals. `satisfies` (TypeScript 4.9) only **checks** the value, including typos in property names,
+and keeps the type the compiler inferred:
+
+```ts
+type Settings = { mode: 'dev' | 'prod'; port?: number };
+
+const annotated: Settings = { mode: 'dev', port: 3000 };
+annotated.mode; // 'dev' | 'prod'
+annotated.port; // number | undefined
+
+const checked = { mode: 'dev', port: 3000 } satisfies Settings;
+checked.mode; // 'dev'
+checked.port; // number
+
+const typo = { mode: 'dev', prot: 3000 } satisfies Settings; // error: 'prot' is not in Settings
+```
+
+Use `satisfies` for a constant, such as a configuration object, that must match a type where it is
+declared while code that reads it still sees the exact values. Use an annotation when you want the
+wider type on purpose, for example a variable you will reassign with other members of the union.
+
+**Check yourself**
+
+<details>
+<summary>What does <code>satisfies</code> keep that a <code>: Type</code> annotation drops?</summary>
+
+The inferred type of the value, including narrow literal types such as `'dev'` and which optional
+members are present. The annotation replaces it with the declared type.
+
+</details>
+
+<details>
+<summary>Does <code>satisfies</code> still catch a misspelled property?</summary>
+
+Yes. It checks the value against the type, so an unknown property is an error, just as it is with
+an annotation.
+
+</details>
+
+## Functions and `this`
+
+### Arrow function class fields
+
+In a class, a regular method uses `this` to mean "the object it was called on". Which object that
+is gets decided when the method is **called**, not where it is written. Pass the method somewhere
+as a callback and the receiver is lost:
+
+```ts
+class OrderService {
+  readonly #logger = new Logger();
+
+  handleError(error: unknown) {
+    this.#logger.error('Order failed', error); // `this` is undefined when passed as a callback
+  }
+
+  load() {
+    return fetchOrders().catch(this.handleError); // breaks at runtime
+  }
+}
+```
+
+An arrow function does not have its own `this`. It uses the `this` of the place where it was
+**written**, which inside a class field is the instance:
+
+```ts
+class OrderService {
+  readonly #logger = new Logger();
+
+  handleError = (error: unknown) => {
+    this.#logger.error('Order failed', error); // `this` is always the instance
+  };
+
+  load() {
+    return fetchOrders().catch(this.handleError); // works
+  }
+}
+```
+
+- **Why use it:** a function that is handed over as a callback (to `.catch`, `.map`,
+  `addEventListener`, `setTimeout`) can be passed by name, with no wrapper such as
+  `error => this.handleError(error)` at every call site and no `.bind(this)`.
+- **The cost:** a regular method is shared by every instance on the prototype. An arrow field is
+  created again for each instance. For a service with a single instance that does not matter. For a
+  class created thousands of times it adds up.
+- **Not a method:** subclasses cannot override it with `super.handleError()`, and a spy on the
+  prototype will not see it.
+- **Field order:** field initializers run in the order they are written, but the arrow's body runs
+  later, when it is called, so it can use fields declared below it.
+
+**Check yourself**
+
+<details>
+<summary>Why does <code>promise.catch(this.handleError)</code> fail when <code>handleError</code> is a regular method?</summary>
+
+`.catch` calls the function by itself, with no object in front of it, so `this` inside it is
+`undefined` instead of the instance. Reading `this.#logger` then throws.
+
+</details>
+
+<details>
+<summary>Where does an arrow function get its <code>this</code> from?</summary>
+
+From the surrounding code where the arrow function is written. In a class field, that is the
+instance being constructed.
+
+</details>
+
+<details>
+<summary>Name two ways to keep <code>this</code> besides an arrow field.</summary>
+
+Wrap the call at each use (`error => this.handleError(error)`), or bind it once
+(`this.handleError = this.handleError.bind(this)` in the constructor).
+
+</details>
+
+<details>
+<summary>When would you prefer a regular method?</summary>
+
+When the class has many instances and per-instance functions cost memory, when a subclass needs to
+override or call `super`, or when the method is never passed around as a callback.
+
+</details>
