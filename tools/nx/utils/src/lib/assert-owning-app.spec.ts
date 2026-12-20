@@ -55,6 +55,20 @@ describe('assertOwningApp', () => {
     ).not.toThrow();
   });
 
+  it('accepts a lib under an app whose project sits at the folder root, and not under a sibling prefix', () => {
+    const tree = createAppTreeFixture();
+    addProjectConfiguration(tree, 'cli-tool', {
+      root: 'apps/cli-tool',
+      tags: ['domain:cli-tool', 'platform:backend', 'type:app']
+    });
+    const options = { domain: 'billing', platform: 'backend', type: 'services' } as const;
+
+    expect(() => assertOwningApp(tree, { ...options, app: 'cli-tool' })).not.toThrow();
+    expect(() => assertOwningApp(tree, { ...options, app: 'cli' })).toThrow(
+      '`app` "cli" is not a project in this workspace.'
+    );
+  });
+
   it('accepts a `platform:shared` lib, which every app can use', () => {
     expect(() =>
       assertOwningApp(createAppTreeFixture(), {
