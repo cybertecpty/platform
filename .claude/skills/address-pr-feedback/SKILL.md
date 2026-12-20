@@ -75,8 +75,16 @@ query($owner:String!,$repo:String!,$pr:Int!){
 ```
 
 Group **unresolved** threads by first-comment `author.login` and report counts. Keep threads
-whose author matches a known reviewer bot (prefix match tolerates `[bot]`). Ignore human
-authors and non-reviewer bots. If zero matching open threads, say so and stop.
+whose author is a human or matches a known reviewer bot (prefix match tolerates `[bot]`), the
+actionable authors in [What counts as feedback](#what-counts-as-feedback). Ignore non-reviewer
+bots and `cybertec-bot`. If zero matching open threads, say so and stop.
+
+**A review that is not submitted is invisible to the bot.** GitHub shows the comments of a
+`PENDING` review only to their author, so under `cybertec-bot` the query returns no threads for
+it, and the bot cannot reply to or resolve them. Check `gh pr view "$PR" --json reviews --jq
+'[.reviews[]|{a:.author.login,s:.state}]'` first. If a `PENDING` review exists, read its threads
+under the account `gh` rests on, do the fixes, and ask the reviewer to submit the review before
+step 4. Never post the replies as the maintainer.
 
 For each kept thread note: `id` (node ID for resolve), first comment `databaseId` (for the
 reply endpoint), `path`, `line`, `body`, reviewer. Flag `isOutdated`.
@@ -119,8 +127,8 @@ Fixed threads: an optional "Fixed in {short-sha}." Declined/deferred: a reply is
 ```bash
 pnpm exec nx test {project}
 pnpm exec nx run-many -t build -p {affected}   # when compilation could be affected; CI builds the affected projects on each PR
-git -c user.name="cybertec-bot" -c user.email="cybertec-bot@cybertec.io" commit -F /tmp/msg.txt
-git push cybertec-bot HEAD
+git -c user.name="cybertec-bot" -c user.email="cybertec-bot@cybertec.io" commit -F {scratchpad}/commit-msg-{branch-slug}.txt
+git push cybertec-bot {branch}
 ```
 
 Report verification results honestly. Do not force-push.
