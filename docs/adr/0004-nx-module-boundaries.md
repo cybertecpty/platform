@@ -83,7 +83,7 @@ Every project carries **exactly one tag on each of three axes**. All three are m
 | `type:services`    | Nest injectable providers: business logic, orchestration                       |
 | `type:infra`       | DB schema, connection factories, external service clients                      |
 | `type:types`       | pure type-only exports; zero runtime, zero deps                                |
-| `type:utils`       | isomorphic helpers; no framework or module-level state                         |
+| `type:utils`       | helpers; no module-level state; any framework follows the `platform:` tag      |
 | `type:testing`     | test helpers, mocks, fixtures, builders                                        |
 | `type:plugin`      | Nx generators / executors                                                      |
 
@@ -789,3 +789,40 @@ ban. Its `domain:` is a real domain, not the app's own, so a domain still does n
 `angular-config-*`, `angular-platform-*` and `angular-router-utils` libs under `libs/shared/angular/{name}/`, each tagged
 `domain:shared`, `platform:frontend` and its own `type:`. The 2026-11-23 amendment applies to each
 shared `core` lib. `angular-core` and `angular-testing` no longer exist.
+
+## Amendment (2026-12-20): `type:utils` may depend on a framework
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the catalog row for `type:utils`; no `depConstraints` change. The shared error
+  setup for the ASP.NET Core API (#471) is the case that raised it.
+
+The catalog row for `type:utils` read "isomorphic helpers; no framework or module-level state", and
+the 2026-11-22 amendment kept "no framework". The libraries under that tag already depend on one:
+`angular-utils` and `angular-router-utils` import `@angular/common` and `@angular/core`, and carry
+`platform:frontend`. "Isomorphic" did not hold for them either.
+
+### Considered options
+
+1. **Leave the wording.** Rejected: it contradicts libraries already in the tree, so a review could
+   fairly reject a framework-specific helper, or ignore the row.
+2. **A new `type:` value for framework helpers.** Rejected: `type:ui` and `type:api` may depend only on
+   the `type:` values in their rows, so a new value would cut those layers off from helpers they
+   already use, and the closed value set would be reopened for a wording problem.
+3. **Loosen the wording.** **(chosen)**
+
+### Decision
+
+- **The `type:utils` row now reads "helpers; no module-level state; any framework follows the
+  `platform:` tag".** A helper may depend on a framework. The `platform:` tag says which one it
+  needs: `platform:frontend` for Angular, `platform:backend` for ASP.NET Core, and `platform:shared`
+  for a helper that needs none.
+- **The matrix is unchanged,** including the `@angular/common/http` ban from the 2026-11-10
+  amendment. The `type:utils` row still depends only on `type:types` and `type:utils`.
+
+### Consequences
+
+- **The row is edited in place, and earlier amendments are not rewritten.** Read "isomorphic" in the
+  2026-11-10 amendment and "no framework" in the 2026-11-22 amendment with this one.
+- **A framework dependency is not checked.** No row ties a `platform:` tag to a framework, so a
+  review has to catch a `platform:shared` util that imports one.
