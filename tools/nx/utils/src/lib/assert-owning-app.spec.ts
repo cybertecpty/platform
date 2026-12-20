@@ -14,6 +14,22 @@ describe('assertOwningApp', () => {
       root: 'libs/billing/ui',
       tags: ['domain:billing', 'platform:frontend', 'type:ui']
     });
+    addProjectConfiguration(tree, 'gamers-source', {
+      root: 'apps/gamers-source/core',
+      tags: ['domain:gamers-source', 'platform:frontend', 'type:app']
+    });
+    addProjectConfiguration(tree, 'gamers-source-api', {
+      root: 'apps/gamers-source/api',
+      tags: ['domain:gamers-source', 'platform:backend', 'type:app']
+    });
+    addProjectConfiguration(tree, 'gamers-source-billing', {
+      root: 'apps/gamers-source/billing/ui',
+      tags: ['app:gamers-source', 'domain:billing', 'platform:frontend', 'type:ui']
+    });
+    addProjectConfiguration(tree, 'owned-only-ui', {
+      root: 'apps/owned-only/billing/ui',
+      tags: ['app:owned-only', 'domain:billing', 'platform:frontend', 'type:ui']
+    });
 
     return tree;
   }
@@ -72,16 +88,34 @@ describe('assertOwningApp', () => {
     ).toThrow('`app` "missing" is not a project in this workspace.');
   });
 
-  it('throws when the project is not an app', () => {
+  it.each([
+    ['a project name that is not an app folder', 'billing-ui'],
+    ['a folder that holds no `type:app` project', 'owned-only'],
+    ['the name of a project under an app folder', 'gamers-source-api']
+  ])('throws for %s', (_label, app) => {
     expect(() =>
       assertOwningApp(createAppTreeFixture(), {
-        app: 'billing-ui',
+        app,
         domain: 'billing',
         platform: 'frontend',
         type: 'ui'
       })
-    ).toThrow('`app` "billing-ui" is not tagged `type:app`.');
+    ).toThrow(`\`app\` "${app}" is not a project in this workspace.`);
   });
+
+  it.each(['frontend', 'backend'] as const)(
+    'accepts a `platform:%s` lib under an app folder that holds both core and api projects',
+    platform => {
+      expect(() =>
+        assertOwningApp(createAppTreeFixture(), {
+          app: 'gamers-source',
+          domain: 'billing',
+          platform,
+          type: platform === 'backend' ? 'services' : 'ui'
+        })
+      ).not.toThrow();
+    }
+  );
 
   it('throws when the lib and its app are on different platforms', () => {
     expect(() =>

@@ -221,13 +221,13 @@ describe('jsLibGenerator', () => {
     it('rejects a lib whose platform differs from its app’s before delegating', async () => {
       await expect(
         run(tree, {
-          app: 'gamers-source-api',
+          app: 'gamers-source',
           domain: 'billing',
           platform: 'frontend',
           type: 'types'
         })
       ).rejects.toThrow(
-        'A `platform:frontend` lib cannot belong to `gamers-source-api`, a `platform:backend` app.'
+        'A `platform:frontend` lib cannot belong to `gamers-source`, a `platform:backend` app.'
       );
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });

@@ -257,8 +257,8 @@ describe('ngLibGenerator', () => {
     });
 
     it('rejects an app on another platform before delegating', async () => {
-      await expect(run(tree, { type: 'ui', app: 'gamers-source-api' })).rejects.toThrow(
-        'A `platform:frontend` lib cannot belong to `gamers-source-api`, a `platform:backend` app.'
+      await expect(run(tree, { type: 'ui', app: 'gamers-source' })).rejects.toThrow(
+        'A `platform:frontend` lib cannot belong to `gamers-source`, a `platform:backend` app.'
       );
       expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
     });
