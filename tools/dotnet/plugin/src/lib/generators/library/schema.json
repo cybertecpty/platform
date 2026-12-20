@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "$id": "DotnetLibGenerator",
+  "title": "Create a Backend .NET Library",
+  "description": "Create a backend .NET class library under `libs/<domain>[/<subdomain>...]/[<group>/]<type>` (ADR 0009) with a `project.json` carrying an explicit kebab-case name and the `platform:`, `type:` and `domain:` tags (ADR 0017), and register it in the root solution.",
+  "type": "object",
+  "examples": [
+    {
+      "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib api --domain=gaming-collection",
+      "description": "Generates `gaming-collection-api` at `libs/gaming-collection/api`, with assembly and root namespace `GamingCollectionApi`."
+    },
+    {
+      "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout --group=pricing",
+      "description": "Generates `billing-checkout-pricing-services` at `libs/billing/checkout/pricing/services`, tagged `domain:billing-checkout`."
+    }
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "description": "The project's `type:` tag and the final directory segment.",
+      "enum": ["api", "infra", "services"],
+      "x-priority": "important",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      }
+    },
+    "domain": {
+      "type": "string",
+      "description": "The product domain, with optional `/`-separated subdomains (e.g. `billing/checkout`). Becomes the `domain:` tag.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
+      "x-priority": "important"
+    },
+    "group": {
+      "type": "string",
+      "description": "An optional label, with optional `/`-separated nested labels, distinguishing this library from siblings of the same type within its domain (ADR 0009).",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+    },
+    "skipFormat": {
+      "description": "Skip formatting files.",
+      "type": "boolean",
+      "default": false,
+      "x-priority": "internal"
+    }
+  },
+  "required": ["type", "domain"]
+}

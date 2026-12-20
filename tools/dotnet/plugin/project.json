@@ -23,6 +23,11 @@
             "input": "./tools/dotnet/plugin",
             "glob": "executors.json",
             "output": "."
+          },
+          {
+            "input": "./tools/dotnet/plugin",
+            "glob": "generators.json",
+            "output": "."
           }
         ]
       }

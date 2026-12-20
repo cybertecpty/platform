@@ -1,0 +1,9 @@
+{
+  "generators": {
+    "dotnet-lib": {
+      "factory": "./src/lib/generators/library/generator",
+      "schema": "./src/lib/generators/library/schema.json",
+      "description": "Create a backend .NET class library with its project.json, tags and solution entry, under libs/<domain>/[<group>/]<type> (ADR 0009)."
+    }
+  }
+}
