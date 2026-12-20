@@ -2,7 +2,8 @@
 
 - Status: accepted (amended 2026-10-20: the TypeScript test runner is **Vitest**, not Jest —
   see ADR 0018. Every .NET decision here stands. Amended 2026-10-21: scratch observations of
-  `@nx/dotnet`, recorded at the end.)
+  `@nx/dotnet`, recorded at the end. Amended 2026-12-20: backend libraries are scaffolded by a
+  generator.)
 - Date: 2026-10-20
 - Deciders: djmcgrath
 - Supersedes: the backend half of ADR 0005 (`application-frameworks`) — its Angular,
@@ -145,7 +146,8 @@ decisions stand.**
   generators (documented, not observed — unverified item 0), so a new .NET project is created
   with the .NET CLI and then given the Nx
   metadata this ADR requires (`project.json` with explicit tags, placement per ADRs 0009 /
-  0010, an entry in the root solution).
+  0010, an entry in the root solution). _Superseded for backend libraries by the 2026-12-20
+  amendment: the `dotnet-lib` generator does this._
 - **No Nx Enterprise, therefore no Nx Conformance.** Any rule that would have been a
   Conformance rule has to be solved with a checked-in script or dropped.
 
@@ -574,3 +576,36 @@ generated code. Where the generated types go (an existing `type:types` lib) does
   in it, and do not put a hand-written file there.
 - **Everything else in the 2026-11-13 amendment stands**: types only, no runtime client, and the
   generator itself is still not chosen.
+
+## Amendment (2026-12-20): a generator scaffolds backend libraries (#219)
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #219; applies ADRs 0004, 0009 and 0010
+
+"Scaffolding is `dotnet new`, not an Nx generator" left every new project four hand-made steps: the
+`project.json`, three tags, the placement and name, and the solution entry. A missed one makes a
+project invisible to the workspace's checks or judged wrongly by the boundary check (ADR 0019).
+
+### Decision
+
+- **A backend library is scaffolded by `@cybertecpty/dotnet-plugin:dotnet-lib`**, which takes a
+  `type` (`api`, `infra`, `services` or `utils`), a `domain`, an optional `group` and an optional
+  `app` (ADR 0023). Placement and the
+  kebab-case name are derived as ADRs 0009 and 0010 say; the tags come from the options, never
+  from the `.csproj` (ADR 0004).
+- **The generator writes the `.csproj` from a template and uses the .NET CLI only to register the
+  project** (`dotnet sln Platform.slnx add`). `dotnet new classlib` was the first plan, and was
+  dropped: its output needs rewriting (the duplicate package references and `Using` items, the
+  `Class1.cs`, the CRLF line endings, a target framework `Directory.Build.props` already sets),
+  and a CLI that writes straight to disk cannot be unit-tested in a virtual tree.
+- **The `.csproj` does not exclude the nested `tests/` folder.** `Directory.Build.props` already
+  excludes `tests/**` from every project's compile glob, so a test project nested later builds
+  without a per-project entry.
+- **A second run for the same project fails**, through `addProjectConfiguration`, before anything
+  is written.
+- **Not covered**: an ASP.NET Core app and a .NET test project. They stay `dotnet new` until a
+  generator for each is filed.
+  `type:types` is not offered either: ADR 0004 defines it as type-only exports with no runtime, which
+  a class library does not fit. `type:utils` is, because the `api`, `services` and `infra` rows of
+  ADR 0004's matrix allow it.

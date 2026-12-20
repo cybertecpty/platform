@@ -2,6 +2,10 @@
 
 Nx plugin for the workspace's .NET projects (`platform:tools`, `type:plugin`). It holds the code that enforces the workspace's conventions on .NET projects, as ADR 0019 describes.
 
+## Generators
+
+- [`dotnet-lib`](src/lib/generators/library/README.md): creates a backend .NET class library with its `project.json`, tags and solution entry.
+
 ## Executors
 
 - [`check-coverage-output`](src/lib/executors/check-coverage-output/README.md): fails when a .NET tests project's `test` target does not cache the coverage report.
