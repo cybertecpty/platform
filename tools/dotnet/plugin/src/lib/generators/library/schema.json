@@ -13,6 +13,10 @@
     {
       "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout --group=pricing",
       "description": "Generates `billing-checkout-pricing-services` at `libs/billing/checkout/pricing/services`, tagged `domain:billing-checkout`."
+    },
+    {
+      "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=gaming-collection --app=gamers-source-api",
+      "description": "Generates `gaming-collection-services` at `apps/gamers-source-api/gaming-collection/services`, tagged `app:gamers-source-api` (ADR 0023)."
     }
   ],
   "properties": {
@@ -36,6 +40,11 @@
       "type": "string",
       "description": "An optional label, with optional `/`-separated nested labels, distinguishing this library from siblings of the same type within its domain (ADR 0009).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+    },
+    "app": {
+      "type": "string",
+      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. The app must exist, be a `type:app` project, and be a backend app. Rejected with the `shared` domain.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "skipFormat": {
       "description": "Skip formatting files.",

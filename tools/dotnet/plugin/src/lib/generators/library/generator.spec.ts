@@ -1,7 +1,7 @@
 import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
-import { readJson, readProjectConfiguration } from '@nx/devkit';
+import { addProjectConfiguration, readJson, readProjectConfiguration } from '@nx/devkit';
 import { vi } from 'vitest';
 import { dotnetLibGenerator } from './generator';
 import type { DotnetLibGeneratorOptions } from './schema';
@@ -67,6 +67,43 @@ describe('dotnetLibGenerator', () => {
 
       expect(tree.exists('libs/gaming-collection/api/GamingCollectionApi.csproj')).toBe(true);
       expect(tree.exists('libs/gaming-collection/api/project.json')).toBe(true);
+    });
+  });
+
+  describe('an app-owned library', () => {
+    const addApp = (name: string, platform: string) =>
+      addProjectConfiguration(tree, name, {
+        root: `apps/${name}/api`,
+        tags: [`platform:${platform}`, 'type:app', `domain:${name}`]
+      });
+
+    it('is placed under its app and tagged with it', async () => {
+      addApp('gamers-source', 'backend');
+
+      await run({ app: 'gamers-source', type: 'services' });
+
+      const config = readProjectConfiguration(tree, 'gaming-collection-services');
+      expect(config.root).toBe('apps/gamers-source/gaming-collection/services');
+      expect(config.tags).toContain('app:gamers-source');
+      expect(
+        tree.exists('apps/gamers-source/gaming-collection/services/GamingCollectionServices.csproj')
+      ).toBe(true);
+    });
+
+    it('rejects an app that is not in the workspace', async () => {
+      await expect(run({ app: 'missing-app' })).rejects.toThrow('is not a project');
+    });
+
+    it('rejects an app on another platform', async () => {
+      addApp('web-shop', 'frontend');
+
+      await expect(run({ app: 'web-shop' })).rejects.toThrow('cannot belong to');
+    });
+
+    it('rejects the shared domain', async () => {
+      addApp('gamers-source', 'backend');
+
+      await expect(run({ app: 'gamers-source', domain: 'shared' })).rejects.toThrow('shared');
     });
   });
 

@@ -2,11 +2,12 @@ import type { BackendLibType, NxProjectOptions } from '@cybertecpty/nx-types';
 import type { Except } from 'type-fest';
 
 /**
- * Inputs to the `dotnet-lib` generator. `platform` is always `backend`, and `domain` is required.
+ * Inputs to the `dotnet-lib` generator. `platform` is always `backend`, and `domain` is required. `app` places the library under the
+ * app that owns it (ADR 0023).
  */
 export type DotnetLibGeneratorOptions = Except<
   NxProjectOptions<'backend', DotnetLibType>,
-  'app' | 'name' | 'platform' | 'tags'
+  'name' | 'platform' | 'tags'
 > & {
   domain: string;
   skipFormat?: boolean;

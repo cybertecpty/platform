@@ -1,5 +1,6 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
+  assertOwningApp,
   projectDirFromOpts,
   projectNameFromOpts,
   projectTagsFromOptions
@@ -24,8 +25,8 @@ import type { DotnetLibGeneratorOptions } from './schema';
  *
  * The project is added to the root solution by the .NET CLI once the files are written.
  *
- * @throws when `type` is not a backend library type, `domain` is missing or malformed, or the
- * project already exists (`addProjectConfiguration` refuses a second project at the same root).
+ * @throws when `type` is not a backend library type, `domain` is missing or malformed, `app` does
+ * not name a backend app of the workspace, or the project already exists (`addProjectConfiguration` refuses a second project at the same root).
  */
 export async function dotnetLibGenerator(
   tree: Tree,
@@ -34,11 +35,12 @@ export async function dotnetLibGenerator(
   assertDotnetLibOptions(options);
 
   const projectOptions: NxProjectOptions<'backend', DotnetLibGeneratorOptions['type']> = {
-    domain: options.domain,
-    group: options.group,
-    platform: 'backend',
-    type: options.type
+    ...options,
+    platform: 'backend'
   };
+
+  assertOwningApp(tree, projectOptions);
+
   const name = projectNameFromOpts(projectOptions);
   const root = projectDirFromOpts(projectOptions);
   const tags = projectTagsFromOptions(projectOptions);
