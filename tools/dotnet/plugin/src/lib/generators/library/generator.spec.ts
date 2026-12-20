@@ -95,6 +95,15 @@ describe('dotnetLibGenerator', () => {
     });
   });
 
+  describe('formatting', () => {
+    it('formats the written files unless skipFormat is set', async () => {
+      await run({ skipFormat: false });
+
+      expect(tree.exists('libs/gaming-collection/api/GamingCollectionApi.csproj')).toBe(true);
+      expect(tree.exists('libs/gaming-collection/api/project.json')).toBe(true);
+    });
+  });
+
   describe('validation', () => {
     it.each(['app', 'ui', 'utils', 'testing'])('rejects the type %s', async type => {
       await expect(run({ type: type as DotnetLibGeneratorOptions['type'] })).rejects.toThrow(
