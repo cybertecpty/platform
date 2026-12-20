@@ -1,4 +1,5 @@
 export * from './lib/aggregation';
+export * from './lib/api';
 export * from './lib/arrays';
 export * from './lib/classes';
 export * from './lib/object-props';

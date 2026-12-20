@@ -1,0 +1,11 @@
+{
+  "name": "angular-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/angular/data-access/src",
+  "prefix": "ct",
+  "projectType": "library",
+  "tags": ["domain:shared", "platform:frontend", "type:data-access"],
+  "targets": {
+    "typecheck": {}
+  }
+}

@@ -135,3 +135,15 @@ longer holds for .NET; its 2026-10-28 amendment corrects it.
 - Microsoft REST API Guidelines and Google's API Improvement Proposals (AIP-121, AIP-122,
   AIP-158): the guidance these choices follow.
 - RFC 9457 (Problem Details for HTTP APIs) and RFC 9110 (HTTP Semantics).
+
+## Amendment (2026-12-19): the error contract
+
+- Status: proposed
+- Deciders: djmcgrath
+- Implemented by: ADR 0024
+
+The "Errors" section keeps its decision: every error is a problem details document. ADR 0024 adds
+what it left open: one backend setup that produces every error body, a contract test that checks
+it, a `traceId` and `instance` on every body, and a frontend that normalizes errors that never
+reached the backend. It also makes this ADR's "Nothing enforces the conventions" risk partly
+resolved for errors. The original text is kept for the record.
