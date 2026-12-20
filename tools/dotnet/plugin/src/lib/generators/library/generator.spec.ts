@@ -94,6 +94,20 @@ describe('dotnetLibGenerator', () => {
       await expect(run({ app: 'missing-app' })).rejects.toThrow('is not a project');
     });
 
+    it('accepts an app folder that holds a frontend core and a backend api project', async () => {
+      addApp('gamers-source', 'backend');
+      addProjectConfiguration(tree, 'gamers-source-core', {
+        root: 'apps/gamers-source/core',
+        tags: ['platform:frontend', 'type:app', 'domain:gamers-source']
+      });
+
+      await run({ app: 'gamers-source', type: 'services' });
+
+      const config = readProjectConfiguration(tree, 'gaming-collection-services');
+      expect(config.root).toBe('apps/gamers-source/gaming-collection/services');
+      expect(config.tags).toContain('app:gamers-source');
+    });
+
     it('rejects an app on another platform', async () => {
       addApp('web-shop', 'frontend');
 

@@ -38,7 +38,7 @@ export function assertOwningApp(tree: Tree, options: NxProjectOptions): void {
 
   if (platform !== 'shared' && !appPlatforms.includes(platform)) {
     throw new Error(
-      `A \`platform:${platform}\` lib cannot belong to \`${app}\`, a \`platform:${appPlatforms[0]}\` app.`
+      `A \`platform:${platform}\` lib cannot belong to \`${app}\`, a \`platform:${[...new Set(appPlatforms)].join('`/`platform:')}\` app.`
     );
   }
 }
