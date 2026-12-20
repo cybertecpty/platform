@@ -51,6 +51,24 @@ export const appConfig: ApplicationConfig = {
   for `/release-manifest.json` with the `freshness` strategy in `ngsw-config.json`, or the service
   worker can serve a stale version after an update.
 
+## API interceptor
+
+`withApiInterceptor()` registers the API interceptor in the app's single `provideHttpClient` call:
+
+```ts
+provideHttpClient(withApiInterceptor());
+```
+
+It handles only requests that `angular-data-access` has marked (`Api` and `apiResource`). For those it prefixes the path with the API
+`baseUrl` and `pathPrefix` from the app config, turns a failure into an `ApiError` (ADR 0024) and
+logs it with its `traceId`: a warning below status 500, an error for 500 and above and for status
+`0`. Other requests pass through unchanged.
+
+- **It needs `provideAppConfig`.** It reads the API settings from `AppConfigStore`, so an app that
+  registers the interceptor without `provideAppConfig` fails on its first API request with no
+  provider for `APP_CONFIG`.
+- **It logs when a `Logger` is provided.** Without `provideLogger` it still works and logs nothing.
+
 ## Running unit tests
 
 Run `nx test angular-config-core` to execute the unit tests via [Vitest](https://vitest.dev/).

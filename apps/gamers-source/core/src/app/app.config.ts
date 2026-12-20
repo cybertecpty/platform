@@ -1,8 +1,14 @@
+import { provideHttpClient } from '@angular/common/http';
 import type { ApplicationConfig } from '@angular/core';
 import { isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import { provideAppConfig, withReleaseManifest } from '@cybertecpty/angular-config-core';
+import {
+  provideAppConfig,
+  withApiInterceptor,
+  withReleaseManifest,
+  type PartialAppConfig
+} from '@cybertecpty/angular-config-core';
 import {
   provideLogger,
   withRouterEventsLogging,
@@ -10,21 +16,23 @@ import {
 } from '@cybertecpty/angular-logging-core';
 import { appRoutes } from './app.routes';
 
-export const appCode = 'GS';
+const appSettings = {
+  api: { baseUrl: null, pathPrefix: '/api' },
+  appCode: 'GS',
+  appName: "Gamer's Source"
+} satisfies PartialAppConfig;
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideHttpClient(withApiInterceptor()),
     provideRouter(appRoutes),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'
     }),
 
-    provideLogger(appCode, withRouterEventsLogging(), withStoreEventsLogging()),
-    provideAppConfig(
-      { api: { baseUrl: null, pathPrefix: '/api' }, appCode, appName: "Gamer's Source" },
-      withReleaseManifest()
-    )
+    provideLogger(appSettings.appCode, withRouterEventsLogging(), withStoreEventsLogging()),
+    provideAppConfig(appSettings, withReleaseManifest())
   ]
 };

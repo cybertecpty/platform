@@ -31,9 +31,15 @@ questions are in ADR 0020. Loads when editing C# under `apps/` or `libs/`.
 
 ## Errors
 
-- Return problem details (`application/problem+json`), never a hand-rolled body.
+- Return problem details (`application/problem+json`), never a hand-rolled body. ADR 0024 has
+  the shape, the pipeline and the contract test.
 - `400` bad request (validation: an `errors` map keyed by parameter), `404` unknown resource,
   `500` only for a fault.
+- Throw to produce a `500`: the exception handler writes the body. An application-specific error
+  uses a registered `type` constant, and a handler writes it through `IProblemDetailsService`,
+  never directly to the response.
+- Declare problem responses once per route group (`ProducesProblem`; `ProducesValidationProblem`
+  on validated endpoints), not per endpoint.
 
 ## Open
 
