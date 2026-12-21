@@ -741,7 +741,7 @@ nx run-many -t build test lint</pre>
               </svg>
               View project details
             </summary>
-            <pre>nx show project gamers-source</pre>
+            <pre>nx show project gamers-source-core</pre>
           </details>
 
           <details>

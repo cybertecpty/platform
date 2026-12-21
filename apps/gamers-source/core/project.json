@@ -1,5 +1,5 @@
 {
-  "name": "gamers-source",
+  "name": "gamers-source-core",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "prefix": "gs",
@@ -55,18 +55,18 @@
       "continuous": true,
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
+      "dependsOn": ["gamers-source-api:run"],
       "options": {
         "proxyConfig": "apps/gamers-source/core/proxy.conf.json"
       },
       "configurations": {
         "production": {
-          "buildTarget": "gamers-source:build:production"
+          "buildTarget": "gamers-source-core:build:production"
         },
         "development": {
-          "buildTarget": "gamers-source:build:development"
+          "buildTarget": "gamers-source-core:build:development"
         }
-      },
-      "dependsOn": ["gamers-source-api:run"]
+      }
     },
     "lint": {
       "executor": "@nx/eslint:lint"

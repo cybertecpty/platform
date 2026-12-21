@@ -213,7 +213,7 @@ app's own code now sits in a named subfolder, beside `e2e` and the libs it owns.
 says what the project is:
 
 ```
-apps/gamers-source/core         the Angular app (Nx project `gamers-source`)
+apps/gamers-source/core         the Angular app (Nx project `gamers-source-core`)
 apps/gamers-source/api          the .NET API (Nx project `gamers-source-api`)
 apps/gamers-source/e2e          its e2e project (Nx project `gamers-source-e2e`)
 apps/gamers-source/<domain>/... the libs the app owns (ADR 0023)
@@ -222,7 +222,7 @@ apps/gamers-source/<domain>/... the libs the app owns (ADR 0023)
 - **Which apps.** Only Angular apps use `core`, and only .NET API apps use `api`. Other apps, such as
   the Astro site `cybertec-io`, keep the flat `apps/<name>` placement.
 - **Names and tags are unchanged.** The Nx project name is still exactly `--name` (so
-  `gamers-source`, not `gamers-source-core`), and `domain:`/`platform:`/`type:` are still explicit
+  `gamers-source-core` for the Angular app), and `domain:`/`platform:`/`type:` are still explicit
   generator inputs. A generator that derives a project's directory writes `apps/<name>/core` for
   an Angular app.
 - **No check for a domain named like a project folder.** The app's project folders and the domain

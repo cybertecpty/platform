@@ -29,7 +29,7 @@ describe('define-preview-config', () => {
       });
 
       it('differs between projects of one checkout', () => {
-        const ports = ['cybertec-io', 'gamers-source', 'web-app'].map(
+        const ports = ['cybertec-io', 'gamers-source-core', 'web-app'].map(
           project => definePreviewConfig(createOptionsFixture({ project })).port
         );
 
