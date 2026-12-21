@@ -16,6 +16,12 @@
       "options": {
         "parser": "astro"
       }
+    },
+    {
+      "files": "apps/gamers-source/core/**/*.html",
+      "options": {
+        "tailwindStylesheet": "./apps/gamers-source/core/src/tailwind.css"
+      }
     }
   ]
 }

@@ -520,3 +520,42 @@ ADR 0022 retires the `.mock`, `.stub`, `.fake` and `.fixture` suffixes. The 2026
 
 - A test artifact outside a `testing` lib's `src` is not linted as test code. `testing.md` requires
   artifacts to live in a `testing` lib.
+
+## Amendment (2026-12-21): `eslint-plugin-better-tailwindcss`, per app (#498)
+
+- Status: proposed
+- Deciders: djmcgrath
+- Implemented by: the `better-tailwindcss` blocks in `apps/cybertec-io/eslint.config.mjs` and
+  `apps/gamers-source/core/eslint.config.mjs`; the `tailwindStylesheet` override in
+  `.prettierrc.json`; the `eslint-plugin-better-tailwindcss` devDependency
+
+Two apps use Tailwind v4 (ADR 0012): the Astro site, and `gamers-source-core`. A misspelled or
+conflicting Tailwind class produces no styling and no build error, so nothing reported it. Prettier's
+Tailwind plugin sorts class order but cannot sort `.astro` files: `prettier-plugin-astro` 1.x emits
+a JSX-style syntax tree, and `prettier-plugin-tailwindcss` 0.8.1 walks the older `children` shape,
+so class lists in `.astro` files were never reordered.
+
+### Decision
+
+- **Add `eslint-plugin-better-tailwindcss`, pinned exactly (4.12.0),** in each app's own
+  `eslint.config.mjs`, not the root. Each block points `entryPoint` at that app's Tailwind
+  stylesheet, so custom theme classes (`text-copper`, `px-pad-x`) count as known. The path is
+  absolute, built from `import.meta.dirname`: `nx lint` runs from each project's folder, and a
+  workspace-relative path is not found.
+- **Rules, `error`:** `no-unknown-classes`, `no-conflicting-classes`, `no-duplicate-classes`, on
+  the app's templates (`.html` in the Angular app, `.astro` in the Astro site). No preset.
+- **Class order:** the Astro site turns on `enforce-consistent-class-order` (autofixable), because
+  Prettier cannot sort `.astro` files. The Angular app leaves it off: Prettier sorts its templates,
+  with `tailwindStylesheet` set for them in `.prettierrc.json`, and two sorters would fight.
+- **The `nx-welcome` placeholder is excluded** from the Angular block. It styles its inline
+  template with its own component CSS classes, which the unknown-class rule cannot tell from typos.
+
+### Consequences
+
+- A component CSS class defined in an Angular component's own `styles` is reported as unknown.
+  Prefer Tailwind utilities there, or add that rule's `ignore` option for the class.
+- If `prettier-plugin-tailwindcss` starts sorting `.astro` files, drop the Astro block's
+  `enforce-consistent-class-order` rule, so the two do not disagree.
+- One more version pin, exact because a class-order rule's output changes with its version.
+- The pre-commit hook autofixes only TypeScript and JavaScript (ADR 0008, 2026-10-27), so Astro
+  class order is repaired by `eslint --fix` or caught by `nx lint`, not on commit.

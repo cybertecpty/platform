@@ -38,3 +38,8 @@ Moved here from `docs/agents/conventions.md` §8. Loads when editing an ESLint c
   `let` and sorts only the runs of declarations between them (and between expression
   statements), so a type below a `const` is a reviewer catch. Don't enable perfectionist's import
   or export rules: `prettier-plugin-organize-imports` owns import order.
+- Tailwind class checks live in each Tailwind app's own `eslint.config.mjs` (ADR 0008,
+  2026-12-21), through `eslint-plugin-better-tailwindcss`: unknown, conflicting and duplicate
+  classes, plus class order in the Astro site only. `entryPoint` must be an absolute path built from
+  `import.meta.dirname`, because `nx lint` runs from the project folder. Class order in Angular
+  templates is Prettier's, with `tailwindStylesheet` set in `.prettierrc.json`.
