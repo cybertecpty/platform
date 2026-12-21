@@ -264,3 +264,94 @@ On a route whose title depends on its data or parameters, such as an order's id.
 receives the result and adds the shared part.
 
 </details>
+
+### Tailwind CSS v4 in an Angular app
+
+Tailwind v4 is configured in CSS, not in a JavaScript config file. Angular's build runs it as a
+PostCSS plugin, so an app needs three pieces:
+
+- the packages `tailwindcss`, `@tailwindcss/postcss` and `postcss`, as dev dependencies;
+- a `.postcssrc.json` in the app's root that registers the plugin;
+- a global stylesheet that imports Tailwind.
+
+```json
+{ "plugins": { "@tailwindcss/postcss": {} } }
+```
+
+```css
+@import 'tailwindcss';
+```
+
+- **Sass:** Angular's own guide puts `@use 'tailwindcss';` in a `.scss` entry. The `ng add tailwindcss`
+  schematic instead adds a separate plain `.css` file that imports Tailwind, and lists it in the
+  build's `styles` before the Sass file. The first is from the docs and the second is what the schematic produces; only the second was tried here.
+  (Not checked: how each one behaves with Sass features inside the same file.)
+- **The base reset:** the import includes a reset ("preflight") that removes the browser's default
+  margins and heading sizes. Bare elements can look different afterwards, so check existing pages.
+- **Package versions:** keep `@tailwindcss/postcss` on the same version as `tailwindcss`. A newer one
+  installs its own copy of `tailwindcss` next to the first.
+- **Libraries (unverified):** Tailwind only scans the files it is pointed at, so classes used in a
+  library's templates may need an `@source` line in the app's stylesheet. Check this before relying on
+  it.
+
+**Check yourself**
+
+<details>
+<summary>Why does Tailwind v4 need no <code>tailwind.config.js</code>?</summary>
+
+Its settings live in CSS: the import, theme variables and `@source` lines are in the stylesheet.
+
+</details>
+
+<details>
+<summary>What does <code>ng add tailwindcss</code> do for an app that has only a <code>.scss</code> entry?</summary>
+
+It creates a separate plain `.css` file that imports Tailwind, and adds it to the build's `styles` ahead of
+the Sass file.
+
+</details>
+
+<details>
+<summary>An existing page looks different after adding Tailwind. What is the likely cause?</summary>
+
+The base reset removed default browser styles, such as heading sizes and list bullets.
+
+</details>
+
+### Linting inline templates
+
+A component can keep its template in a `.html` file or inline, in the `template` string of its `.ts`
+file. Angular's ESLint tooling lints both with the template rules. For inline templates it uses a
+processor that hands each template to ESLint as a virtual `.html` file named after the `.ts` file.
+
+```js
+export default [
+  {
+    files: ['**/*.html'], // also matches inline templates
+    ignores: ['**/legacy.component.ts/**'], // skip one component's inline template
+    rules: { /* template rules */ }
+  }
+];
+```
+
+- **Why it matters:** a config block meant for template files also applies to every inline
+  template. A rule that checks class names or text then reports on those too.
+- **Skipping one component:** ignore the `.ts` path followed by `/**`, because the virtual file's path
+  sits under the `.ts` file's name.
+
+**Check yourself**
+
+<details>
+<summary>Why did a rule meant for <code>.html</code> files report on a <code>.ts</code> component?</summary>
+
+The component had an inline template, which the processor lints as a virtual `.html` file, so the
+`**/*.html` block matched it.
+
+</details>
+
+<details>
+<summary>How do you exclude one component's inline template from a block?</summary>
+
+Add the component's `.ts` path followed by `/**` to the block's `ignores`.
+
+</details>
