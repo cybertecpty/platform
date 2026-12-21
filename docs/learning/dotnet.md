@@ -719,7 +719,8 @@ inside it inherits its settings.
 <details>
 <summary>What does a setting on a group apply to?</summary>
 
-Every endpoint mapped on it, including ones in nested groups and ones added later.
+Every endpoint mapped on it, including ones in nested groups. Endpoints added later are probably
+covered too, but that was not tried.
 
 </details>
 
@@ -827,7 +828,8 @@ public sealed record NewOrder(
 
 - **Keys are the member names as declared**, so `Customer`, not `customer`. A nested one is
   `Items[0].Name`, and an error about the whole object uses the empty key `""`. Tried in a test
-  host: the JSON naming policy was not applied to these keys.
+  host, on a class with properties: the JSON naming policy was not applied to these keys. A
+  positional record, as in the example, was not tried.
 - **The request type must be `public`.** An `internal` type was accepted with no validation and no
   error, when tried in a test host. The cause is probably that a source generator finds the types,
   and it only sees public ones. That explanation is unverified.
@@ -958,7 +960,7 @@ var builder = WebApplication.CreateBuilder();
 builder.WebHost.UseTestServer();
 
 var app = builder.Build();
-app.MapGet("/boom", () => throw new InvalidOperationException("secret"));
+app.MapGet("/boom", IResult () => throw new InvalidOperationException("secret"));
 await app.StartAsync();
 
 using var response = await app.GetTestClient().GetAsync("/boom");

@@ -212,8 +212,7 @@ until it passes; on Windows, prefix `NX_NO_CLOUD=true` if Nx Cloud teardown fail
 
 `pnpm verify` does not enforce the 80% coverage floor, which applies only when `CI` is set. For a
 new or untested project, also run `CI=true pnpm exec nx test {project}` before pushing
-(`testing.md`, coverage mechanics). Do the same for every .NET test project whose project
-references changed, not just the new one (conventions §9, .NET coverage).
+(`testing.md`, coverage mechanics).
 
 Never `origin` for bot work — `origin` is HTTPS via GCM (maintainer), not the bot's key.
 
