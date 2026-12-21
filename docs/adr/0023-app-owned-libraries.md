@@ -141,7 +141,7 @@ The original text is kept for the record.
   `ng-lib`, `ts-lib` and `dotnet-lib`
 
 An app's folder holds an Angular `core` project and a .NET `api` project with different names
-(`gamers-source` and `gamers-source-api`), so `--app` as a project name could not place a library of
+(`gamers-source-core` and `gamers-source-api`), so `--app` as a project name could not place a library of
 either platform in the folder: the frontend name refused a backend library, and the backend name put
 the library outside the folder, tagged `app:gamers-source-api`. Three options were weighed:
 

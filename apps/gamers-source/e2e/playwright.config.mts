@@ -13,10 +13,10 @@ import { resolve } from 'node:path';
 // skips the local webServer.
 export function createConfig(target = 'e2e') {
   const { baseURL, webServer } = definePreviewConfig({
-    project: 'gamers-source',
+    project: 'gamers-source-e2e',
     target,
     workspaceRoot: resolve(import.meta.dirname, '../../..'),
-    previewCommand: port => `pnpm exec nx run gamers-source:serve-static --port=${port}`
+    previewCommand: port => `pnpm exec nx run gamers-source-core:serve-static --port=${port}`
   });
   const isCI = !!process.env['CI'];
 

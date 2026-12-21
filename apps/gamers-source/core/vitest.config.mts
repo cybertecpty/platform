@@ -8,7 +8,7 @@ export default mergeConfig(
   defineConfig({
     plugins: [angular()],
     test: {
-      name: 'gamers-source',
+      name: 'gamers-source-core',
       environment: 'jsdom',
       setupFiles: ['src/test-setup.ts'],
       coverage: {

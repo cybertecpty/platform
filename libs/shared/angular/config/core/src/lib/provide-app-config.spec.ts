@@ -7,7 +7,7 @@ import { provideAppConfig, type PartialAppConfig } from './provide-app-config';
 
 const releaseFixture: ReleaseManifest = {
   author: 'Jane Doe (jane@example.com)',
-  project: 'gamers-source',
+  project: 'gamers-source-core',
   releaseDate: '2026-12-01T10:00:00.000Z',
   sourceCommit: 'abc123def4',
   version: '1.2.3'

@@ -4,7 +4,7 @@
   "projectType": "application",
   "sourceRoot": "apps/gamers-source/e2e/src",
   "tags": ["domain:gamers-source", "platform:frontend", "type:e2e"],
-  "implicitDependencies": ["gamers-source"],
+  "implicitDependencies": ["gamers-source-core"],
   "targets": {
     "e2e": {
       "executor": "nx:run-commands",

@@ -1,5 +1,5 @@
 {
-  "name": "gamers-source",
+  "name": "gamers-source-core",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
   "prefix": "gs",
@@ -60,10 +60,10 @@
       },
       "configurations": {
         "production": {
-          "buildTarget": "gamers-source:build:production"
+          "buildTarget": "gamers-source-core:build:production"
         },
         "development": {
-          "buildTarget": "gamers-source:build:development"
+          "buildTarget": "gamers-source-core:build:development"
         }
       },
       "dependsOn": ["gamers-source-api:run"]

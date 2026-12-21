@@ -14,7 +14,7 @@ describe('assertOwningApp', () => {
       root: 'libs/billing/ui',
       tags: ['domain:billing', 'platform:frontend', 'type:ui']
     });
-    addProjectConfiguration(tree, 'gamers-source', {
+    addProjectConfiguration(tree, 'gamers-source-core', {
       root: 'apps/gamers-source/core',
       tags: ['domain:gamers-source', 'platform:frontend', 'type:app']
     });
