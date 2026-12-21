@@ -20,6 +20,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.MapGamingCollectionEndpoints();
+// Every endpoint library maps onto this group, so the problem responses are declared once.
+var api = app.MapGroup(string.Empty).ProducesApiProblems();
+
+api.MapGamingCollectionEndpoints();
 
 app.Run();
