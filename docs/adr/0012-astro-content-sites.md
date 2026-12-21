@@ -110,6 +110,8 @@ Chosen option: **1 — Astro, scoped to static or mostly static content sites.**
 - Tailwind is in the root `package.json` and shared: the Astro site uses it through
   `@tailwindcss/vite`, and `gamers-source-core` through `@tailwindcss/postcss`. Both stay on the same
   version, so a Tailwind bump touches both build pipelines.
+  Every Angular app is set up for Tailwind by default: the planned `ng-app` generator (#117) runs
+  `ng-tailwind` unless `--skipTailwind` is set.
 - A second test runner in the tree (see the ADR 0007 amendment).
 - No Nx plugin, so no generators or migrations for Astro. For now that's acceptable with one
   app. If more Astro sites appear, write a thin in-repo generator, as `ts-lib` wraps `@nx/js`.

@@ -250,3 +250,43 @@ When the class has many instances and per-instance functions cost memory, when a
 override or call `super`, or when the method is never passed around as a callback.
 
 </details>
+
+## Modules and paths
+
+### `import.meta.dirname` for paths in config files
+
+A tool resolves a relative path against its working directory unless it says otherwise. A task runner
+often starts each tool from a different folder, so `'./src/styles.css'` in a config file points at
+different files depending on where the tool was started. In an ES module, `import.meta.dirname` is the
+folder of the current file, so a path built from it is the same wherever the tool runs.
+
+```ts
+import { join } from 'node:path';
+
+export default {
+  stylesheet: join(import.meta.dirname, 'src/styles.css')
+};
+```
+
+- **Where it exists:** ES modules in Node 20.11 and later. `__dirname` is the CommonJS equivalent and
+  is not defined in an ES module.
+- **Join, don't concatenate:** `join` handles the path separator on every operating system.
+- **`import.meta.url`:** it holds the file's `file://` URL, which is not a path. Convert it with
+  `fileURLToPath` on versions without `dirname`.
+
+**Check yourself**
+
+<details>
+<summary>Why can <code>'./src/styles.css'</code> in a config file stop working when a tool is started from another folder?</summary>
+
+A relative path is resolved against the working directory of the process, not the folder of the file
+that mentions it.
+
+</details>
+
+<details>
+<summary>What does <code>import.meta.dirname</code> give you that <code>import.meta.url</code> does not?</summary>
+
+The folder as a plain path. `import.meta.url` is a `file://` URL that needs converting first.
+
+</details>
