@@ -55,7 +55,6 @@
       "continuous": true,
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
-      "dependsOn": ["gamers-source-api:run"],
       "options": {
         "proxyConfig": "apps/gamers-source/core/proxy.conf.json"
       },
@@ -66,7 +65,8 @@
         "development": {
           "buildTarget": "gamers-source-core:build:development"
         }
-      }
+      },
+      "dependsOn": ["gamers-source-api:run"]
     },
     "lint": {
       "executor": "@nx/eslint:lint"

@@ -221,8 +221,8 @@ apps/gamers-source/<domain>/... the libs the app owns (ADR 0023)
 
 - **Which apps.** Only Angular apps use `core`, and only .NET API apps use `api`. Other apps, such as
   the Astro site `cybertec-io`, keep the flat `apps/<name>` placement.
-- **Names and tags are unchanged.** The Nx project name is still exactly `--name` (so
-  `gamers-source-core` for the Angular app), and `domain:`/`platform:`/`type:` are still explicit
+- **Names and tags are unchanged.** The Nx project name is still exactly `--name` (the
+  Angular app is `gamers-source-core`), and `domain:`/`platform:`/`type:` are still explicit
   generator inputs. A generator that derives a project's directory writes `apps/<name>/core` for
   an Angular app.
 - **No check for a domain named like a project folder.** The app's project folders and the domain
