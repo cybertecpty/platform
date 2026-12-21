@@ -467,6 +467,13 @@ import of `vitest.base.mts` is one level too shallow when the destination is dee
 and `lint` run fails to load the config. Fix that path, the `name` in the same file, the dependency
 name in any dependent `package.json`, and README links.
 
+To rename a project in place, the generator refuses the unchanged destination ("Path is not
+empty"). Move it to a temporary sibling folder with `--newProjectName {new-name}`, then move it
+back to the original folder with a second run. Then search the repo for the old name: the generator
+leaves the `package.json` name, the `name` in `vitest.config.mts`, Playwright config strings and
+spec fixtures. A renamed e2e target can also land on another task's preview port in CI (see
+`libs/shared/playwright/testing/README.md`).
+
 To fold one project into another instead, `git mv` the source files into the target project, then
 retire the emptied project with `pnpm exec nx g @nx/workspace:remove {name}` (dry-run it first with
 `--dry-run`). It deletes the project folder and its `tsconfig.base.json` path alias, so neither is
