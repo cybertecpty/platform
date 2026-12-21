@@ -6,6 +6,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import {
   provideAppConfig,
   withApiInterceptor,
+  withAppNameTitles,
   withReleaseManifest,
   type PartialAppConfig
 } from '@cybertecpty/angular-config-core';
@@ -33,6 +34,6 @@ export const appConfig: ApplicationConfig = {
     }),
 
     provideLogger(appSettings.appCode, withRouterEventsLogging(), withStoreEventsLogging()),
-    provideAppConfig(appSettings, withReleaseManifest())
+    provideAppConfig(appSettings, withAppNameTitles(), withReleaseManifest())
   ]
 };

@@ -7,5 +7,6 @@ export type AppConfigFeature<T extends AppConfigFeatureKind = AppConfigFeatureKi
  * Discriminates the app config features that `provideAppConfig` accepts.
  */
 export enum AppConfigFeatureKind {
+  AppNameTitles = 'AppNameTitles',
   ReleaseManifest = 'ReleaseManifest'
 }
