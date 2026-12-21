@@ -91,8 +91,11 @@ Chosen option: **3**.
     validated endpoints calls `AddValidation()` itself and declares the request types `public`:
     the source generator that finds them runs per compilation, and without both a request is
     accepted unvalidated, with no error. `AddApiErrors` therefore does not call it.
-  - Problem responses are declared once per route group (`ProducesProblem`, and
-    `ProducesValidationProblem` on validated endpoints), not per endpoint.
+  - Problem responses are declared once, on the host's parent route group that every endpoint
+    library maps onto (`ProducesApiProblems()`), not per endpoint and not in each library. The group
+    declares a `400` validation problem and a `500` problem. The `400` stays on the group even though
+    an endpoint with nothing to bind never returns it: a bad query value or body can reach any
+    endpoint that binds input, and a missing declaration is worse than an extra one.
   - The setup is a pair of extension methods in a backend library that the host calls, so the host
     stays thin (ADR 0017) and its tests need no reference to `type:app` (ADR 0004).
 - **Contract test.** It builds a `WebApplication` on `TestServer` with test-only endpoints that
