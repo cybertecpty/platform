@@ -206,3 +206,61 @@ A resource is reactive: it can fire when its signals change and may cancel an in
 A creation should run exactly once, when the user asks for it.
 
 </details>
+
+### Page titles with `TitleStrategy`
+
+A route's `title` is a string or a `ResolveFn`, and Angular's `TitleStrategy` decides what the
+router does with the resolved value. To compose every page title the same way, such as adding the
+site name, subclass `TitleStrategy` once instead of repeating the name in each route:
+
+```ts
+@Injectable()
+class SiteTitleStrategy extends TitleStrategy {
+  private readonly title = inject(Title);
+
+  override updateTitle(snapshot: RouterStateSnapshot): void {
+    const pageTitle = this.buildTitle(snapshot); // the route's own title, if any
+
+    this.title.setTitle(pageTitle ? `${pageTitle} | Shop` : 'Shop');
+  }
+}
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter(routes), { provide: TitleStrategy, useClass: SiteTitleStrategy }]
+};
+```
+
+```ts
+const routes: Routes = [
+  { path: 'orders', title: 'Orders', component: OrderList },
+  { path: 'orders/:id', title: orderTitle, component: OrderDetail },
+];
+
+const orderTitle: ResolveFn<string> = route => `Order ${route.paramMap.get('id')}`;
+```
+
+A resolver fits a title that depends on the route, as `orderTitle` does. It only produces the value
+for its own route, so it is the wrong place to add something every page shares. The strategy runs
+after each successful navigation, and `buildTitle` has already resolved the `title` of the route,
+which is why the strategy sees the finished string.
+
+Not checked against the Angular docs: that a parent route's title is used when its child sets none,
+and that the default strategy leaves the old title in place when no route sets one.
+
+**Check yourself**
+
+<details>
+<summary>Why add a site name in a <code>TitleStrategy</code> instead of in each route's resolver?</summary>
+
+A resolver only runs for its own route, so each one would repeat the name and any route that forgot
+it would show a different title. The strategy is the one place every navigation passes through.
+
+</details>
+
+<details>
+<summary>Where does a <code>ResolveFn</code> title still belong?</summary>
+
+On a route whose title depends on its data or parameters, such as an order's id. The strategy
+receives the result and adds the shared part.
+
+</details>
