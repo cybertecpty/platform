@@ -636,3 +636,19 @@ The shared `core` libs are now `angular-logging-core`, `angular-config-core` and
 `libs/shared/fs/utils` (`fs-utils`, `@cybertecpty/fs-utils`) is now `libs/shared/node/fs/utils`
 (`node-fs-utils`, `@cybertecpty/node-fs-utils`), grouped under `node` to show that it is Node-only.
 Read `fs-utils` above as that lib. It keeps its `platform:backend` tag, which `ts-lib` cannot generate.
+
+## Amendment (2026-12-21): shared .NET libs sit under a `dotnet` group
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #471
+
+A shared backend lib written in .NET goes under a `dotnet` group, the way shared Angular libs go under
+`angular` and Node-only libs under `node`. `--domain=shared --group=dotnet/api` with type `utils` is
+`libs/shared/dotnet/api/utils`, named `dotnet-api-utils`, tagged `domain:shared`, `platform:backend` and
+`type:utils`. The runtime in the name tells a reader which language the lib is in, and `platform:backend`
+alone does not, because a TypeScript backend lib carries the same tag.
+
+The generator derives the assembly and root namespace from the project name in PascalCase, so this lib is
+`DotnetApiUtils`. The generator has no option to set either one separately, so a different assembly name
+needs a hand edit that the generator cannot reproduce.

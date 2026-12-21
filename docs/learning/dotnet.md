@@ -701,6 +701,28 @@ methods allow.
 
 </details>
 
+### Route groups
+
+`MapGroup` gives several endpoints a shared prefix and shared settings, set once on the group:
+
+```csharp
+var orders = routes.MapGroup("/orders").ProducesProblem(500);
+orders.MapGet("/{id:guid}", GetOrder); // GET /orders/{id}, with the 500 metadata
+```
+
+A group with an empty prefix (`MapGroup(string.Empty)`) adds only the settings. Because a group is
+itself an `IEndpointRouteBuilder`, a library's `Map...` method can map onto it, and a group nested
+inside it inherits its settings.
+
+**Check yourself**
+
+<details>
+<summary>What does a setting on a group apply to?</summary>
+
+Every endpoint mapped on it, including ones in nested groups and ones added later.
+
+</details>
+
 ### Dependency injection
 
 The app registers services at startup, builds, and the framework hands them to whatever asks:
@@ -724,6 +746,28 @@ Scoped, so each request gets its own and it is released when the request ends.
 
 </details>
 
+### The request pipeline
+
+A request passes through middleware in the order the app adds it, and the response passes back
+through them in reverse. Each step can answer early or call the next one:
+
+```csharp
+app.UseExceptionHandler(); // outermost: sees what everything after it throws
+app.UseStatusCodePages();  // fills in bodies for bare 404 and 405
+app.MapOrders();           // the endpoints, innermost
+```
+
+An error handler added after the code that throws cannot catch it.
+
+**Check yourself**
+
+<details>
+<summary>Why does the exception handler go first?</summary>
+
+It wraps everything added after it, so it can catch what those steps throw.
+
+</details>
+
 ### Errors as problem details
 
 `AddProblemDetails()` and `UseStatusCodePages()` make every error response a standard
@@ -739,12 +783,15 @@ The pieces, and what each one covers:
 - **`UseStatusCodePages()`** fills in a body for a bare error status (`404`, `405`) that has none.
 - **Order matters:** the exception handler goes first so it wraps everything after it.
 
-**Gotchas** (from the documentation; not tried in a running app):
+**Gotchas** (the first was tried in a test host, the others come from the documentation):
 
 - **Binding errors can differ by environment.** `ThrowOnBadRequest` defaults to `true` in
   Development, so malformed JSON throws a `BadHttpRequestException` into the exception handler,
   which can turn it into a `500` instead of a `400`. In Production it is a plain `400`. Map that
-  exception to its own status code, and set the option the same way in every environment.
+  exception to its own status code, and set the option the same way in every environment. Tried in
+  a test host: with `ThrowOnBadRequest` set to `true` everywhere and a `StatusCodeSelector` that maps
+  `BadHttpRequestException` to its own `StatusCode`, malformed JSON gave `400` and a wrong
+  `Content-Type` gave `415`, the same in Development and Production.
 - **The default trace id is not the W3C trace id.** It is `Activity.Id`, the full
   `00-<trace>-<span>-<flags>` form, not the 32-character trace id on its own.
 - **`ProducesProblem` only documents.** It adds the response to the OpenAPI document and changes
@@ -764,6 +811,37 @@ The pieces, and what each one covers:
 
 `ThrowOnBadRequest` defaults to `true` in Development, so the failure takes the exception path and
 can come out as a `500`. In Production it is returned directly as a `400`.
+
+</details>
+
+### Minimal API validation (.NET 10)
+
+`AddValidation()` makes Minimal API handlers check DataAnnotations on their request types and return
+a `400` validation problem:
+
+```csharp
+public sealed record NewOrder(
+  [property: Required] string Customer,
+  [property: Range(1, 100)] int Quantity);
+```
+
+- **Keys are the member names as declared**, so `Customer`, not `customer`. A nested one is
+  `Items[0].Name`, and an error about the whole object uses the empty key `""`. Tried in a test
+  host: the JSON naming policy was not applied to these keys.
+- **The request type must be `public`.** An `internal` type was accepted with no validation and no
+  error, when tried in a test host. The cause is probably that a source generator finds the types,
+  and it only sees public ones. That explanation is unverified.
+- **Call `AddValidation()` in the project that maps the endpoint.** The generator runs once per
+  project, so calling it in a different project than the one declaring the request types risks the
+  same silent skip. Also unverified.
+
+**Check yourself**
+
+<details>
+<summary>A handler takes an <code>internal</code> request type and nothing is rejected. Why?</summary>
+
+Validation only covered <code>public</code> types in the tested setup, so the request was accepted
+without checks and without an error.
 
 </details>
 
@@ -856,7 +934,9 @@ public void ConvertsToFahrenheit(int celsius, int fahrenheit) { /* ... */ }
 - **`[Fact]`** is one test. **`[Theory]`** runs the same test once per `[InlineData]` row.
 - **`Assert.Equal(expected, actual)`** takes the expected value first.
 - **Coverage:** coverlet measures it. A threshold can fail the test run when coverage is too low.
-  A test project can only measure code it references.
+  By default it instruments every assembly the test project reaches, including libraries your code
+  references, so untested library code lowers the total. `Include` and `Exclude` filters (for
+  example `[Orders]*`) limit what is measured. A test project can only measure code it references.
 
 **Check yourself**
 
@@ -865,5 +945,32 @@ public void ConvertsToFahrenheit(int celsius, int fahrenheit) { /* ... */ }
 
 A test project can then reference the library and measure it directly, without referencing the web
 host. The same library can also be reused by another host.
+
+</details>
+
+### An in-memory test host
+
+`TestServer` (package `Microsoft.AspNetCore.TestHost`) runs a real app pipeline in memory, with no
+network port. Build a `WebApplication`, add a few test-only endpoints, and call it with a client:
+
+```csharp
+var builder = WebApplication.CreateBuilder();
+builder.WebHost.UseTestServer();
+
+var app = builder.Build();
+app.MapGet("/boom", () => throw new InvalidOperationException("secret"));
+await app.StartAsync();
+
+using var response = await app.GetTestClient().GetAsync("/boom");
+```
+
+It tests middleware and error handling without referencing a real app project.
+
+**Check yourself**
+
+<details>
+<summary>Why add test-only endpoints?</summary>
+
+So the test can trigger each situation, such as a thrown exception or a bad body, on demand.
 
 </details>

@@ -541,8 +541,11 @@ name (§2).
 - **.NET uses xUnit with coverlet** (ADR 0007 2026-10-20 amendment, ADR 0017). Test
   projects are separate `.csproj` files in a `tests/` folder inside the project they
   test, tagged `type:testing`. The 80% gate comes from `coverlet.msbuild` (`coverlet.collector` has no threshold
-  option), and a test project can only measure code it references, so keep logic in a lib and
-  the app host thin (ADR 0017, 2026-10-27 amendment).
+  option). A test project measures only the project it is named for (`X.Tests` measures `X`, set in
+  `Directory.Build.props`), and a library it reaches through that project does not count. So keep logic in
+  a lib that has its own test project, and the app host thin (ADR 0017, 2026-10-27 amendment). Adding a
+  project reference changes the referencing project's coverage, so run `CI=true pnpm exec nx test {project}`
+  on every .NET test project whose references changed.
 - **Coverage: an 80% floor, CI-enforced** (ADR 0018, carrying ADR 0007's policy forward) — the
   same number and the same CI-only gate for Vitest and coverlet. New runtime projects must clear 80% — check with
   `nx test {project} --coverage` before opening the PR.
