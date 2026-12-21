@@ -63,10 +63,14 @@ Chosen option: **3**.
   | `errors`   | Validation failures only: a map from request member name to its list of messages.   |
 
   `errors` is an extension. Its map shape comes from ADR 0020 and ASP.NET Core, not RFC 9457.
-  Keys are the camelCase JSON names, nested with `.` and `[n]` (`items[0].name`).
+  Keys are the member names as declared in C#, so PascalCase (`Name`), nested with `.` and `[n]`
+  (`Items[0].Name`). An error about the whole object has the empty key (`""`). The contract test
+  checks both: ASP.NET Core does not apply the JSON naming policy to these keys.
 
-- **`type` values.** An application-specific error class gets its own absolute URI under one
-  prefix, listed in one C# constants class. Clients branch on those, and on `status` otherwise.
+- **`type` values.** An application-specific error class gets its own absolute URI under the
+  prefix `urn:platform:problem:`, listed in one C# constants class (`ApiProblemTypes`). Clients
+  branch on those, and on `status` otherwise. The frontend's client-only types use
+  `urn:problem:`, so the two never collide.
 - **`traceId`** is `Activity.Current?.TraceId.ToHexString()`, falling back to
   `HttpContext.TraceIdentifier`, set in `CustomizeProblemDetails` so it overrides ASP.NET Core's
   default (which is the full `Activity.Id`). Server logs carry it through logging scopes.
@@ -83,7 +87,10 @@ Chosen option: **3**.
     `StatusCode` and everything else to `500`. `RouteHandlerOptions.ThrowOnBadRequest` is `true` in
     every environment, so malformed JSON and a wrong `Content-Type` take one path.
   - Validation uses .NET 10's Minimal API validation (`AddValidation()` with DataAnnotations on
-    request types), which returns `HttpValidationProblemDetails`.
+    request types), which returns `HttpValidationProblemDetails`. The project that maps the
+    validated endpoints calls `AddValidation()` itself and declares the request types `public`:
+    the source generator that finds them runs per compilation, and without both a request is
+    accepted unvalidated, with no error. `AddApiErrors` therefore does not call it.
   - Problem responses are declared once per route group (`ProducesProblem`, and
     `ProducesValidationProblem` on validated endpoints), not per endpoint.
   - The setup is a pair of extension methods in a backend library that the host calls, so the host
@@ -139,7 +146,7 @@ Chosen option: **3**.
 - `traceId` takes a bug report to the server-side trace.
 - Most of the backend behaviour is framework configuration, not custom code, and the same request
   gets the same response in every environment.
-- Field errors are a direct lookup (`errors['email']`).
+- Field errors are a direct lookup (`errors['Email']`).
 
 ### Negative / risks
 

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/apps/" />
+  <Folder Name="/apps/gamers-source/" />
   <Folder Name="/apps/gamers-source/api/">
     <Project Path="apps/gamers-source/api/GamersSourceApi.csproj" />
   </Folder>
@@ -10,5 +11,14 @@
   </Folder>
   <Folder Name="/libs/gaming-collection/api/tests/">
     <Project Path="libs/gaming-collection/api/tests/GamingCollectionApi.Tests.csproj" />
+  </Folder>
+  <Folder Name="/libs/shared/" />
+  <Folder Name="/libs/shared/dotnet/" />
+  <Folder Name="/libs/shared/dotnet/api/" />
+  <Folder Name="/libs/shared/dotnet/api/utils/">
+    <Project Path="libs/shared/dotnet/api/utils/DotnetApiUtils.csproj" />
+  </Folder>
+  <Folder Name="/libs/shared/dotnet/api/utils/tests/">
+    <Project Path="libs/shared/dotnet/api/utils/tests/DotnetApiUtils.Tests.csproj" />
   </Folder>
 </Solution>
