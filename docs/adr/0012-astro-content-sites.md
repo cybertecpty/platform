@@ -107,8 +107,9 @@ Chosen option: **1 — Astro, scoped to static or mostly static content sites.**
 - A second frontend toolchain: Vite, Astro and Tailwind next to Angular's builder. There
   are two build pipelines to upgrade, and Astro and Tailwind upgrades don't go through
   `nx migrate`. They're manual `package.json` bumps.
-- Tailwind is in the root `package.json` but only the Astro site uses it. If an Angular
-  app adopts Tailwind later, it shares this major version.
+- Tailwind is in the root `package.json` and shared: the Astro site uses it through
+  `@tailwindcss/vite`, and `gamers-source-core` through `@tailwindcss/postcss`. Both stay on the same
+  version, so a Tailwind bump touches both build pipelines.
 - A second test runner in the tree (see the ADR 0007 amendment).
 - No Nx plugin, so no generators or migrations for Astro. For now that's acceptable with one
   app. If more Astro sites appear, write a thin in-repo generator, as `ts-lib` wraps `@nx/js`.

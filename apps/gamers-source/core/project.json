@@ -25,7 +25,10 @@
             "input": "apps/gamers-source/core"
           }
         ],
-        "styles": ["apps/gamers-source/core/src/styles.scss"]
+        "styles": [
+          "apps/gamers-source/core/src/tailwind.css",
+          "apps/gamers-source/core/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {
