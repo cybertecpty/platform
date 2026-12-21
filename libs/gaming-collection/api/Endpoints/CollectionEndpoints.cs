@@ -1,3 +1,4 @@
+using DotnetApiUtils;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -10,7 +11,10 @@ public static class CollectionEndpoints
     {
         ArgumentNullException.ThrowIfNull(routes);
 
-        routes.MapGet("/collections/{collectionId:guid}", GetCollection).WithName("GetCollection");
+        routes.MapGroup("/collections")
+          .ProducesApiProblems()
+          .MapGet("/{collectionId:guid}", GetCollection)
+          .WithName("GetCollection");
 
         return routes;
     }

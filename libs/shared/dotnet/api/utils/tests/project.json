@@ -1,0 +1,4 @@
+{
+  "name": "dotnet-api-utils-tests",
+  "tags": ["platform:backend", "type:testing", "domain:shared"]
+}
