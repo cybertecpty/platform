@@ -35,6 +35,8 @@
     <CollectCoverage>true</CollectCoverage>
     <Threshold>80</Threshold>
     <ThresholdType>line</ThresholdType>
+    <!-- Measure only the project under test (X.Tests measures X), not the libraries it references. -->
+    <Include>[$(MSBuildProjectName.Replace('.Tests', ''))]*</Include>
     <!-- json is coverlet's native report; lcov (coverage.info) is what Codecov reads. -->
     <CoverletOutputFormat>json,lcov</CoverletOutputFormat>
     <!-- coverage/{projectRoot}, where the other test runners write their reports (ADR 0007). -->
