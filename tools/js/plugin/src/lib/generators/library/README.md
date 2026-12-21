@@ -22,8 +22,8 @@ directory, and tag conventions (ADR 0009).
   `--directory`.
 - `--app` makes the library app-owned (ADR 0023): it is placed under `apps/<app>/` in place of
   `libs/`, with the same `<domain>[/<subdomain>...]/[<group>/]<type>` below it, and gets an
-  `app:<app>` tag. The name is unchanged. The app must exist, be a `type:app` project and share the
-  library's platform (a `shared` library fits any app). `--app` is rejected with `--platform=tools`
+  `app:<app>` tag. The name is unchanged. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a
+  `type:app` project that shares the library's platform (a `shared` library fits any app). `--app` is rejected with `--platform=tools`
   and the `shared` domain, and nothing is written when it is rejected.
 - Forwards every other option to `@nx/js:library` unchanged, with workspace defaults applied
   where the native generator's own default doesn't match this workspace's conventions

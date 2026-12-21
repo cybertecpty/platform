@@ -132,3 +132,35 @@ change with it:
 
 The ownership rule is unchanged: code under `apps/<app>/` includes the `core` and `api` projects.
 The original text is kept for the record.
+
+## Amendment (2026-12-20): `--app` names the app folder
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #480: `assertOwningApp` (`tools/nx/utils`), and the `--app` descriptions of
+  `ng-lib`, `ts-lib` and `dotnet-lib`
+
+An app's folder holds an Angular `core` project and a .NET `api` project with different names
+(`gamers-source` and `gamers-source-api`), so `--app` as a project name could not place a library of
+either platform in the folder: the frontend name refused a backend library, and the backend name put
+the library outside the folder, tagged `app:gamers-source-api`. Three options were weighed:
+
+1. `assertOwningApp` accepts a backend library under a frontend app whose folder holds an `api`
+   project. Rejected: `--app` would still be a project name, with a special case for one pairing.
+2. **`--app` names the app folder rather than a project.** **(chosen)**
+3. Rename or re-tag the backend project. Rejected: it renames a project to suit a flag, and the
+   folder would still be named by only one of its projects.
+
+Three statements above change:
+
+- "`<app>` must be an existing project tagged `type:app`" becomes: `<app>` is a folder `apps/<app>`
+  that holds at least one `type:app` project, at `apps/<app>` itself or below it.
+- "The lib's `platform` must equal the app's, or be `shared`" becomes: it must equal the platform of
+  one of the `type:app` projects in the folder, or be `shared`. A folder with a `core` and an `api`
+  project accepts libraries of both platforms.
+- "The tag value is the app's project name" becomes: the tag value is the folder name, which is also
+  the directory below `apps/`. For an app with one project at `apps/<name>`, the two are the same.
+
+A missing folder, or one with no `type:app` project, is refused before anything is written. The
+`ts-lib`, `ng-lib` and `dotnet-lib` generators share the check, so none needs its own. The original
+text is kept for the record.

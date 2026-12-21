@@ -14,8 +14,8 @@ Creates an Angular library under `libs/<domain>[/<subdomain>...]/[<group>/]<type
   so there is no `--directory`.
 - `--app` makes the library app-owned (ADR 0023): it is placed under `apps/{app}/` in place of
   `libs/`, with the same `{domain}[/{subdomain}...]/[{group}/]{type}` below it, and gets an
-  `app:{app}` tag. The name is unchanged. The app must exist and be a `platform:frontend`
-  `type:app` project. `--app` is rejected with the `shared` domain, and nothing is written when it
+  `app:{app}` tag. The name is unchanged. `{app}` is the app's folder under `apps/`, not a project name,
+  and it must hold a `platform:frontend` `type:app` project. `--app` is rejected with the `shared` domain, and nothing is written when it
   is rejected.
 - Applies per-type defaults for `routing`, `skipModule` and `standalone`, and forces the ones a type
   cannot have:
