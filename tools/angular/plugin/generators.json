@@ -14,6 +14,11 @@
       "factory": "./src/lib/generators/pwa/generator",
       "schema": "./src/lib/generators/pwa/schema.json",
       "description": "Set up an existing Angular app as a PWA, wrapping the @angular/pwa schematic."
+    },
+    "ng-tailwind": {
+      "factory": "./src/lib/generators/tailwind/generator",
+      "schema": "./src/lib/generators/tailwind/schema.json",
+      "description": "Set up an existing Angular app for Tailwind CSS v4, wrapping the tailwind schematic of @schematics/angular."
     }
   }
 }

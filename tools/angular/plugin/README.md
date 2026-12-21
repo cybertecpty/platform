@@ -32,6 +32,13 @@ options.
   pnpm nx g @cybertecpty/angular-plugin:ng-pwa --project={app}
   ```
 
+- [`ng-tailwind`](src/lib/generators/tailwind/README.md): set up an existing Angular app for
+  Tailwind CSS v4, wrapping the `tailwind` schematic of `@schematics/angular`.
+
+  ```sh
+  pnpm nx g @cybertecpty/angular-plugin:ng-tailwind --project={app}
+  ```
+
 A `types` library, and any library that is not Angular-specific, comes from the `ts-lib` generator
 of `js-plugin`.
 
