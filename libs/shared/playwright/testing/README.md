@@ -45,6 +45,12 @@ export default defineConfig({ use: { baseURL }, webServer /* ... */ });
 - **`<TARGET>_PORT` pins it** (`E2E_PORT`, `LIGHTHOUSE_PORT`; non-alphanumerics in the target
   become `_`) to get out of a hash collision. A value that isn't a whole number from 1024 to
   65535 throws.
+- **A collision can show only in CI.** The checkout path is part of the hash, so a port that is
+  free locally can match another task's port on the runner (`/home/runner/work/platform/platform`).
+  After renaming a project, or adding an `e2e` or `lighthouse` target, compute the ports for that
+  path (`derivePort('/home/runner/work/platform/platform#{project}#{target}', { base: 4400, span: 500 })`)
+  and, if two match, change the `project` salt of one config. A pin does not help there, because
+  CI sets no `<TARGET>_PORT`.
 - **A Playwright config stays self-contained.** It must not import `@nx/devkit` or any Nx
   module: Nx's native binding fails to load in Playwright's ESM config loader and the run crashes.
   Build the config from `definePreviewConfig` and plain Node imports.
