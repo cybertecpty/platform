@@ -6,8 +6,8 @@ export interface ApiError {
   /** Human-readable explanation of this occurrence. */
   readonly detail?: string;
   /**
-   * Validation failures only: request member name (camelCase, nested with `.` and `[n]`) to the
-   * messages about it.
+   * Validation failures only: request member name as declared in C#, so PascalCase (nested with `.`
+   * and `[n]`), to the messages about it. An error about the whole object has the empty key.
    */
   readonly errors?: Readonly<Record<string, readonly string[]>>;
   /** The request path that failed. Absent on a fallback that has no response URL. */
