@@ -35,3 +35,14 @@ nx g @cybertecpty/angular-plugin:ng-tailwind --project={app}
 
 Tailwind scans only the app's own files. A library whose templates use Tailwind classes needs an
 `@source` line in the app's stylesheet, which this generator does not add.
+
+Nx runs the schematic against the whole workspace, then writes back every project whose
+configuration differs from the original. A run can therefore also rewrite the `project.json` of
+projects other than the app, as well as `package.json` and `pnpm-lock.yaml`. Review `git diff` after
+a run.
+
+The schematic adds `@tailwindcss/postcss` and `postcss` at its own version ranges, which may differ
+from the installed `tailwindcss`. Keep the three Tailwind packages on the same minor version.
+
+The `tailwind` schematic is marked internal by `@schematics/angular`. After an Angular upgrade, run
+the generator once to check it still works.
