@@ -36,9 +36,15 @@ export const appConfig: ApplicationConfig = {
 
 ## Features
 
-| Feature                 | Effect                                                     |
-| ----------------------- | ---------------------------------------------------------- |
-| `withReleaseManifest()` | Loads `release-manifest.json` into the config's `release`. |
+| Feature                 | Effect                                                                   |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `withAppNameTitles()`   | Sets the document title to the route's `title` followed by the app name. |
+| `withReleaseManifest()` | Loads `release-manifest.json` into the config's `release`.               |
+
+- **`withAppNameTitles`** replaces the router's `TitleStrategy`, so a route with `title: 'Games'`
+  sets the document title to `Games | Gamer's Source`. A route whose `title` is a `ResolveFn` works
+  the same, and a navigation where no route sets a title gets the app name alone. The app also
+  needs `provideRouter`; without it the feature has no effect.
 
 - **`withReleaseManifest`** fetches the manifest at startup, bypassing the HTTP cache. It reads
   `release-manifest.json` relative to the document's base URL (`injectBaseUrl()` from `angular-utils`, the same base `Url`
