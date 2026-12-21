@@ -37,6 +37,6 @@ pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib api --domain=gaming-collection
 # libs/billing/checkout/pricing/services, tagged domain:billing-checkout
 pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout --group=pricing
 
-# apps/gamers-source-api/gaming-collection/services, tagged app:gamers-source-api
+# apps/gamers-source/gaming-collection/services, tagged app:gamers-source
 pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=gaming-collection --app=gamers-source
 ```
