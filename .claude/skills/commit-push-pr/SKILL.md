@@ -214,6 +214,9 @@ until it passes; on Windows, prefix `NX_NO_CLOUD=true` if Nx Cloud teardown fail
 new or untested project, also run `CI=true pnpm exec nx test {project}` before pushing
 (`testing.md`, coverage mechanics).
 
+`pnpm verify` does not run `e2e` or `lighthouse` either, and CI does. For an app with an `-e2e`
+project, run them before pushing (conventions §9).
+
 Never `origin` for bot work — `origin` is HTTPS via GCM (maintainer), not the bot's key.
 
 ### 7. Create the PR as the bot

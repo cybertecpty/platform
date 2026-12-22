@@ -71,21 +71,21 @@ Every project carries **exactly one tag on each of three axes**. All three are m
 
 **`type:<role>`** — architectural role.
 
-| value              | meaning                                                                        |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `type:app`         | deployable application (Angular or Nest; `platform:` disambiguates)            |
-| `type:e2e`         | end-to-end test project for one app                                            |
-| `type:core`        | eagerly-loaded Angular libs: app-level providers, config, guards, interceptors |
-| `type:feature`     | lazy-loaded, routed Angular feature libs                                       |
-| `type:ui`          | presentational components, no injected data services                           |
-| `type:data-access` | frontend state (NgRx), HTTP clients, facades                                   |
-| `type:api`         | Nest controllers, resolvers, DTOs — the backend request surface                |
-| `type:services`    | Nest injectable providers: business logic, orchestration                       |
-| `type:infra`       | DB schema, connection factories, external service clients                      |
-| `type:types`       | pure type-only exports; zero runtime, zero deps                                |
-| `type:utils`       | helpers; no module-level state; any framework follows the `platform:` tag      |
-| `type:testing`     | test helpers, mocks, fixtures, builders                                        |
-| `type:plugin`      | Nx generators / executors                                                      |
+| value              | meaning                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `type:app`         | deployable application (Angular or Nest; `platform:` disambiguates)                   |
+| `type:e2e`         | end-to-end test project for one app                                                   |
+| `type:core`        | eagerly-loaded Angular libs: app-level providers, config, guards, interceptors, pages |
+| `type:feature`     | lazy-loaded, routed Angular feature libs                                              |
+| `type:ui`          | presentational components, no injected data services                                  |
+| `type:data-access` | frontend state (NgRx), HTTP clients, facades                                          |
+| `type:api`         | Nest controllers, resolvers, DTOs — the backend request surface                       |
+| `type:services`    | Nest injectable providers: business logic, orchestration                              |
+| `type:infra`       | DB schema, connection factories, external service clients                             |
+| `type:types`       | pure type-only exports; zero runtime, zero deps                                       |
+| `type:utils`       | helpers; no module-level state; any framework follows the `platform:` tag             |
+| `type:testing`     | test helpers, mocks, fixtures, builders                                               |
+| `type:plugin`      | Nx generators / executors                                                             |
 
 **`domain:<name>`** — product domain.
 
@@ -826,3 +826,23 @@ the 2026-11-22 amendment kept "no framework". The libraries under that tag alrea
   2026-11-10 amendment and "no framework" in the 2026-11-22 amendment with this one.
 - **A framework dependency is not checked.** No row ties a `platform:` tag to a framework, so a
   review has to catch a `platform:shared` util that imports one.
+
+## Amendment (2026-12-22): `type:core` may hold app-level pages (#501)
+
+- Status: Accepted
+- Implemented by: `PageNotFound` in `libs/shared/angular/core`
+
+The catalog described `type:core` as providers, config, guards and interceptors. `PageNotFound` is a
+component that an app's own route table loads for its wildcard route.
+
+### Considered options
+
+1. **`type:ui`.** Rejected: feature, core and other UI libs could then import a page that only an
+   app's route table should use.
+2. **`type:core`.** **(chosen)** Only apps and testing libs may import it.
+
+### Decision
+
+- **A `type:core` lib may hold a page that the app's route table loads eagerly.** Presentational
+  components that other libs compose stay in `type:ui`.
+- **The matrix is unchanged.**
