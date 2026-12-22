@@ -29,6 +29,7 @@ concurrency:
 jobs:
   lint-and-test-affected:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
