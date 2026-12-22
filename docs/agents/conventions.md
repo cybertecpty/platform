@@ -597,6 +597,11 @@ name (§2).
 - If your agent has no automatic format hook, run
   `nx format:write --files={paths}` after editing.
 
+### CI job time limits
+
+- Every GitHub Actions job sets `timeout-minutes: 5`, except `lint-and-test-affected`, which sets 10.
+- A job that needs longer than its limit is made faster; don't raise the limit.
+
 ---
 
 ## 10. Review priorities
