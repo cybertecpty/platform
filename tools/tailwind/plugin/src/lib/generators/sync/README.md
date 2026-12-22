@@ -21,7 +21,8 @@ only the folder holding the stylesheet. Without it, Tailwind scans the whole wor
 app carries CSS for classes it never renders. An import that already has a `source(…)` is kept.
 
 The block goes after the last `@import` the first time, and stays where it is after that. Lines
-outside it are left alone. The run fails if a stylesheet holds only one of the two markers.
+outside it are left alone. The run fails, changing nothing, unless a stylesheet's markers are exactly one start
+followed by one end.
 
 ## Usage
 

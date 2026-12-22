@@ -126,9 +126,34 @@ describe('tailwindSyncGenerator', () => {
     expect(tree.exists(STYLESHEET)).toBe(false);
   });
 
-  it.each([START, END])('throws when the block has only %s', async marker => {
-    tree.write(STYLESHEET, `${marker}\n`);
+  it.each([
+    ['only a start marker', START],
+    ['only an end marker', END],
+    ['a stray start marker above a block', `${START}\n.a {\n}\n${block()}`],
+    ['two blocks', `${block()}\n${block()}`],
+    ['the markers in the wrong order', `${END}\n${START}`]
+  ])('throws, changing nothing, on a stylesheet with %s', async (_, content) => {
+    tree.write(STYLESHEET, `${content}\n`);
 
     await expect(tailwindSyncGenerator(tree)).rejects.toThrow(STYLESHEET);
+    expect(read()).toBe(`${content}\n`);
+  });
+
+  it('keeps a source() that the import wraps onto the next line', async () => {
+    tree.write(STYLESHEET, "@import 'tailwindcss'\n  source(none);\n");
+    useGraph();
+
+    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+  });
+
+  it('writes the block after the whole of an import that spans two lines', async () => {
+    tree.write(STYLESHEET, "@import './a.css'\n  layer(base); /* a */\n.a {\n}\n");
+    useGraph(['shop', 'core']);
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe(
+      `@import './a.css'\n  layer(base); /* a */\n${block('../../../libs/core/src')}\n.a {\n}\n`
+    );
   });
 });
