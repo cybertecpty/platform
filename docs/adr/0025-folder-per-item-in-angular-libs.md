@@ -35,9 +35,11 @@ Chosen option: **2**.
 - `ng-comp` creates a component in `src/lib/{name}/`.
 - `--path` places it elsewhere under `src/lib`, for example to group items by topic.
 - `ng-lib` creates an empty `src/lib` in `core`, `data-access`, `feature`, `testing` and `ui`
-  libraries.
+  libraries. A routed library also has its routes file there.
 
 ## Consequences
 
 - `src/lib` of a large library is a long flat list until its items are grouped with `--path`.
-- The layout applies to what the generators create. Nothing checks it by lint.
+- The decision covers `ng-comp` and `ng-lib`. The signal store generator still defaults to a
+  `stores` folder.
+- Nothing checks the layout by lint.
