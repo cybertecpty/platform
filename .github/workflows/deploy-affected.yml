@@ -38,6 +38,7 @@ jobs:
   affected:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       NX_NO_CLOUD: 'true'
     outputs:
@@ -109,6 +110,7 @@ jobs:
     needs: affected
     if: needs.affected.outputs.has-apps == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -187,6 +189,7 @@ jobs:
   back-merge:
     needs: affected
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: back-merge
     steps:
