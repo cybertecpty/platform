@@ -156,4 +156,50 @@ describe('tailwindSyncGenerator', () => {
       `@import './a.css'\n  layer(base); /* a */\n${block('../../../libs/core/src')}\n.a {\n}\n`
     );
   });
+
+  it.each([
+    ['a commented-out import after the real ones', "/*\n@import './old.css';\n*/"],
+    ['a comment that opens on the last import line', '/* a\n   b */']
+  ])('keeps the block out of %s', async (_, comment) => {
+    const gap = comment.startsWith('/* a') ? ' ' : '\n';
+    const head = `@import 'tailwindcss' source('./');${gap}${comment}`;
+    tree.write(STYLESHEET, `${head}\n`);
+    useGraph(['shop', 'core']);
+
+    await tailwindSyncGenerator(tree);
+
+    const paths = block('../../../libs/core/src');
+    expect(read()).toBe(
+      gap === ' '
+        ? `${head}\n${paths}\n`
+        : `@import 'tailwindcss' source('./');\n${paths}\n${comment}\n`
+    );
+  });
+
+  it('limits the real import, not one that is commented out', async () => {
+    tree.write(STYLESHEET, "/*\n@import 'tailwindcss';\n*/\n@import 'tailwindcss';\n");
+    useGraph();
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe("/*\n@import 'tailwindcss';\n*/\n@import 'tailwindcss' source('./');\n");
+  });
+
+  it('does not read a glob in a string as the start of a comment', async () => {
+    tree.write(STYLESHEET, "@source '../x/**/*.ts';\n@import 'tailwindcss';\n/* a */\n");
+    useGraph();
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toContain("@import 'tailwindcss' source('./');");
+  });
+
+  it('removes a byte-order mark, which would hide the first import', async () => {
+    tree.write(STYLESHEET, "\uFEFF@import 'tailwindcss';\n");
+    useGraph();
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe("@import 'tailwindcss' source('./');\n");
+  });
 });

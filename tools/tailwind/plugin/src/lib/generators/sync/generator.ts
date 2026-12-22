@@ -9,6 +9,8 @@ import { posix } from 'node:path';
 import type { SyncGeneratorResult } from 'nx/src/utils/sync-generators';
 
 const BLOCK = /\/\* tailwind-sync:start[^\n]*\*\/[\s\S]*?\/\* tailwind-sync:end \*\//;
+// A string or a comment. Strings come first, so that a glob such as `'**\/*.ts'` opens no comment.
+const STRING_OR_COMMENT = /(['"])(?:\\.|(?!\1)[^\\\n])*\1|\/\*[\s\S]*?\*\//g;
 const END = '/* tailwind-sync:end */';
 // A whole `@import` statement, with whatever follows it on its last line.
 const IMPORT = /^@import\s[^;]*;.*$/gm;
@@ -32,19 +34,21 @@ export async function tailwindSyncGenerator(tree: Tree): Promise<SyncGeneratorRe
 
   for (const { name, type, data } of Object.values(graph.nodes)) {
     const stylesheet = joinPathFragments(data.root, STYLESHEET);
-    const content = type === 'app' ? tree.read(stylesheet, 'utf-8') : null;
+    const original = type === 'app' ? tree.read(stylesheet, 'utf-8') : null;
 
-    if (content === null) {
+    if (original === null) {
       continue;
     }
 
+    // A byte-order mark would keep the first line from matching as an import.
+    const content = original.replace(/^\uFEFF/, '');
     const updated = writeSourceBlock(
-      content.replace(UNSCOPED_IMPORT, "$1 source('./')"),
+      limitScanToStylesheetFolder(content),
       stylesheet,
       listSourcePaths(graph, name, stylesheet)
     );
 
-    if (updated !== content) {
+    if (updated !== original) {
       tree.write(stylesheet, updated);
       stale.push(stylesheet);
     }
@@ -60,6 +64,19 @@ export async function tailwindSyncGenerator(tree: Tree): Promise<SyncGeneratorRe
 
 export default tailwindSyncGenerator;
 
+/** Adds `source('./')` to the first `tailwindcss` import that says nothing of where to scan. */
+function limitScanToStylesheetFolder(content: string): string {
+  const match = UNSCOPED_IMPORT.exec(maskComments(content));
+
+  if (!match) {
+    return content;
+  }
+
+  const end = match.index + match[0].length;
+
+  return `${content.slice(0, end)} source('./')${content.slice(end)}`;
+}
+
 /** The source folder of each library `app` depends on, relative to its stylesheet, sorted. */
 function listSourcePaths(graph: ProjectGraph, app: string, stylesheet: string): string[] {
   return collectProjectDependencies(graph, app)
@@ -69,6 +86,16 @@ function listSourcePaths(graph: ProjectGraph, app: string, stylesheet: string): 
       posix.relative(posix.dirname(stylesheet), data.sourceRoot ?? `${data.root}/src`)
     )
     .sort();
+}
+
+/**
+ * Blanks every comment, newlines included, leaving all else where it was. A line that a comment
+ * runs over then reads as one line.
+ */
+function maskComments(content: string): string {
+  return content.replace(STRING_OR_COMMENT, text =>
+    text.startsWith('/*') ? ' '.repeat(text.length) : text
+  );
 }
 
 /**
@@ -96,7 +123,7 @@ function writeSourceBlock(content: string, stylesheet: string, paths: string[]):
     return content;
   }
 
-  const lastImport = [...content.matchAll(IMPORT)].at(-1);
+  const lastImport = [...maskComments(content).matchAll(IMPORT)].at(-1);
 
   if (!lastImport) {
     return `${block}\n${content}`;

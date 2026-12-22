@@ -18,7 +18,8 @@ depends on, directly or transitively, between two marker comments:
 
 It also adds `source('./')` to the `tailwindcss` import, so Tailwind's automatic scanning covers
 only the folder holding the stylesheet. Without it, Tailwind scans the whole workspace and every
-app carries CSS for classes it never renders. An import that already has a `source(…)` is kept.
+app carries CSS for classes it never renders. An import that already has a `source(…)` is kept. Only
+`@import 'tailwindcss'` is changed: an app that imports Tailwind in parts adds `source(…)` itself.
 
 The block goes after the last `@import` the first time, and stays where it is after that. Lines
 outside it are left alone. The run fails, changing nothing, unless a stylesheet's markers are exactly one start
