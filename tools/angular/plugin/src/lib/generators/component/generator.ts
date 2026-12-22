@@ -19,9 +19,11 @@ import type { NgCompGeneratorOptions, NormalizedNgCompGeneratorOptions } from '.
 
 /**
  * Creates an Angular component in a `core`, `feature` or `ui` library by running the `@nx/angular`
- * component generator, in the folder `path` names under the library's `src/lib` (`{name}`
- * by default), and exports it from the library's barrel unless `export` is false. A component with
- * a default export is not added to the barrel, because `export *` does not re-export a default.
+ * component generator, in the folder `path` names under the library's `src/lib`, and exports it
+ * from the library's barrel unless `export` is false. A component with a default export is not
+ * added to the barrel, because `export *` does not re-export a default.
+ * Without a `path`, a component with both `inlineTemplate` and `inlineStyle` goes directly in
+ * `src/lib`, and any other in `src/lib/{name}`.
  * Throws, and writes nothing, when `name` is not kebab-case starting with a letter, the project is
  * of another type, or the component's file already exists.
  */
@@ -72,14 +74,14 @@ function assertValidProject(projectConfig: ProjectConfiguration): void {
 
 /**
  * The folder the component's files go in: `path` under the library's `src/lib`, or
- * `{name}` when there is none.
+ * `defaultFolder` when there is none.
  */
 function componentDirectory(
   projectConfig: ProjectConfiguration,
   rawOptions: NgCompGeneratorOptions
 ): string {
   const projectSrcLib = projectSrcLibPath(projectConfig);
-  const directory = joinPathFragments(projectSrcLib, rawOptions.path ?? rawOptions.name);
+  const directory = joinPathFragments(projectSrcLib, rawOptions.path ?? defaultFolder(rawOptions));
 
   if (directory !== projectSrcLib && !directory.startsWith(`${projectSrcLib}/`)) {
     throw new Error(
@@ -96,6 +98,14 @@ function componentDirectory(
  */
 function componentFileName(rawOptions: NgCompGeneratorOptions): string {
   return rawOptions.type ? `${rawOptions.name}.${rawOptions.type}` : rawOptions.name;
+}
+
+/**
+ * The folder under `src/lib` for a component given no `path`. One whose template and styles are
+ * both inline has only its class and spec, so it goes in `src/lib` itself.
+ */
+function defaultFolder(rawOptions: NgCompGeneratorOptions): string {
+  return rawOptions.inlineTemplate && rawOptions.inlineStyle ? '' : rawOptions.name;
 }
 
 /**

@@ -24,7 +24,7 @@
     },
     "path": {
       "type": "string",
-      "description": "The folder to create the component in, relative to the project `src/lib` folder. The component's files go directly in it. Defaults to `{name}`."
+      "description": "The folder to create the component in, relative to the project `src/lib` folder. The component's files go directly in it. Defaults to `{name}`, or to `src/lib` itself when `inlineTemplate` and `inlineStyle` are both set."
     },
     "prefix": {
       "type": "string",

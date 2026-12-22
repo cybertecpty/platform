@@ -88,6 +88,47 @@ describe('ngCompGenerator', () => {
     );
   });
 
+  it.each([{ inlineTemplate: true }, { inlineStyle: true }])(
+    'keeps the component in its own folder when only %o',
+    async flags => {
+      await generate(flags);
+
+      expect(componentGeneratorMock).toHaveBeenCalledWith(
+        tree,
+        expect.objectContaining({ path: `${ROOT}/src/lib/book-card/book-card` })
+      );
+    }
+  );
+
+  it('places a component with an inline template and style directly in src/lib', async () => {
+    await generate({ inlineTemplate: true, inlineStyle: true });
+
+    expect(componentGeneratorMock).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ path: `${ROOT}/src/lib/book-card` })
+    );
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card';\n");
+  });
+
+  it('refuses to overwrite an existing inline component in src/lib', async () => {
+    const path = `${ROOT}/src/lib/book-card.ts`;
+    tree.write(path, '// edited');
+
+    await expect(generate({ inlineTemplate: true, inlineStyle: true })).rejects.toThrow(
+      `${path} already exist`
+    );
+    expect(componentGeneratorMock).not.toHaveBeenCalled();
+  });
+
+  it('puts an inline component in a given path', async () => {
+    await generate({ path: 'shared/cards', inlineTemplate: true, inlineStyle: true });
+
+    expect(componentGeneratorMock).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ path: `${ROOT}/src/lib/shared/cards/book-card` })
+    );
+  });
+
   it('puts the component directly in a given path, relative to the project src/lib folder', async () => {
     await generate({ path: 'shared/cards' });
 

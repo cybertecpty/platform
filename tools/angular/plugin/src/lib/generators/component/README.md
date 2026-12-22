@@ -14,7 +14,8 @@ The generator:
 3. Refuses to run when the component's `.ts` or `.spec.ts` file already exists in the folder, so a
    rerun cannot replace a component you have edited.
 4. Runs the `@nx/angular` component generator, with the component's files in the library's
-   `src/lib` folder: in `{name}` (ADR 0025) unless `--path` says otherwise.
+   `src/lib` folder. Unless `--path` says otherwise (ADR 0025), a component with both
+   `--inlineTemplate` and `--inlineStyle` goes directly in `src/lib`, and any other in `{name}`.
 5. Adds the component to the library's `index.ts`, once, unless `--export=false` or the component
    has a default export. A component that is not standalone is exported by the `@nx/angular`
    generator instead.
@@ -36,8 +37,8 @@ nx g @cybertecpty/angular-plugin:ng-comp {name} --project={library}
 - `project` — the library to add the component to. Required, and prompted for when it is missing.
   It must be a `core`, `feature` or `ui` library.
 - `path` — the folder to create the component in, relative to the library's `src/lib` folder. The
-  files go directly in it, so the default `{name}` gives
-  `{name}/{name}.ts`. The component is always named by `name`. The folder must be inside
+  files go directly in it. The default is `{name}`, which gives `{name}/{name}.ts`, or `src/lib`
+  itself when `--inlineTemplate` and `--inlineStyle` are both set, which gives `{name}.ts`. The component is always named by `name`. The folder must be inside
   `src/lib`.
 - `prefix` — the prefix of the generated selector.
 - `selector` — the full selector, instead of one built from the prefix and name.

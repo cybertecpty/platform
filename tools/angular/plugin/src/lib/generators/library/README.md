@@ -44,8 +44,7 @@ Creates an Angular library under `libs/<domain>[/<subdomain>...]/[<group>/]<type
   A standalone library, or one with a module, keeps the registration Nx writes.
 
 - Adds the files in `files/<type>/`. A `core`, `data-access`, `feature`, `testing` or `ui`
-  library gets an empty `src/lib` (a `.gitkeep`), with no folders by kind of file: each item gets
-  its own folder directly under it (ADR 0025). A routed library also has its routes file there. A `utils` library gets
+  library gets an empty `src/lib` (a `.gitkeep`), with no folders by kind of file (ADR 0025). A routed library also has its routes file there. A `utils` library gets
   `src/lib/<topic>.ts`, its spec (not with `--unitTestRunner=none`), and a barrel export.
   `<topic>` is the project name without its `-utils` suffix, so `billing-format-utils` gets
   `billing-format.ts`.
