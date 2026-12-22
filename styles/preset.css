@@ -12,8 +12,8 @@
     text-rendering: optimizeLegibility;
   }
 
-  button:focus {
-    outline-color: transparent;
+  button:focus-visible {
+    outline-color: currentcolor;
     outline-offset: 2px;
     outline-style: solid;
     outline-width: 2px;
