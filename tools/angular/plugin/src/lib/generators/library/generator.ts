@@ -41,7 +41,7 @@ import type { NgLibGeneratorOptions, NormalizedNgLibGeneratorOptions } from './s
  * under `apps/<app>` instead of `libs`, is tagged `app:<app>`, and the app must be a frontend
  * `type:app` project of the workspace. Applies the per-type defaults for `routing`, `skipModule` and
  * `standalone`, forces a `testing` library non-buildable, and turns the Vitest scaffold into the
- * ADR 0018 layout. Adds the folder skeleton for the library's type, and the `typecheck` stub, and
+ * ADR 0018 layout. Adds the files for the library's type, and the `typecheck` stub, and
  * sets a buildable library's `@angular/*` peer dependencies from what it imports and gives it an
  * entrypoint ng-packagr can build.
  * Every other option is forwarded to `@nx/angular:library` unchanged.

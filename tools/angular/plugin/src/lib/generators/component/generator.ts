@@ -19,7 +19,7 @@ import type { NgCompGeneratorOptions, NormalizedNgCompGeneratorOptions } from '.
 
 /**
  * Creates an Angular component in a `core`, `feature` or `ui` library by running the `@nx/angular`
- * component generator, in the folder `path` names under the library's `src/lib` (`components/{name}`
+ * component generator, in the folder `path` names under the library's `src/lib` (`{name}`
  * by default), and exports it from the library's barrel unless `export` is false. A component with
  * a default export is not added to the barrel, because `export *` does not re-export a default.
  * Throws, and writes nothing, when `name` is not kebab-case starting with a letter, the project is
@@ -72,17 +72,14 @@ function assertValidProject(projectConfig: ProjectConfiguration): void {
 
 /**
  * The folder the component's files go in: `path` under the library's `src/lib`, or
- * `components/{name}` when there is none.
+ * `{name}` when there is none.
  */
 function componentDirectory(
   projectConfig: ProjectConfiguration,
   rawOptions: NgCompGeneratorOptions
 ): string {
   const projectSrcLib = projectSrcLibPath(projectConfig);
-  const directory = joinPathFragments(
-    projectSrcLib,
-    rawOptions.path ?? joinPathFragments('components', rawOptions.name)
-  );
+  const directory = joinPathFragments(projectSrcLib, rawOptions.path ?? rawOptions.name);
 
   if (directory !== projectSrcLib && !directory.startsWith(`${projectSrcLib}/`)) {
     throw new Error(

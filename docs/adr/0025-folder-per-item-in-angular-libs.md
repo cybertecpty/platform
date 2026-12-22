@@ -1,0 +1,43 @@
+# 25. One folder per item in Angular libraries — no folders by kind of file
+
+- Status: accepted
+- Date: 2026-12-22
+- Deciders: djmcgrath
+- Implemented by: issue #504: the `ng-comp` and `ng-lib` generators (`tools/angular/plugin`)
+
+## Context and problem statement
+
+`ng-lib` gave a new library folders named for kinds of file (`components`, `directives`, `forms`,
+`pipes`, `pages`, `features`, `services`, `stores`), and `ng-comp` put each component under
+`components/`. What should the layout under an Angular library's `src/lib` be?
+
+## Decision drivers
+
+- A library's `type:` tag already limits what kind of code it holds.
+- The files of one item (class, template, styles, spec) belong together.
+- A generated library should hold no empty folders that may never be used.
+
+## Considered options
+
+1. Folders by kind of file.
+2. One folder per item, directly under `src/lib`. **(chosen)**
+3. All files directly in `src/lib`.
+4. A required topic folder for every item.
+
+Option 1 adds a level that says what the file names and contents already say, and splits related
+items across folders. Option 3 mixes the files of every item in one folder. Option 4 makes the
+caller name a topic even when a library has only one.
+
+## Decision outcome
+
+Chosen option: **2**.
+
+- `ng-comp` creates a component in `src/lib/{name}/`.
+- `--path` places it elsewhere under `src/lib`, for example to group items by topic.
+- `ng-lib` creates an empty `src/lib` in `core`, `data-access`, `feature`, `testing` and `ui`
+  libraries.
+
+## Consequences
+
+- `src/lib` of a large library is a long flat list until its items are grouped with `--path`.
+- The layout applies to what the generators create. Nothing checks it by lint.
