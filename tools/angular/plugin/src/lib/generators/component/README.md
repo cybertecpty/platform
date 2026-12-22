@@ -11,8 +11,9 @@ The generator:
    and file names, and an identifier cannot start with a digit.
 2. Checks that `--project` is a `type:core`, `type:feature` or `type:ui` library. It refuses any
    other type, including an app or a project with no `type` tag, and writes nothing.
-3. Refuses to run when the component's `.ts` or `.spec.ts` file already exists in the folder, so a
-   rerun cannot replace a component you have edited.
+3. Refuses to run when the component's `.ts`, `.spec.ts`, template or style file already exists in
+   the folder, so a run cannot replace a component you have edited, or a stylesheet of the same
+   name.
 4. Runs the `@nx/angular` component generator, with the component's files in the library's
    `src/lib` folder. Unless `--path` says otherwise (ADR 0025), a component with both
    `--inlineTemplate` and `--inlineStyle` goes directly in `src/lib`, and any other in `{name}`.

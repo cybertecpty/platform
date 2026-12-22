@@ -41,6 +41,7 @@ export async function ngCompGenerator(
   const fileName = componentFileName(rawOptions);
 
   assertFilesAbsent(tree, directory, fileName);
+  assertTemplateAndStyleAbsent(tree, directory, rawOptions);
 
   await nxComponentGenerator(tree, normalizeOptions(directory, rawOptions));
 
@@ -54,6 +55,31 @@ export async function ngCompGenerator(
 }
 
 export default ngCompGenerator;
+
+/**
+ * Throws when the component's template or style file already exists. The `@nx/angular` generator
+ * writes both even for an inline component, then deletes them, so a file of the same name would be
+ * lost.
+ */
+function assertTemplateAndStyleAbsent(
+  tree: Tree,
+  directory: string,
+  rawOptions: NgCompGeneratorOptions
+): void {
+  const fileName = componentFileName(rawOptions);
+  const existing = [
+    `${fileName}${rawOptions.ngHtml ? '.ng' : ''}.html`,
+    `${fileName}.${rawOptions.style ?? 'css'}`
+  ]
+    .map(file => joinPathFragments(directory, file))
+    .filter(path => tree.exists(path));
+
+  if (existing.length > 0) {
+    throw new Error(
+      `${existing.join(' and ')} already exist. Move them first, or choose a different \`name\` or location.`
+    );
+  }
+}
 
 /**
  * Ensures that the project is of a valid type for this generator. Throws an error if not.

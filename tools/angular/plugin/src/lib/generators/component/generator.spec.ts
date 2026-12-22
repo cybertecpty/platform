@@ -120,6 +120,21 @@ describe('ngCompGenerator', () => {
     expect(componentGeneratorMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['book-card.html', {}],
+    ['book-card.scss', { style: 'scss' }],
+    ['book-card.css', {}],
+    ['book-card.ng.html', { ngHtml: true }]
+  ] as const)('refuses to replace an existing %s that has no component', async (file, options) => {
+    const path = `${ROOT}/src/lib/${file}`;
+    tree.write(path, '/* shared */');
+
+    await expect(generate({ ...options, inlineTemplate: true, inlineStyle: true })).rejects.toThrow(
+      `${path} already exist`
+    );
+    expect(componentGeneratorMock).not.toHaveBeenCalled();
+  });
+
   it('puts an inline component in a given path', async () => {
     await generate({ path: 'shared/cards', inlineTemplate: true, inlineStyle: true });
 
