@@ -1,0 +1,134 @@
+import { createDependencyGraphFixture, createProjectNodeFixture } from '@cybertecpty/nx-testing';
+import { createProjectGraphAsync, type Tree } from '@nx/devkit';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { format, resolveConfig } from 'prettier';
+import { vi } from 'vitest';
+import { tailwindSyncGenerator } from './generator';
+
+vi.mock('@nx/devkit', async importOriginal => ({
+  ...(await importOriginal<typeof import('@nx/devkit')>()),
+  createProjectGraphAsync: vi.fn()
+}));
+
+const STYLESHEET = 'apps/shop/src/tailwind.css';
+const START = '/* tailwind-sync:start (written by `nx sync`, do not edit) */';
+const END = '/* tailwind-sync:end */';
+
+const app = createProjectNodeFixture({ name: 'shop', root: 'apps/shop', type: 'app' });
+const core = createProjectNodeFixture({ name: 'core' });
+const ui = createProjectNodeFixture({ name: 'ui' });
+ui.data.sourceRoot = 'libs/ui/lib';
+
+const block = (...paths: string[]): string =>
+  [START, ...paths.map(path => `@source '${path}';`), END].join('\n');
+
+describe('tailwindSyncGenerator', () => {
+  let tree: Tree;
+
+  const useGraph = (...dependencies: [string, string][]): void => {
+    vi.mocked(createProjectGraphAsync).mockResolvedValue(
+      createDependencyGraphFixture([app, core, ui], dependencies)
+    );
+  };
+  const read = (): string => tree.read(STYLESHEET, 'utf-8') ?? '';
+
+  beforeEach(() => {
+    tree = createTreeWithEmptyWorkspace();
+    tree.write(STYLESHEET, "@import 'tailwindcss';\n@import './preset.css';\n\n.a {\n}\n");
+    useGraph(['shop', 'ui'], ['ui', 'core']);
+  });
+
+  it('writes a sorted block after the imports for direct and transitive libraries', async () => {
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe(
+      "@import 'tailwindcss' source('./');\n@import './preset.css';\n" +
+        `${block('../../../libs/core/src', '../../../libs/ui/lib')}\n\n.a {\n}\n`
+    );
+  });
+
+  it('reports the stylesheet it changed', async () => {
+    await expect(tailwindSyncGenerator(tree)).resolves.toEqual({
+      outOfSyncMessage: expect.any(String),
+      outOfSyncDetails: [STYLESHEET]
+    });
+  });
+
+  it('changes nothing on a second run, after Prettier has formatted the file', async () => {
+    await tailwindSyncGenerator(tree);
+    const config = await resolveConfig(`${process.cwd()}/${STYLESHEET}`);
+    const formatted = await format(read(), { ...config, parser: 'css', plugins: [] });
+    tree.write(STYLESHEET, formatted);
+
+    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    expect(read()).toBe(formatted);
+  });
+
+  it('replaces a stale block where it stands', async () => {
+    tree.write(STYLESHEET, `.a {\n}\n${block('../gone')}\n.b {\n}\n`);
+    useGraph(['shop', 'core']);
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe(`.a {\n}\n${block('../../../libs/core/src')}\n.b {\n}\n`);
+  });
+
+  it('empties the block when the app no longer depends on a library', async () => {
+    tree.write(STYLESHEET, `${block('../gone')}\n`);
+    useGraph();
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe(`${block()}\n`);
+  });
+
+  it('writes the block at the top of a stylesheet without imports', async () => {
+    tree.write(STYLESHEET, '.a {\n}\n');
+    useGraph(['shop', 'core']);
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe(`${block('../../../libs/core/src')}\n.a {\n}\n`);
+  });
+
+  it('limits automatic scanning to the app, even with no library to list', async () => {
+    tree.write(STYLESHEET, '@import "tailwindcss" prefix(tw);\n');
+    useGraph();
+
+    await tailwindSyncGenerator(tree);
+
+    expect(read()).toBe('@import "tailwindcss" source(\'./\') prefix(tw);\n');
+  });
+
+  it.each(["source('../')", 'source(none)'])(
+    'keeps an import that already says %s',
+    async source => {
+      tree.write(STYLESHEET, `@import 'tailwindcss' ${source};\n`);
+      useGraph();
+
+      await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    }
+  );
+
+  it('leaves a stylesheet alone when there is nothing to list or limit', async () => {
+    tree.write(STYLESHEET, '.a {\n}\n');
+    useGraph();
+
+    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    expect(read()).not.toContain(START);
+  });
+
+  it('ignores an app without a Tailwind stylesheet and a library with one', async () => {
+    tree.delete(STYLESHEET);
+    tree.write('libs/ui/src/tailwind.css', "@import 'tailwindcss';\n");
+
+    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    expect(tree.exists(STYLESHEET)).toBe(false);
+  });
+
+  it.each([START, END])('throws when the block has only %s', async marker => {
+    tree.write(STYLESHEET, `${marker}\n`);
+
+    await expect(tailwindSyncGenerator(tree)).rejects.toThrow(STYLESHEET);
+  });
+});

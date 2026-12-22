@@ -25,6 +25,9 @@
     ],
     "sharedGlobals": []
   },
+  "sync": {
+    "globalGenerators": ["@cybertecpty/tailwind-plugin:tailwind-sync"]
+  },
   "plugins": [
     {
       "plugin": "@nx/eslint/plugin",
