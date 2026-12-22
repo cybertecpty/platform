@@ -265,6 +265,35 @@ receives the result and adds the shared part.
 
 </details>
 
+### The wildcard route also matches the empty path
+
+A route with `path: '**'` matches every URL that no earlier route matched, including `/`. An app
+with only a wildcard route therefore shows its "not found" page on the home page. Give the empty
+path its own route, ahead of the wildcard.
+
+```ts
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', component: Home },
+  { path: '**', component: NotFound }
+];
+```
+
+**Check yourself**
+
+<details>
+<summary>Why does the empty-path route need <code>pathMatch: 'full'</code>?</summary>
+
+The default is prefix matching, and the empty path is a prefix of every URL.
+
+</details>
+
+<details>
+<summary>Where does the wildcard route go in the list, and why?</summary>
+
+Last. The router takes the first route that matches.
+
+</details>
+
 ### Tailwind CSS v4 in an Angular app
 
 Tailwind v4 is configured in CSS, not in a JavaScript config file. Angular's build runs it as a
@@ -290,6 +319,12 @@ PostCSS plugin, so an app needs three pieces:
   margins and heading sizes. Bare elements can look different afterwards, so check existing pages.
 - **Package versions:** keep `@tailwindcss/postcss` on the same version as `tailwindcss`. A newer one
   installs its own copy of `tailwindcss` next to the first.
+- **Custom utilities and layers:** define your own classes with `@utility`, and put base styles in
+  `@layer base`. The `@base` directive is not a v4 feature: the build passes the block through and
+  the browser ignores it.
+- **Component styles:** each component's styles are compiled on their own, so `@apply` there cannot
+  see a custom utility from the global stylesheet. Tailwind's docs give `@reference` for this (not
+  tried here). Putting the class on the element or the host avoids the problem.
 - **Libraries (unverified):** Tailwind only scans the files it is pointed at, so classes used in a
   library's templates may need an `@source` line in the app's stylesheet. Check this before relying on
   it.
@@ -315,6 +350,13 @@ the Sass file.
 <summary>An existing page looks different after adding Tailwind. What is the likely cause?</summary>
 
 The base reset removed default browser styles, such as heading sizes and list bullets.
+
+</details>
+
+<details>
+<summary>A build fails with "Cannot apply unknown utility class" for a class the templates can use. Why?</summary>
+
+The `@apply` is in a component's styles, which do not see the global stylesheet's definitions.
 
 </details>
 
