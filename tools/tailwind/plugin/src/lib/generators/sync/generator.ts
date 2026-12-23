@@ -1,4 +1,5 @@
-import { collectProjectDependencies } from '@cybertecpty/nx-utils';
+import type { NxProjectType } from '@cybertecpty/nx-types';
+import { collectProjectDependencies, isProjectOfType } from '@cybertecpty/nx-utils';
 import {
   createProjectGraphAsync,
   joinPathFragments,
@@ -8,27 +9,33 @@ import {
 import { posix } from 'node:path';
 import type { SyncGeneratorResult } from 'nx/src/utils/sync-generators';
 
-const BLOCK = /\/\* tailwind-sync:start[^\n]*\*\/[\s\S]*?\/\* tailwind-sync:end \*\//;
+const BLOCK = /\/\* sources-sync:start[^\n]*\*\/[\s\S]*?\/\* sources-sync:end \*\//;
 // A string or a comment. Strings come first, so that a glob such as `'**\/*.ts'` opens no comment.
 const STRING_OR_COMMENT = /(['"])(?:\\.|(?!\1)[^\\\n])*\1|\/\*[\s\S]*?\*\//g;
-const END = '/* tailwind-sync:end */';
+const END = '/* sources-sync:end */';
 // A whole `@import` statement, with whatever follows it on its last line.
 const IMPORT = /^@import\s[^;]*;.*$/gm;
-const START = '/* tailwind-sync:start (written by `nx sync`, do not edit) */';
+const START = '/* sources-sync:start (written by `nx sync`, do not edit) */';
+// The library types that hold components, and so the only ones whose classes Tailwind must find.
+const STYLED_TYPES: readonly NxProjectType[] = ['core', 'feature', 'ui'];
 const STYLESHEET = 'src/tailwind.css';
+// Written above an import that the generator limits.
+const LIMIT_COMMENT =
+  "/* source('./') limits Tailwind's automatic scan to this folder. Without it, the whole workspace is scanned. */";
 // An import of Tailwind that does not say where automatic scanning starts.
 const UNSCOPED_IMPORT = /^(@import\s+(['"])tailwindcss\2)(?![^;]*\bsource\()/m;
 
 /**
  * A sync generator: writes a marked block of `@source` lines in each app's `src/tailwind.css`,
- * one for every library the app depends on, so Tailwind scans the classes those libraries use. It
+ * one for every `core`, `feature` and `ui` library the app depends on, so Tailwind scans the
+ * classes those libraries use. It
  * also adds `source('./')` to the stylesheet's `tailwindcss` import, unless the import has a
  * `source(…)` already, so that automatic scanning stays within the app.
  *
  * @returns The stylesheets that were out of date, or `undefined` when none were.
  * @throws When a stylesheet's markers are not exactly one start followed by one end.
  */
-export async function tailwindSyncGenerator(tree: Tree): Promise<SyncGeneratorResult> {
+export async function sourcesSyncGenerator(tree: Tree): Promise<SyncGeneratorResult> {
   const graph = await createProjectGraphAsync();
   const stale: string[] = [];
 
@@ -62,7 +69,7 @@ export async function tailwindSyncGenerator(tree: Tree): Promise<SyncGeneratorRe
     : undefined;
 }
 
-export default tailwindSyncGenerator;
+export default sourcesSyncGenerator;
 
 /** Adds `source('./')` to the first `tailwindcss` import that says nothing of where to scan. */
 function limitScanToStylesheetFolder(content: string): string {
@@ -74,14 +81,22 @@ function limitScanToStylesheetFolder(content: string): string {
 
   const end = match.index + match[0].length;
 
-  return `${content.slice(0, end)} source('./')${content.slice(end)}`;
+  return [
+    content.slice(0, match.index),
+    `${LIMIT_COMMENT}\n`,
+    `${content.slice(match.index, end)} source('./')`,
+    content.slice(end)
+  ].join('');
 }
 
-/** The source folder of each library `app` depends on, relative to its stylesheet, sorted. */
+/**
+ * The source folder of each `core`, `feature` and `ui` library `app` depends on, relative to its
+ * stylesheet, sorted.
+ */
 function listSourcePaths(graph: ProjectGraph, app: string, stylesheet: string): string[] {
   return collectProjectDependencies(graph, app)
     .map(name => graph.nodes[name])
-    .filter(({ type }) => type === 'lib')
+    .filter(({ data }) => STYLED_TYPES.some(type => isProjectOfType(data, type)))
     .map(({ data }) =>
       posix.relative(posix.dirname(stylesheet), data.sourceRoot ?? `${data.root}/src`)
     )
@@ -105,13 +120,13 @@ function maskComments(content: string): string {
 function writeSourceBlock(content: string, stylesheet: string, paths: string[]): string {
   const block = [START, ...paths.map(path => `@source '${path}';`), END].join('\n');
 
-  const starts = content.split('tailwind-sync:start').length - 1;
+  const starts = content.split('sources-sync:start').length - 1;
   const ends = content.split(END).length - 1;
 
   if (starts || ends) {
     if (starts !== 1 || ends !== 1 || !BLOCK.test(content)) {
       throw new Error(
-        `${stylesheet} needs one tailwind-sync start marker followed by one end marker. ` +
+        `${stylesheet} needs one sources-sync start marker followed by one end marker. ` +
           'Delete the markers and run `nx sync`.'
       );
     }

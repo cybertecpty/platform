@@ -1,16 +1,8 @@
+/* source('./') limits Tailwind's automatic scan to this folder. Without it, the whole workspace is scanned. */
 @import 'tailwindcss' source('./');
 @import '../../../../styles/preset.css';
-/* tailwind-sync:start (written by `nx sync`, do not edit) */
+/* sources-sync:start (written by `nx sync`, do not edit) */
 @source '../../../../libs/shared/angular/config/core/src';
-@source '../../../../libs/shared/angular/config/utils/src';
 @source '../../../../libs/shared/angular/core/src';
-@source '../../../../libs/shared/angular/data-access/src';
 @source '../../../../libs/shared/angular/logging/core/src';
-@source '../../../../libs/shared/angular/logging/testing/src';
-@source '../../../../libs/shared/angular/logging/utils/src';
-@source '../../../../libs/shared/angular/utils/src';
-@source '../../../../libs/shared/logging/testing/src';
-@source '../../../../libs/shared/logging/utils/src';
-@source '../../../../libs/shared/types/src';
-@source '../../../../libs/shared/utils/src';
-/* tailwind-sync:end */
+/* sources-sync:end */

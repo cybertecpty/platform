@@ -26,7 +26,7 @@
     "sharedGlobals": []
   },
   "sync": {
-    "globalGenerators": ["@cybertecpty/tailwind-plugin:tailwind-sync"]
+    "globalGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
   },
   "plugins": [
     {
@@ -121,7 +121,11 @@
     "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
+      "inputs": ["production", "^production"],
+      "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
+    },
+    "@angular/build:dev-server": {
+      "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
     }
   },
   "release": {

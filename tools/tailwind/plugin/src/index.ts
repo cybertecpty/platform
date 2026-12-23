@@ -1,1 +1,1 @@
-export { default as tailwindSyncGenerator } from './lib/generators/sync/generator';
+export { default as sourcesSyncGenerator } from './lib/generators/sync/generator';

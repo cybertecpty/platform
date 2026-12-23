@@ -3,7 +3,7 @@ import { createProjectGraphAsync, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { format, resolveConfig } from 'prettier';
 import { vi } from 'vitest';
-import { tailwindSyncGenerator } from './generator';
+import { sourcesSyncGenerator } from './generator';
 
 vi.mock('@nx/devkit', async importOriginal => ({
   ...(await importOriginal<typeof import('@nx/devkit')>()),
@@ -11,18 +11,21 @@ vi.mock('@nx/devkit', async importOriginal => ({
 }));
 
 const STYLESHEET = 'apps/shop/src/tailwind.css';
-const START = '/* tailwind-sync:start (written by `nx sync`, do not edit) */';
-const END = '/* tailwind-sync:end */';
+const START = '/* sources-sync:start (written by `nx sync`, do not edit) */';
+const END = '/* sources-sync:end */';
 
 const app = createProjectNodeFixture({ name: 'shop', root: 'apps/shop', type: 'app' });
-const core = createProjectNodeFixture({ name: 'core' });
-const ui = createProjectNodeFixture({ name: 'ui' });
+const core = createProjectNodeFixture({ name: 'core', tags: ['type:core'] });
+const ui = createProjectNodeFixture({ name: 'ui', tags: ['type:ui'] });
 ui.data.sourceRoot = 'libs/ui/lib';
+
+const COMMENT =
+  "/* source('./') limits Tailwind's automatic scan to this folder. Without it, the whole workspace is scanned. */";
 
 const block = (...paths: string[]): string =>
   [START, ...paths.map(path => `@source '${path}';`), END].join('\n');
 
-describe('tailwindSyncGenerator', () => {
+describe('sourcesSyncGenerator', () => {
   let tree: Tree;
 
   const useGraph = (...dependencies: [string, string][]): void => {
@@ -39,28 +42,64 @@ describe('tailwindSyncGenerator', () => {
   });
 
   it('writes a sorted block after the imports for direct and transitive libraries', async () => {
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     expect(read()).toBe(
-      "@import 'tailwindcss' source('./');\n@import './preset.css';\n" +
+      `${COMMENT}\n@import 'tailwindcss' source('./');\n@import './preset.css';\n` +
         `${block('../../../libs/core/src', '../../../libs/ui/lib')}\n\n.a {\n}\n`
     );
   });
 
+  it.each([
+    ['core', true],
+    ['feature', true],
+    ['ui', true],
+    ['data-access', false],
+    ['testing', false],
+    ['types', false],
+    ['utils', false]
+  ])('for a %s library, lists it: %s', async (type, listed) => {
+    const lib = createProjectNodeFixture({ name: 'lib', tags: [`type:${type}`] });
+    vi.mocked(createProjectGraphAsync).mockResolvedValue(
+      createDependencyGraphFixture([app, lib], [['shop', 'lib']])
+    );
+
+    await sourcesSyncGenerator(tree);
+
+    expect(read().includes("@source '../../../libs/lib/src';")).toBe(listed);
+  });
+
+  it('lists a library reached only through one it leaves out', async () => {
+    const facade = createProjectNodeFixture({ name: 'facade', tags: ['type:data-access'] });
+    vi.mocked(createProjectGraphAsync).mockResolvedValue(
+      createDependencyGraphFixture(
+        [app, facade, core],
+        [
+          ['shop', 'facade'],
+          ['facade', 'core']
+        ]
+      )
+    );
+
+    await sourcesSyncGenerator(tree);
+
+    expect(read()).toContain(block('../../../libs/core/src'));
+  });
+
   it('reports the stylesheet it changed', async () => {
-    await expect(tailwindSyncGenerator(tree)).resolves.toEqual({
+    await expect(sourcesSyncGenerator(tree)).resolves.toEqual({
       outOfSyncMessage: expect.any(String),
       outOfSyncDetails: [STYLESHEET]
     });
   });
 
   it('changes nothing on a second run, after Prettier has formatted the file', async () => {
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
     const config = await resolveConfig(`${process.cwd()}/${STYLESHEET}`);
     const formatted = await format(read(), { ...config, parser: 'css', plugins: [] });
     tree.write(STYLESHEET, formatted);
 
-    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    await expect(sourcesSyncGenerator(tree)).resolves.toBeUndefined();
     expect(read()).toBe(formatted);
   });
 
@@ -68,7 +107,7 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, `.a {\n}\n${block('../gone')}\n.b {\n}\n`);
     useGraph(['shop', 'core']);
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     expect(read()).toBe(`.a {\n}\n${block('../../../libs/core/src')}\n.b {\n}\n`);
   });
@@ -77,7 +116,7 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, `${block('../gone')}\n`);
     useGraph();
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     expect(read()).toBe(`${block()}\n`);
   });
@@ -86,7 +125,7 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, '.a {\n}\n');
     useGraph(['shop', 'core']);
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     expect(read()).toBe(`${block('../../../libs/core/src')}\n.a {\n}\n`);
   });
@@ -95,9 +134,9 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, '@import "tailwindcss" prefix(tw);\n');
     useGraph();
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
-    expect(read()).toBe('@import "tailwindcss" source(\'./\') prefix(tw);\n');
+    expect(read()).toBe(`${COMMENT}\n@import "tailwindcss" source('./') prefix(tw);\n`);
   });
 
   it.each(["source('../')", 'source(none)'])(
@@ -106,7 +145,7 @@ describe('tailwindSyncGenerator', () => {
       tree.write(STYLESHEET, `@import 'tailwindcss' ${source};\n`);
       useGraph();
 
-      await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+      await expect(sourcesSyncGenerator(tree)).resolves.toBeUndefined();
     }
   );
 
@@ -114,7 +153,7 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, '.a {\n}\n');
     useGraph();
 
-    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    await expect(sourcesSyncGenerator(tree)).resolves.toBeUndefined();
     expect(read()).not.toContain(START);
   });
 
@@ -122,7 +161,7 @@ describe('tailwindSyncGenerator', () => {
     tree.delete(STYLESHEET);
     tree.write('libs/ui/src/tailwind.css', "@import 'tailwindcss';\n");
 
-    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    await expect(sourcesSyncGenerator(tree)).resolves.toBeUndefined();
     expect(tree.exists(STYLESHEET)).toBe(false);
   });
 
@@ -135,7 +174,7 @@ describe('tailwindSyncGenerator', () => {
   ])('throws, changing nothing, on a stylesheet with %s', async (_, content) => {
     tree.write(STYLESHEET, `${content}\n`);
 
-    await expect(tailwindSyncGenerator(tree)).rejects.toThrow(STYLESHEET);
+    await expect(sourcesSyncGenerator(tree)).rejects.toThrow(STYLESHEET);
     expect(read()).toBe(`${content}\n`);
   });
 
@@ -143,14 +182,14 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, "@import 'tailwindcss'\n  source(none);\n");
     useGraph();
 
-    await expect(tailwindSyncGenerator(tree)).resolves.toBeUndefined();
+    await expect(sourcesSyncGenerator(tree)).resolves.toBeUndefined();
   });
 
   it('writes the block after the whole of an import that spans two lines', async () => {
     tree.write(STYLESHEET, "@import './a.css'\n  layer(base); /* a */\n.a {\n}\n");
     useGraph(['shop', 'core']);
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     expect(read()).toBe(
       `@import './a.css'\n  layer(base); /* a */\n${block('../../../libs/core/src')}\n.a {\n}\n`
@@ -166,7 +205,7 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, `${head}\n`);
     useGraph(['shop', 'core']);
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     const paths = block('../../../libs/core/src');
     expect(read()).toBe(
@@ -180,16 +219,18 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, "/*\n@import 'tailwindcss';\n*/\n@import 'tailwindcss';\n");
     useGraph();
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
-    expect(read()).toBe("/*\n@import 'tailwindcss';\n*/\n@import 'tailwindcss' source('./');\n");
+    expect(read()).toBe(
+      `/*\n@import 'tailwindcss';\n*/\n${COMMENT}\n@import 'tailwindcss' source('./');\n`
+    );
   });
 
   it('does not read a glob in a string as the start of a comment', async () => {
     tree.write(STYLESHEET, "@source '../x/**/*.ts';\n@import 'tailwindcss';\n/* a */\n");
     useGraph();
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
     expect(read()).toContain("@import 'tailwindcss' source('./');");
   });
@@ -198,8 +239,8 @@ describe('tailwindSyncGenerator', () => {
     tree.write(STYLESHEET, "\uFEFF@import 'tailwindcss';\n");
     useGraph();
 
-    await tailwindSyncGenerator(tree);
+    await sourcesSyncGenerator(tree);
 
-    expect(read()).toBe("@import 'tailwindcss' source('./');\n");
+    expect(read()).toBe(`${COMMENT}\n@import 'tailwindcss' source('./');\n`);
   });
 });

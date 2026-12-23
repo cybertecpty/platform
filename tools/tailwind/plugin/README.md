@@ -5,8 +5,8 @@ code). Its decisions are in `docs/adr/0025-tailwind-preset-and-library-class-sou
 
 ## Generators
 
-- [`tailwind-sync`](src/lib/generators/sync/README.md): a sync generator that keeps the `@source`
-  lines in each app's `src/tailwind.css` in step with the libraries the app depends on.
+- [`sources-sync`](src/lib/generators/sync/README.md): a sync generator that keeps the `@source`
+  lines in each app's `src/tailwind.css` in step with the `core`, `feature` and `ui` libraries the app depends on.
 
   ```sh
   pnpm nx sync

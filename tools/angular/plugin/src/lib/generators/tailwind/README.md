@@ -36,7 +36,7 @@ nx g @cybertecpty/angular-plugin:ng-tailwind --project={app}
 Run `nx sync` afterwards. It limits Tailwind's scan to the app's own files and adds the `@source`
 lines for the libraries the app depends on to `src/tailwind.css`, neither of which this generator
 does (see the
-[`tailwind-sync` generator](../../../../../../tailwind/plugin/src/lib/generators/sync/README.md)). An
+[`sources-sync` generator](../../../../../../tailwind/plugin/src/lib/generators/sync/README.md)). An
 app whose Tailwind import is in another stylesheet is not covered.
 
 Nx runs the schematic against the whole workspace, then writes back every project whose

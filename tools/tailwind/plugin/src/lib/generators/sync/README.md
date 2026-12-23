@@ -1,4 +1,4 @@
-# `tailwind-sync` generator
+# `sources-sync` generator
 
 An Nx [sync generator](https://nx.dev/docs/concepts/sync-generators) that keeps the `@source` lines
 in each app's `src/tailwind.css` in step with the libraries the app depends on, so Tailwind scans
@@ -6,14 +6,16 @@ the classes those libraries use.
 
 ## What it does
 
-For every app with a `src/tailwind.css`, it writes one `@source` line for each library the app
-depends on, directly or transitively, between two marker comments:
+For every app with a `src/tailwind.css`, it writes one `@source` line for each `core`, `feature`
+and `ui` library the app depends on, directly or transitively, between two marker comments. Other
+library types hold no components and are left out.
 
 ```css
+/* source('./') limits Tailwind's automatic scan to this folder. Without it, the whole workspace is scanned. */
 @import 'tailwindcss' source('./');
-/* tailwind-sync:start (written by `nx sync`, do not edit) */
+/* sources-sync:start (written by `nx sync`, do not edit) */
 @source '../../../libs/shared/ui/src';
-/* tailwind-sync:end */
+/* sources-sync:end */
 ```
 
 It also adds `source('./')` to the `tailwindcss` import, so Tailwind's automatic scanning covers
@@ -27,7 +29,9 @@ followed by one end.
 
 ## Usage
 
-It is registered in `nx.json` under `sync.globalGenerators`, so it needs no per-app setup:
+It is registered in `nx.json`, so it needs no per-app setup: under `sync.globalGenerators`, and as a
+`syncGenerators` target default of the Angular `application` and `dev-server` executors, so that
+`nx build` and `nx serve` check it first.
 
 ```sh
 pnpm nx sync
