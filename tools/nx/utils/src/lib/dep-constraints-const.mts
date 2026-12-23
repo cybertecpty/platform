@@ -3,8 +3,8 @@ import type { DependencyConstraint } from '@cybertecpty/nx-types';
 /**
  * ADR 0004's dependency-constraint matrix — the single source of truth for which `platform:`,
  * `type:`, `domain:` and `app:` tags may depend on which. Read by
- * `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` for TypeScript imports, and by the .NET boundary check for the
- * `ProjectReference` edges that rule cannot see (ADR 0017).
+ * `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` for TypeScript imports, and by
+ * the .NET boundary check for the `ProjectReference` edges that rule cannot see (ADR 0017).
  *
  * Keep this module free of value imports (`import type` is fine) and keep the `.mts` extension.
  * `eslint.config.mjs` imports it by relative path, where bare Node loads it with type stripping

@@ -290,13 +290,13 @@ describe('dep-constraints', () => {
     describe('with a constraint that allows a wildcard domain', () => {
       // Written out here so these cases do not move when the real matrix changes.
       const appRow: DependencyConstraint = {
-        sourceTag: 'app:gamers-source',
+        sourceTag: 'domain:any-domain',
         onlyDependOnLibsWithTags: ['domain:*']
       };
       const sharedRow: DependencyConstraint = DOMAIN_CONSTRAINT_FIXTURE;
       const app = createProjectNodeFixture({
         name: 'gamers-source-api',
-        tags: ['platform:backend', 'type:app', 'app:gamers-source']
+        tags: ['platform:backend', 'type:app', 'domain:any-domain']
       });
 
       it.each(['domain:shared', 'domain:gaming-collection'])(
@@ -315,7 +315,7 @@ describe('dep-constraints', () => {
           prefixWithEdge(
             app,
             target,
-            'A project tagged with "app:gamers-source" can only depend on libs tagged with "domain:*"'
+            'A project tagged with "domain:any-domain" can only depend on libs tagged with "domain:*"'
           )
         ]);
       });
