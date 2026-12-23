@@ -204,6 +204,9 @@ The issue's acceptance criteria are the contract for the PR. The `ready-for-agen
 
 Issues without the template (pre-template backlog, quick chores) follow the same steps.
 
+When a ticket describes a problem, **reproduce it before building the fix**. If it does not happen
+as described, stop and report what does.
+
 ### Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) — `type(scope): subject`,
@@ -555,7 +558,8 @@ name (§2).
 ### Verification defaults
 
 - **Run `pnpm verify` before every push.** It mirrors the required `lint-and-test-affected` check on affected
-  projects (vs `origin/develop`; fetch first): the `node --test` suites, `nx format:check`, and
+  projects (vs `origin/develop`; fetch first): the `node --test` suites, `nx format:check`, `nx sync:check` (run `nx sync` when it
+  fails), and
   `nx affected -t lint test build typecheck check-boundaries check-coverage-output format-check`. On a PR, CI runs the same affected
   set plus `e2e` and `lighthouse`; on a push to `develop`/`main` it runs every project
   (`nx run-many`). `check-boundaries` is the inferred target on every .NET project that checks its

@@ -108,6 +108,16 @@ Executors also follow these rules:
 - Out of scope until a real need appears: batch implementations, custom hashers, and wiring a
   target into a consuming project.
 
+## Sync generators
+
+- Register a new [sync generator](https://nx.dev/docs/concepts/sync-generators) in `nx.json` twice:
+  under `sync.globalGenerators`, and as a `syncGenerators` default in `targetDefaults` for the
+  executors whose targets consume its output (`build` and `serve`), so no project is wired up by
+  hand.
+- The Nx daemon keeps running the plugin code it has loaded. After adding or editing a local
+  generator, run `pnpm clean:nx` before trusting `nx sync`: it can report "up to date" from the old
+  code, or fail to find a new plugin.
+
 ## Generator changes — update all surfaces together
 
 1. `generator.ts` (runtime) 2. `schema.ts` (option types) 3. `schema.json` (CLI

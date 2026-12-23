@@ -25,6 +25,9 @@
     ],
     "sharedGlobals": []
   },
+  "sync": {
+    "globalGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
+  },
   "plugins": [
     {
       "plugin": "@nx/eslint/plugin",
@@ -118,7 +121,11 @@
     "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
+      "inputs": ["production", "^production"],
+      "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
+    },
+    "@angular/build:dev-server": {
+      "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
     }
   },
   "release": {

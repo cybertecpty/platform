@@ -251,6 +251,42 @@ override or call `super`, or when the method is never passed around as a callbac
 
 </details>
 
+## Regular expressions
+
+### Skipping strings while matching comments
+
+A regular expression reads text left to right and knows nothing about the language in it. A pattern for
+`/* … */` comments also matches a `/*` inside a string, such as a file glob. Match both in one
+alternation: whichever starts first consumes its whole text, so a `/*` inside a string is never seen as
+the start of a comment. Then decide in the replacer what to do with each.
+
+```ts
+const stringOrComment = /'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\//g;
+
+const blankComments = (css: string): string =>
+  css.replace(stringOrComment, text => (text.startsWith('/*') ? ' '.repeat(text.length) : text));
+```
+
+Replacing a comment with the same number of spaces keeps every index, so a position found in the blanked
+text is the same position in the original. This is enough for simple edits; for anything that depends on
+nesting or grammar, use a parser.
+
+**Check yourself**
+
+<details>
+<summary>Why are strings in the pattern when only comments are to be removed?</summary>
+
+So that a string is consumed as a whole, and a `/*` inside it cannot start a match.
+
+</details>
+
+<details>
+<summary>Why replace a comment with spaces rather than with nothing?</summary>
+
+The length stays the same, so match positions still apply to the original text.
+
+</details>
+
 ## Modules and paths
 
 ### `import.meta.dirname` for paths in config files
