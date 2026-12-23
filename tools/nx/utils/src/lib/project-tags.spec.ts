@@ -137,6 +137,12 @@ describe('project-tags', () => {
       ]);
     });
 
+    it('adds `app:<app>` and no domain tag for an app project', () => {
+      expect(
+        projectTagsFromOptions({ app: 'vault', name: 'vault', platform: 'frontend', type: 'app' })
+      ).toEqual(['app:vault', 'platform:frontend', 'type:app']);
+    });
+
     it('rejects `app` with the `shared` domain', () => {
       expect(() =>
         projectTagsFromOptions({ app: 'cybertec-io', name: 'x', platform: 'frontend', type: 'ui' })

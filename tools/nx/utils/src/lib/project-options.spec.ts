@@ -89,7 +89,7 @@ describe('project-options', () => {
       ).not.toThrow();
     });
 
-    it('rejects `app` on an app project', () => {
+    it('accepts `app` on an app project', () => {
       expect(() =>
         assertValidAppOption({
           app: 'vault',
@@ -97,7 +97,19 @@ describe('project-options', () => {
           platform: 'frontend',
           type: 'app'
         })
-      ).toThrow('`app` cannot be set for an app project.');
+      ).not.toThrow();
+    });
+
+    it('rejects `app` with a `domain` on an app project', () => {
+      expect(() =>
+        assertValidAppOption({
+          app: 'vault',
+          domain: 'billing',
+          name: 'vault',
+          platform: 'frontend',
+          type: 'app'
+        })
+      ).toThrow('takes no `--domain`');
     });
 
     it('rejects `app` on a tools project', () => {

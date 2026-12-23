@@ -20,10 +20,11 @@ export interface NxProjectOptions<
   T extends NxProjectType = NxProjectType
 > {
   /**
-   * The folder of the app that owns this library (ADR 0023), `apps/<app>`, not a project name. The lib is placed
-   * under `apps/<app>` instead of `libs` — `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` —
-   * and tagged `app:<app>`. Must be a single path segment. Not for `app` or
-   * `platform:tools` projects, nor the `shared` domain.
+   * The folder of the app (ADR 0023), `apps/<app>`, not a project name. The project is tagged
+   * `app:<app>`. A lib is also placed under `apps/<app>` instead of `libs` —
+   * `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>`; an app project's directory does not
+   * change, and it takes no `domain`. Must be a single path segment. Not for
+   * `platform:tools` projects, nor a lib of the `shared` domain.
    */
   app?: string;
   /**

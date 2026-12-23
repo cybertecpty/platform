@@ -177,3 +177,13 @@ text is kept for the record.
   `apps/gamers-source/gaming-collection/`, because only Gamer's Source uses them.
 - **The risk about an app tagged `domain:shared` no longer applies.** `cybertec-io` now carries
   `app:cybertec-io`, so it can use an app-owned lib of a product domain.
+
+## Amendment (2026-12-23): `projectTagsFromOptions` accepts `app` for an app project
+
+- Status: accepted
+- Deciders: djmcgrath
+
+An app project carries `app:<name>` (the amendment above), so `assertValidAppOption` no longer rejects
+`app` with `type: app`. It rejects a `domain` there instead. The option changes only the tags of an app
+project; its directory still comes from `name`. This replaces the "and with `type: app`" rule under
+"Decision outcome".
