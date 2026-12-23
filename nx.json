@@ -85,17 +85,36 @@
   "nxCloudId": "6a95fdc6e0d4baed8e2bbe46",
   "analytics": true,
   "targetDefaults": {
-    "lint": {
-      "inputs": ["...", "{workspaceRoot}/styles/**/*"]
-    },
     "@nx/js:tsc": {
       "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"]
+      "dependsOn": ["^build", "typesgen", "^typesgen"],
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ]
     },
-    "test": {
-      "inputs": ["...", "{workspaceRoot}/vitest.base.mts"]
-    },
+    "test": [
+      {
+        "inputs": ["...", "{workspaceRoot}/vitest.base.mts"]
+      },
+      {
+        "filter": {
+          "plugin": "@nx/vitest"
+        },
+        "dependsOn": ["typesgen", "^typesgen"],
+        "inputs": [
+          "...",
+          {
+            "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+            "transitive": true
+          }
+        ]
+      }
+    ],
     "lighthouse": {
       "executor": "nx:run-commands",
       "cache": true,
@@ -115,20 +134,60 @@
         "^default",
         {
           "externalDependencies": ["typescript"]
+        },
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
         }
       ],
       "options": {
         "command": "tsc --noEmit -p {projectRoot}/tsconfig.lib.json && tsc --noEmit -p {projectRoot}/tsconfig.spec.json"
-      }
+      },
+      "dependsOn": ["typesgen", "^typesgen"]
     },
     "@angular/build:application": {
       "cache": true,
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"],
+      "dependsOn": ["^build", "typesgen", "^typesgen"],
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ],
       "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
     },
     "@angular/build:dev-server": {
+      "dependsOn": ["typesgen", "^typesgen"],
       "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
+    },
+    "build": [
+      {
+        "filter": {
+          "plugin": "@nx/dotnet"
+        },
+        "dependsOn": ["restore", "^build"]
+      }
+    ],
+    "build:release": [
+      {
+        "filter": {
+          "plugin": "@nx/dotnet"
+        },
+        "dependsOn": ["restore", "^build:release"]
+      }
+    ],
+    "lint": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/styles/**/*",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ],
+      "dependsOn": ["typesgen", "^typesgen"]
     }
   },
   "release": {

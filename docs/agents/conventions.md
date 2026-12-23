@@ -266,7 +266,7 @@ git fetch origin
 git worktree add --no-track -b {branch} ../platform-{name} origin/develop
 cd ../platform-{name}
 pnpm install --frozen-lockfile
-dotnet restore Platform.slnx
+pnpm exec nx run-many -t typesgen
 ```
 
 - `--no-track` keeps the branch from tracking `origin/develop`; you push through the
@@ -276,9 +276,9 @@ dotnet restore Platform.slnx
 - **`pnpm install` is mandatory before the first commit.** `core.hooksPath` is the relative
   `.husky/_`, which `pnpm install` generates. A worktree that hasn't run it has no hooks, and
   it fails silently: no `commit-msg` check, no `lint-staged`.
-- **`dotnet restore Platform.slnx`** is needed before `pnpm verify`: the .NET `build` and `test`
-  targets run with `--no-restore`, so a worktree without it fails with `NETSDK1004`. CI runs the
-  same step.
+- **`pnpm exec nx run-many -t typesgen`** writes the API types, which are not committed (ADR 0017). Typed
+  lint in the `pre-commit` hook needs them for any file that imports them. No separate
+  `dotnet restore` is needed: each .NET `build` restores first.
 - `.env` is gitignored, so a new worktree has none. It only matters for deploys; copy it from
   the main clone if you need one.
 - From here, work as in any clone: run everything from inside the worktree and ship with the
@@ -643,7 +643,7 @@ path → tier table is in the `review-pr` skill.
     beside each `.csproj` carrying the three tags (ADR 0017). The root solution is `Platform.slnx`; add every
     new .NET project to it.
   - The frontend's server contract is generated from the backend's OpenAPI document into
-    `src/lib/generated/` of an existing `type:types` lib — derived output, never hand-edited
-    (ADR 0017, 2026-11-13 and 2026-11-25 amendments). There is no `type:models`. ADR 0003's zod bans are unchanged.
+    `src/lib/generated/` of the domain's `type:types` lib by its `typesgen` target. The output is
+    derived, gitignored and never hand-edited (ADR 0017, 2026-12-23 amendment). There is no `type:models`. ADR 0003's zod bans are unchanged.
   - `@nx/enforce-module-boundaries` only reads TypeScript imports, so ADR 0004's matrix is
     enforced between .NET projects by the `check-boundaries` target (ADR 0019).

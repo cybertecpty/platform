@@ -8,8 +8,19 @@ The CyberTec platform monorepo — an [Nx](https://nx.dev) workspace.
 - **pnpm** — this workspace uses pnpm exclusively. Enable it once with `corepack enable`; the
   pinned version comes from `package.json`'s `packageManager` field. `npm` and `yarn` are
   blocked by a `preinstall` guard.
+- **.NET SDK**, the version `global.json` pins (a later feature band of the same major also works).
+  The frontend needs it too: its types for the backend are generated from the .NET API.
 
 Install dependencies with `pnpm install`.
+
+In a fresh clone or worktree, then generate the API types:
+
+```bash
+pnpm exec nx run-many -t typesgen
+```
+
+The generated files are not committed (ADR 0017). Without this step the editor flags their imports
+until a build, serve, test, lint or typecheck task has generated them.
 
 ## Pre-commit formatting
 

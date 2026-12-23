@@ -78,3 +78,6 @@ error.log
 **/bin/
 **/obj/
 /artifacts/
+
+# Types generated from the .NET API by `typesgen` (ADR 0017)
+**/src/lib/generated/

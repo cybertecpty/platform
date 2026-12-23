@@ -609,3 +609,40 @@ project invisible to the workspace's checks or judged wrongly by the boundary ch
   `type:types` is not offered either: ADR 0004 defines it as type-only exports with no runtime, which
   a class library does not fit. `type:utils` is, because the `api`, `services` and `infra` rows of
   ADR 0004's matrix allow it.
+
+## Amendment (2026-12-23): generated contracts are not committed (#518)
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #518
+
+The earlier sections assume the generated types are committed: a regeneration "shows up in a diff",
+and generation has to be "run and committed", with a CI no-op check as the likely enforcement. This
+amendment replaces that, and the "existing `type:types` lib" of the 2026-11-13 and 2026-11-25
+amendments.
+
+### Decision
+
+- **The generated types are not committed.** A cached Nx target, `typesgen`, builds the API and
+  writes `src/lib/generated/`, which git, Prettier and ESLint ignore. Frontend tasks depend on it.
+- **Each domain with a contract has its own `type:types` lib**, starting with
+  `libs/gaming-collection/types`, fed by an OpenAPI document that holds only that domain's endpoints.
+  A shared lib would mark every consumer of it affected by any API change.
+- **The generator is `openapi-typescript`.** It lints the document first (`redocly.yaml`), so an
+  endpoint with no success response fails generation and does not silently yield no type.
+- **JSON numbers are strict.** By default the document describes a number as integer or string.
+  The API rejects a number sent as a string.
+- **Every .NET `build` restores first** (`targetDefaults` in `nx.json`), so a fresh clone or a
+  deploy needs no separate `dotnet restore` to build the frontend.
+
+### Why not committed
+
+There is no copy to go stale, so there is no drift check to maintain and nothing to regenerate after
+a merge conflict.
+
+The alternative was to commit the output and have CI fail when regenerating it changes anything.
+That also keeps stale types off `develop`. Choosing not to commit gives up:
+
+- type changes in PR review (the C# DTO change is what gets reviewed);
+- a clone or worktree that works in the editor before a task has run;
+- building the frontend without the .NET SDK.
