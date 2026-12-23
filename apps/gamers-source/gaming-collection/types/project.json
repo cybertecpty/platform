@@ -1,9 +1,10 @@
 {
   "name": "gaming-collection-types",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/gaming-collection/types/src",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/gamers-source/gaming-collection/types/src",
   "projectType": "library",
-  "tags": ["domain:gaming-collection", "platform:frontend", "type:types"],
+  "tags": ["app:gamers-source", "domain:gaming-collection", "platform:frontend", "type:types"],
+  "implicitDependencies": ["gaming-collection-api", "dotnet-api-utils"],
   "targets": {
     "typecheck": {},
     "typesgen": {
@@ -27,6 +28,5 @@
         "command": "openapi-typescript apps/gamers-source/api/obj/GamersSourceApi_gaming-collection.json --output {projectRoot}/src/lib/generated/gaming-collection.ts --redocly redocly.yaml"
       }
     }
-  },
-  "implicitDependencies": ["gaming-collection-api", "dotnet-api-utils"]
+  }
 }

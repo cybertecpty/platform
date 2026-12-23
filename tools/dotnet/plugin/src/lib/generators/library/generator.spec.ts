@@ -98,7 +98,7 @@ describe('dotnetLibGenerator', () => {
       addApp('gamers-source', 'backend');
       addProjectConfiguration(tree, 'gamers-source-core', {
         root: 'apps/gamers-source/core',
-        tags: ['platform:frontend', 'type:app', 'domain:gamers-source']
+        tags: ['platform:frontend', 'type:app', 'app:gamers-source']
       });
 
       await run({ app: 'gamers-source', type: 'services' });

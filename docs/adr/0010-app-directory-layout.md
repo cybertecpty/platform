@@ -243,3 +243,13 @@ Supersedes, for these apps, the flat `apps/<name>` placement in "Decision outcom
 amendment's "flat `apps/<name>` placement are unchanged". It also replaces the 2026-10-09
 amendment's remark that a nested root "does not match the `apps/*` release group glob": the group
 no longer uses that glob. The original text is kept for the record.
+
+## Amendment (2026-12-23): an app is tagged `app:<name>`, not `domain:<value>`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0004 (2026-12-23 amendment)
+
+An app and its e2e project carry `app:<name>`, where `<name>` is the folder under `apps/`, in place of
+the `domain:` tag. An app generator therefore takes no `--domain` option, and the 2026-10-15
+amendment's check of it no longer applies.

@@ -158,11 +158,11 @@ describe('jsLibGenerator', () => {
     beforeEach(() => {
       addProjectConfiguration(tree, 'cybertec-io', {
         root: 'apps/cybertec-io',
-        tags: ['domain:cybertec-io', 'platform:frontend', 'type:app']
+        tags: ['app:cybertec-io', 'platform:frontend', 'type:app']
       });
       addProjectConfiguration(tree, 'gamers-source-api', {
         root: 'apps/gamers-source/api',
-        tags: ['domain:gamers-source', 'platform:backend', 'type:app']
+        tags: ['app:gamers-source', 'platform:backend', 'type:app']
       });
     });
 

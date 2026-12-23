@@ -164,3 +164,16 @@ Three statements above change:
 A missing folder, or one with no `type:app` project, is refused before anything is written. The
 `ts-lib`, `ng-lib` and `dotnet-lib` generators share the check, so none needs its own. The original
 text is kept for the record.
+
+## Amendment (2026-12-23): `app:` tags the app's own projects too, and has a matrix row
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0004 (2026-12-23 amendment); `apps/gamers-source/gaming-collection`
+
+- **The app's own projects carry the tag**, not only its libs, and each app has a row in the matrix that
+  allows `app:<name>` and `domain:shared`. The import ban by location is unchanged.
+- **`gaming-collection` is the first app-owned domain.** Its `api` and `types` libs moved from `libs/` to
+  `apps/gamers-source/gaming-collection/`, because only Gamer's Source uses them.
+- **The risk about an app tagged `domain:shared` no longer applies.** `cybertec-io` now carries
+  `app:cybertec-io`, so it can use an app-owned lib of a product domain.

@@ -19,7 +19,9 @@
       "@cybertecpty/angular-utils": ["./libs/shared/angular/utils/src/index.ts"],
       "@cybertecpty/azure-plugin": ["./tools/azure/plugin/src/index.ts"],
       "@cybertecpty/dotnet-plugin": ["./tools/dotnet/plugin/src/index.ts"],
-      "@cybertecpty/gaming-collection-types": ["./libs/gaming-collection/types/src/index.ts"],
+      "@cybertecpty/gaming-collection-types": [
+        "./apps/gamers-source/gaming-collection/types/src/index.ts"
+      ],
       "@cybertecpty/git-testing": ["./tools/git/testing/src/index.ts"],
       "@cybertecpty/git-utils": ["./tools/git/utils/src/index.ts"],
       "@cybertecpty/github-utils": ["./tools/github/utils/src/index.ts"],

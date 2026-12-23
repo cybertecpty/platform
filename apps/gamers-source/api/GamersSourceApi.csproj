@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../libs/gaming-collection/api/GamingCollectionApi.csproj" />
+    <ProjectReference Include="../gaming-collection/api/GamingCollectionApi.csproj" />
     <ProjectReference Include="../../../libs/shared/dotnet/api/utils/DotnetApiUtils.csproj" />
   </ItemGroup>
 

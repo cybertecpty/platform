@@ -2,9 +2,9 @@ import type { DependencyConstraint } from '@cybertecpty/nx-types';
 
 /**
  * ADR 0004's dependency-constraint matrix — the single source of truth for which `platform:`,
- * `type:` and `domain:` tags may depend on which. Read by `@nx/enforce-module-boundaries` in the
- * root `eslint.config.mjs` for TypeScript imports, and by the .NET boundary check for the
- * `ProjectReference` edges that rule cannot see (ADR 0017).
+ * `type:`, `domain:` and `app:` tags may depend on which. Read by
+ * `@nx/enforce-module-boundaries` in the root `eslint.config.mjs` for TypeScript imports, and by
+ * the .NET boundary check for the `ProjectReference` edges that rule cannot see (ADR 0017).
  *
  * Keep this module free of value imports (`import type` is fine) and keep the `.mts` extension.
  * `eslint.config.mjs` imports it by relative path, where bare Node loads it with type stripping
@@ -29,20 +29,21 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     onlyDependOnLibsWithTags: ['domain:shared']
   },
   {
-    // domain:gamers-source: the Gamer's Source product's own apps (the API host, later the Angular
-    // frontend). An app is the composition root of its product, which spans several domains
-    // (ADR 0004, 2026-10-27 amendment), so it may depend on a project of any domain. Rows only
-    // restrict, so this row restricts nothing; it keeps the exemption visible. While the domain holds
-    // only apps, a plain row is enough. If libs join it, a plain isolation row would bind the apps
-    // too, so give those libs combo rows (`allSourceTags` with their `type:`) instead.
-    // Narrow it when a second product arrives.
-    sourceTag: 'domain:gamers-source',
-    onlyDependOnLibsWithTags: ['domain:*']
+    // app:<name> marks an app's own projects (app, API host, e2e) and the libs it may use
+    // (ADR 0023). An app may depend only on libs with its own tag and on domain:shared. The row
+    // also applies to the tagged libs, so none of them can bring in a lib the app may not use. Each
+    // app needs its own row: without one, nothing limits which domains it imports.
+    sourceTag: 'app:cybertec-io',
+    onlyDependOnLibsWithTags: ['app:cybertec-io', 'domain:shared']
   },
   {
-    // domain:gaming-collection: which games a user owns, plays and wants (`libs/gaming-collection/*`).
-    // Isolated: it may depend on its own domain and domain:shared, whatever the lib's `type:`. If an
-    // app ever joins this domain, this row would bind it, so use combo rows then.
+    sourceTag: 'app:gamers-source',
+    onlyDependOnLibsWithTags: ['app:gamers-source', 'domain:shared']
+  },
+  {
+    // domain:gaming-collection: which games a user owns, plays and wants
+    // (`apps/gamers-source/gaming-collection/*`). Isolated: it may depend on its own domain and
+    // domain:shared, whatever the lib's `type:`.
     sourceTag: 'domain:gaming-collection',
     onlyDependOnLibsWithTags: ['domain:gaming-collection', 'domain:shared']
   },

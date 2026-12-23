@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "gs",
   "sourceRoot": "apps/gamers-source/core/src",
-  "tags": ["platform:frontend", "type:app", "domain:gamers-source"],
+  "tags": ["platform:frontend", "type:app", "app:gamers-source"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",

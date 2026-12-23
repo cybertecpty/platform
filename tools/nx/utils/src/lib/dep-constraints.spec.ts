@@ -288,20 +288,18 @@ describe('dep-constraints', () => {
     });
 
     describe('with a constraint that allows a wildcard domain', () => {
-      // The shape of the matrix row that lets an app depend on any domain, written out here so these
-      // cases do not move when the real matrix changes; `check-boundaries` on the real graph
-      // exercises the real row.
+      // Written out here so these cases do not move when the real matrix changes.
       const appRow: DependencyConstraint = {
-        sourceTag: 'domain:gamers-source',
+        sourceTag: 'domain:any-domain',
         onlyDependOnLibsWithTags: ['domain:*']
       };
       const sharedRow: DependencyConstraint = DOMAIN_CONSTRAINT_FIXTURE;
       const app = createProjectNodeFixture({
         name: 'gamers-source-api',
-        tags: ['platform:backend', 'type:app', 'domain:gamers-source']
+        tags: ['platform:backend', 'type:app', 'domain:any-domain']
       });
 
-      it.each(['domain:shared', 'domain:gamers-source', 'domain:another-product'])(
+      it.each(['domain:shared', 'domain:gaming-collection'])(
         'lets the app depend on a project tagged %s',
         domain => {
           const target = createProjectNodeFixture({ name: 'lib', tags: [domain] });
@@ -317,7 +315,7 @@ describe('dep-constraints', () => {
           prefixWithEdge(
             app,
             target,
-            'A project tagged with "domain:gamers-source" can only depend on libs tagged with "domain:*"'
+            'A project tagged with "domain:any-domain" can only depend on libs tagged with "domain:*"'
           )
         ]);
       });
@@ -327,7 +325,10 @@ describe('dep-constraints', () => {
           name: 'gamers-source-utils',
           tags: ['type:utils', 'domain:shared']
         });
-        const target = createProjectNodeFixture({ name: 'lib', tags: ['domain:gamers-source'] });
+        const target = createProjectNodeFixture({
+          name: 'lib',
+          tags: ['domain:gaming-collection']
+        });
 
         expect(checkDepConstraints(source, target, [appRow, sharedRow])).toEqual([
           prefixWithEdge(
