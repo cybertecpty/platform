@@ -325,9 +325,11 @@ PostCSS plugin, so an app needs three pieces:
 - **Component styles:** each component's styles are compiled on their own, so `@apply` there cannot
   see a custom utility from the global stylesheet. Tailwind's docs give `@reference` for this (not
   tried here). Putting the class on the element or the host avoids the problem.
-- **Libraries (unverified):** Tailwind only scans the files it is pointed at, so classes used in a
-  library's templates may need an `@source` line in the app's stylesheet. Check this before relying on
-  it.
+- **What gets scanned:** by default Tailwind looks for class names from the directory the build runs
+  in, not from the stylesheet's folder. In a monorepo built from its root, every app therefore picks up
+  every project's classes and ships CSS it never uses. `@import 'tailwindcss' source('./');` limits the
+  automatic scan to a folder, given relative to the stylesheet. Folders outside it, such as a library's,
+  then need their own `@source` line, and a missing one gives no build error, only unstyled elements.
 
 **Check yourself**
 
@@ -343,6 +345,14 @@ Its settings live in CSS: the import, theme variables and `@source` lines are in
 
 It creates a separate plain `.css` file that imports Tailwind, and adds it to the build's `styles` ahead of
 the Sass file.
+
+</details>
+
+<details>
+<summary>A monorepo app's CSS holds classes that only another app uses. Why?</summary>
+
+Tailwind scans from the directory the build runs in, here the root. Limit it with `source(…)` on the
+import and list the library folders with `@source`.
 
 </details>
 
