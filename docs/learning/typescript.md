@@ -326,3 +326,37 @@ that mentions it.
 The folder as a plain path. `import.meta.url` is a `file://` URL that needs converting first.
 
 </details>
+
+## Linting
+
+### A new `files` glob in ESLint flat config brings in a new file type
+
+Flat config lints JavaScript files by default, and any other file type only when some entry's `files`
+glob matches it. Adding an entry for `**/*.html` therefore makes ESLint start linting HTML files, and
+each needs a parser that understands it. Without one, ESLint reads the file as JavaScript and reports
+`Parsing error: Unexpected token <`.
+
+```js
+export default [
+  {
+    files: ['**/*.html'],
+    languageOptions: { parser: htmlTemplateParser },
+    rules: {}
+  }
+];
+```
+
+- **Set the parser with the glob:** an entry that works only because another config supplies the
+  parser breaks in a folder that lacks that config.
+- **Probe without creating a file:** `eslint --stdin --stdin-filename src/x.html` lints piped text as
+  if it were that file.
+
+**Check yourself**
+
+<details>
+<summary>Why can a shared rules entry for <code>**/*.html</code> pass in one package and fail to parse in another?</summary>
+
+The first package also loads a config that sets an HTML parser for those files. The second does not,
+so the file is parsed as JavaScript.
+
+</details>
