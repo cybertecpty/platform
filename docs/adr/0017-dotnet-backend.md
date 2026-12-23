@@ -640,6 +640,9 @@ amendments.
 - **It depends implicitly on the backend libs, not on the API app.** An implicit dependency is a graph
   edge that the boundary rule follows, and a `type:testing` lib may not reach a `type:app` project
   even indirectly. The app's C# files are inputs of `typesgen` instead.
+- **The `typesgen` target is written out in the lib's `project.json`, not inferred.** A plugin for
+  it (#519) needed an opt-in file and had to find the host app by parsing project files, although an
+  app-owned lib's path already names its app. A generator is to write the target instead (#520).
 - **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
   gitignored files are not otherwise part of a task's hash.
 - The "existing `type:types` lib" of ADR 0004's 2026-11-13 amendment is replaced too.
@@ -655,3 +658,13 @@ That also keeps stale types off `develop`. Choosing not to commit gives up:
 - type changes in PR review (the C# DTO change is what gets reviewed);
 - a clone or worktree that works in the editor before a task has run;
 - building the frontend without the .NET SDK.
+
+## Amendment (2026-12-23): the `gaming-collection` libs are app-owned
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0023's 2026-12-23 amendment (#529)
+
+The `gaming-collection` `api` and `types` libs are in `apps/gamers-source/gaming-collection/`, not
+`libs/gaming-collection/`, because only Gamer's Source uses them. Earlier sections keep the old
+paths for the record.
