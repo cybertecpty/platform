@@ -1,7 +1,7 @@
 # tailwind-plugin
 
 The workspace's own Nx plugin for Tailwind CSS (`platform:tools`, `type:plugin`, not application
-code). Its decisions are in `docs/adr/0025-tailwind-preset-and-library-class-sources.md`.
+code). Its decisions are in `docs/adr/0026-tailwind-preset-and-library-class-sources.md`.
 
 ## Generators
 
