@@ -643,7 +643,7 @@ path → tier table is in the `review-pr` skill.
     beside each `.csproj` carrying the three tags (ADR 0017). The root solution is `Platform.slnx`; add every
     new .NET project to it.
   - The frontend's server contract is generated from the backend's OpenAPI document into
-    `src/lib/generated/` of an existing `type:types` lib — derived output, never hand-edited
-    (ADR 0017, 2026-11-13 and 2026-11-25 amendments). There is no `type:models`. ADR 0003's zod bans are unchanged.
+    `src/lib/generated/` of the domain's `type:types` lib by its `typesgen` target. The output is
+    derived, gitignored and never hand-edited (ADR 0017, 2026-12-23 amendment). There is no `type:models`. ADR 0003's zod bans are unchanged.
   - `@nx/enforce-module-boundaries` only reads TypeScript imports, so ADR 0004's matrix is
     enforced between .NET projects by the `check-boundaries` target (ADR 0019).

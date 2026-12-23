@@ -26,7 +26,12 @@
     "onlyBuiltDependencies": [
       "@swc/core",
       "nx"
-    ]
+    ],
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "openapi-typescript>typescript": "6"
+      }
+    }
   },
   "dependencies": {
     "@angular/cdk": "~22.2.7",
@@ -111,6 +116,7 @@
     "lighthouse": "^13.5.0",
     "lint-staged": "^17.4.1",
     "nx": "23.1.1",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.28",
     "prettier": "^3.8.1",
     "prettier-plugin-astro": "^1.0.1",

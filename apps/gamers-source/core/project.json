@@ -70,7 +70,7 @@
           "buildTarget": "gamers-source-core:build:development"
         }
       },
-      "dependsOn": ["gamers-source-api:run"]
+      "dependsOn": ["gamers-source-api:run", "^typesgen"]
     },
     "lint": {
       "executor": "@nx/eslint:lint",

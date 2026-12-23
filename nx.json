@@ -87,12 +87,20 @@
   "targetDefaults": {
     "@nx/js:tsc": {
       "cache": true,
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "typesgen", "^typesgen"],
       "inputs": ["production", "^production"]
     },
-    "test": {
-      "inputs": ["...", "{workspaceRoot}/vitest.base.mts"]
-    },
+    "test": [
+      {
+        "inputs": ["...", "{workspaceRoot}/vitest.base.mts"]
+      },
+      {
+        "filter": {
+          "plugin": "@nx/vitest"
+        },
+        "dependsOn": ["typesgen", "^typesgen"]
+      }
+    ],
     "lighthouse": {
       "executor": "nx:run-commands",
       "cache": true,
@@ -116,16 +124,37 @@
       ],
       "options": {
         "command": "tsc --noEmit -p {projectRoot}/tsconfig.lib.json && tsc --noEmit -p {projectRoot}/tsconfig.spec.json"
-      }
+      },
+      "dependsOn": ["typesgen", "^typesgen"]
     },
     "@angular/build:application": {
       "cache": true,
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "typesgen", "^typesgen"],
       "inputs": ["production", "^production"],
       "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
     },
     "@angular/build:dev-server": {
+      "dependsOn": ["typesgen", "^typesgen"],
       "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
+    },
+    "build": [
+      {
+        "filter": {
+          "plugin": "@nx/dotnet"
+        },
+        "dependsOn": ["restore", "^build"]
+      }
+    ],
+    "build:release": [
+      {
+        "filter": {
+          "plugin": "@nx/dotnet"
+        },
+        "dependsOn": ["restore", "^build:release"]
+      }
+    ],
+    "lint": {
+      "dependsOn": ["typesgen", "^typesgen"]
     }
   },
   "release": {

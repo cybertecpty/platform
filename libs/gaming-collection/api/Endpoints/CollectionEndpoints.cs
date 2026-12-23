@@ -1,22 +1,28 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 
 namespace GamingCollectionApi;
 
 public static class CollectionEndpoints
 {
+    /// <summary>The OpenAPI document that describes these endpoints.</summary>
+    public const string DocumentName = "gaming-collection";
+
     public static IEndpointRouteBuilder MapGamingCollectionEndpoints(this IEndpointRouteBuilder routes)
     {
         ArgumentNullException.ThrowIfNull(routes);
 
-        routes.MapGet("/collections/{collectionId:guid}", GetCollection).WithName("GetCollection");
+        var collections = routes.MapGroup(string.Empty).WithGroupName(DocumentName);
+
+        collections.MapGet("/collections/{collectionId:guid}", GetCollection).WithName("GetCollection");
 
         return routes;
     }
 
-    public static IResult GetCollection(Guid collectionId) =>
+    public static Results<Ok<CollectionDetails>, NotFound> GetCollection(Guid collectionId) =>
       SeedData.Collections.FirstOrDefault(collection => collection.Id == collectionId) is { } found
-        ? Results.Ok(found)
-        : Results.NotFound();
+        ? TypedResults.Ok(found)
+        : TypedResults.NotFound();
 }
