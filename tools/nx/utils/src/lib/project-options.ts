@@ -77,9 +77,10 @@ export const NX_PROJECT_TYPES: readonly NxProjectType[] = Object.keys(
 export const PATH_SEGMENT_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
- * Throws unless `options.app` (the app that owns a lib, ADR 0023) is absent or valid: a
- * well-formed path segment on a library of a product domain. Rejects an app project, a
- * `platform:tools` project, and the `shared` domain (which a project gets when it names none).
+ * Throws unless `options.app` (ADR 0023) is absent or valid: a well-formed path segment on an
+ * app project that names no domain, or on a library of a product domain. Rejects a
+ * `platform:tools` project, an app project with a `domain`, and a library of the `shared` domain
+ * (which a library gets when it names none).
  *
  * Checks the options only. That the app exists, and that the platforms agree, needs the
  * workspace: see `assertOwningApp`.
@@ -93,12 +94,12 @@ export function assertValidAppOption(options: NxProjectOptions): void {
 
   assertValidPathSegment(app, 'app');
 
-  if (type === 'app') {
-    throw new Error('`app` cannot be set for an app project.');
-  }
-
   if (platform === 'tools') {
     throw new Error('`app` cannot be set for a `platform:tools` project.');
+  }
+
+  if (type === 'app' && normalizeDomainPath(options)) {
+    throw new Error('An app project tagged `app:` takes no `--domain`.');
   }
 
   if (normalizeDomainPath(options) === 'shared') {
