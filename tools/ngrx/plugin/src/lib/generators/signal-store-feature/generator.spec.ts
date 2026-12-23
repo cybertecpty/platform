@@ -45,10 +45,10 @@ describe('signalStoreFeatureGenerator', () => {
 
     const feature = readFeature();
 
-    expect(feature).toContain('export type BookSearchState');
-    expect(feature).toContain('export const initialBookSearchState: BookSearchState');
+    expect(feature).toContain('export type BookSearchFeatureState');
+    expect(feature).toContain('export const initialBookSearchFeatureState: BookSearchFeatureState');
     expect(feature).toContain('export function withBookSearch(');
-    expect(feature).toContain('withState(initialBookSearchState)');
+    expect(feature).toContain('withState(initialBookSearchFeatureState)');
   });
 
   it('imports and tests the feature in the generated spec', async () => {
@@ -117,7 +117,7 @@ describe('signalStoreFeatureGenerator', () => {
     await generate({ skipFormat: true });
 
     expect(readFeature()).toContain(
-      'return signalStoreFeature(\n    withState(initialBookSearchState)\n  );\n}'
+      'return signalStoreFeature(\n    withState(initialBookSearchFeatureState)\n  );\n}'
     );
   });
 
