@@ -1,4 +1,4 @@
-import { appOwnedImportBlocks, appOwnedLibAliases } from './app-owned-libs.mjs';
+import { appOwnedImportBlocks, appOwnedLibAliases, appOwnedLibFolders } from './app-owned-libs.mjs';
 
 describe('appOwnedLibAliases', () => {
   it('groups the import aliases of libs under `apps/<app>` by their app', () => {
@@ -39,6 +39,36 @@ describe('appOwnedLibAliases', () => {
 
   it('skips an alias with no target', () => {
     expect(appOwnedLibAliases({ '@cybertecpty/empty': [] })).toEqual({});
+  });
+});
+
+describe('appOwnedLibFolders', () => {
+  it('returns the folder of each lib under `apps/<app>`, sorted', () => {
+    expect(
+      appOwnedLibFolders({
+        '@cybertecpty/cart-ui': ['./apps/gamers-source/cart/ui/src/index.ts'],
+        '@cybertecpty/billing-ui': ['apps/cybertec-io/billing/card/ui/src/index.ts']
+      })
+    ).toEqual(['apps/cybertec-io/billing/card/ui/', 'apps/gamers-source/cart/ui/']);
+  });
+
+  it('lists a lib with more than one alias once', () => {
+    expect(
+      appOwnedLibFolders({
+        '@cybertecpty/cart-ui': ['./apps/gamers-source/cart/ui/src/index.ts'],
+        '@cybertecpty/cart-ui/testing': ['./apps/gamers-source/cart/ui/src/testing.ts']
+      })
+    ).toEqual(['apps/gamers-source/cart/ui/']);
+  });
+
+  it('leaves out libs, tools and aliases with no target', () => {
+    expect(
+      appOwnedLibFolders({
+        '@cybertecpty/fs-utils': ['./libs/shared/fs/utils/src/index.ts'],
+        '@cybertecpty/git-utils': ['./tools/git/utils/src/index.ts'],
+        '@cybertecpty/empty': []
+      })
+    ).toEqual([]);
   });
 });
 

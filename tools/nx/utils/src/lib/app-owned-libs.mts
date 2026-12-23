@@ -48,6 +48,26 @@ export function appOwnedLibAliases(
   return aliasesByApp;
 }
 
+/**
+ * The folders of the libs that apps own (ADR 0023), read from the `paths` of `tsconfig.base.json`:
+ * the part before `src/` of each alias whose first target lies under `apps/<app>/`. Each folder is
+ * relative to the workspace root, ends in `/`, is listed once, and the list is sorted.
+ *
+ * @example
+ * appOwnedLibFolders({
+ *   '@cybertecpty/cart-ui': ['./apps/gamers-source/cart/ui/src/index.ts'],
+ *   '@cybertecpty/fs-utils': ['./libs/shared/fs/utils/src/index.ts']
+ * });
+ * // => ['apps/gamers-source/cart/ui/']
+ */
+export function appOwnedLibFolders(paths: Readonly<Record<string, readonly string[]>>): string[] {
+  const folders = Object.values(paths).flatMap(
+    targets => /^(?:\.\/)?(apps\/[^/]+\/.+?\/)src\//.exec(targets[0] ?? '')?.[1] ?? []
+  );
+
+  return [...new Set(folders)].sort();
+}
+
 const CODE_EXTENSIONS = '{ts,tsx,cts,mts,js,jsx,cjs,mjs}';
 
 /** A flat-config block that restricts imports, as far as `eslint.config.mjs` needs to describe it. */
