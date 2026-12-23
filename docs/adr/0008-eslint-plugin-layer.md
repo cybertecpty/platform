@@ -601,7 +601,7 @@ The 2026-12-21 blocks sit in each app's config, so a class in a library's templa
 - Deciders: djmcgrath
 - Implemented by: the `better-tailwindcss` `**/*.ts` block in
   `apps/gamers-source/core/eslint.config.mjs`; the `tailwindClassChecks` and `hostClassSelector`
-  exports in `eslint.config.mjs`
+  exports in `eslint.config.mjs`. `tailwindClassChecks` replaces the `libraryTailwind` named above
 
 The app blocks of 2026-12-21 cover templates only, and the `host` blocks above match `libs/**`, so a
 misspelled class in an app component's `host` passed lint.

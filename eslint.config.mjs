@@ -109,7 +109,7 @@ const appOwnedBlocks = appOwnedImportBlocks(
 );
 
 // The Tailwind class checks (ADR 0008). The blocks below run them on libraries against the shared
-// preset. Apps configure their own, against their own stylesheet. A `host` class list is not an
+// preset. Apps reuse them against their own stylesheet. A `host` class list is not an
 // attribute in TS source, so it takes a selector on the decorator call.
 export const tailwindClassChecks = {
   plugins: { 'better-tailwindcss': betterTailwindcss },
