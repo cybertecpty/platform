@@ -45,5 +45,5 @@ Moved here from `docs/agents/conventions.md` §8. Loads when editing an ESLint c
   templates is Prettier's, with `tailwindStylesheet` set in `.prettierrc.json`.
   Libraries under `libs/` are checked by the root config instead (ADR 0008, 2026-12-23), against
   `styles/lint.css`: templates, and `host` classes on `@Component` and `@Directive`. An Angular
-  app's config checks the same two against its own stylesheet, with the root config's
-  `tailwindClassChecks` and `hostClassSelector`.
+  app's config checks the same two against its own stylesheet, by spreading the root config's
+  `tailwindClassBlocks(entryPoint)`.
