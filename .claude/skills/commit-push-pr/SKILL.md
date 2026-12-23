@@ -131,6 +131,9 @@ gh api user --jq .login   # verify: cybertec-bot
 Non-negotiable and first. A PR cannot be re-attributed after creation — the only fix for a
 maintainer-authored PR is to close and recreate it.
 
+The active `gh` account belongs to the machine, not to your session, and it can change between
+calls. Switch and check again right before each write, not once for the whole flow.
+
 ### 4. Stage only the relevant files
 
 ```bash
