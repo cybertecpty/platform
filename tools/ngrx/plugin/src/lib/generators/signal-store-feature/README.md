@@ -4,7 +4,9 @@ Scaffolds an NgRx signal store feature in a project, with a spec, and exports it
 barrel. The feature file is named for the feature (`book-search` becomes `with-book-search.ts`,
 exporting `withBookSearch`) and holds:
 
-- a state type, empty for you to fill in, and its initial state,
+- a state type, `BookSearchFeatureState`, empty for you to fill in, and its initial state,
+  `initialBookSearchFeatureState`. The names differ from a `book-search` store's, so both can be
+  exported from one project,
 - the `withBookSearch()` function, built with `signalStoreFeature` and `withState`.
 
 The spec builds a store from the feature and checks it exists. Both files go in the `lib` folder of
