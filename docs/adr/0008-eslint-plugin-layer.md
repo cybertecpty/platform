@@ -594,3 +594,22 @@ The 2026-12-21 blocks sit in each app's config, so a class in a library's templa
 - Host bindings (`[class]`, `[class.name]` and `@HostBinding('class')`) are not checked.
 - Libraries under `apps/` are not matched by the `libs/**` globs.
 - Class order in library templates is not checked.
+
+## Amendment (2026-12-23): `host` classes in Angular apps (#522)
+
+- Status: proposed
+- Deciders: djmcgrath
+- Implemented by: the `better-tailwindcss` `**/*.ts` block in
+  `apps/gamers-source/core/eslint.config.mjs`; the `tailwindClassChecks` and `hostClassSelector`
+  exports in `eslint.config.mjs`
+
+The app blocks of 2026-12-21 cover templates only, and the `host` blocks above match `libs/**`, so a
+misspelled class in an app component's `host` passed lint.
+
+### Decision
+
+- **The Angular app's config checks `host` classes,** against that app's own stylesheet, with the
+  same three rules and the same selector as libraries. Both configs take them from the root
+  config's exports, so they cannot drift.
+- **A new Angular app that uses Tailwind adds the block itself,** as it does the template block.
+  Host bindings are not checked, as for libraries.

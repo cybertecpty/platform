@@ -108,11 +108,10 @@ const appOwnedBlocks = appOwnedImportBlocks(
   workspaceRoot
 );
 
-// Tailwind class checks for libraries (ADR 0008), against the shared preset. Apps configure their
-// own, against their own stylesheet. A `host` class list is not an attribute in TS source, so it
-// takes a selector on the decorator call.
-const libraryTailwind = {
-  basePath: workspaceRoot,
+// The Tailwind class checks (ADR 0008). The blocks below run them on libraries against the shared
+// preset. Apps configure their own, against their own stylesheet. A `host` class list is not an
+// attribute in TS source, so it takes a selector on the decorator call.
+export const tailwindClassChecks = {
   plugins: { 'better-tailwindcss': betterTailwindcss },
   rules: {
     'better-tailwindcss/no-conflicting-classes': 'error',
@@ -121,7 +120,7 @@ const libraryTailwind = {
   }
 };
 const libraryTailwindEntryPoint = join(workspaceRoot, 'styles/lint.css');
-const hostClassSelector = {
+export const hostClassSelector = {
   kind: 'callee',
   name: '^(?:Component|Directive)$',
   match: [{ type: 'objectValues', path: '^host\\.class$' }]
@@ -367,14 +366,16 @@ export default [
     ...playwright.configs['flat/recommended']
   },
   {
-    ...libraryTailwind,
+    ...tailwindClassChecks,
+    basePath: workspaceRoot,
     files: ['libs/**/*.html'],
     // Also set here because a lib without the Angular configs has no HTML parser.
     languageOptions: { parser: angular.templateParser },
     settings: { 'better-tailwindcss': { entryPoint: libraryTailwindEntryPoint } }
   },
   {
-    ...libraryTailwind,
+    ...tailwindClassChecks,
+    basePath: workspaceRoot,
     files: ['libs/**/*.ts'],
     settings: {
       'better-tailwindcss': {

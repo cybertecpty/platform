@@ -1,7 +1,10 @@
 import nx from '@nx/eslint-plugin';
-import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import { join } from 'node:path';
-import baseConfig from '../../../eslint.config.mjs';
+import baseConfig, { hostClassSelector, tailwindClassChecks } from '../../../eslint.config.mjs';
+
+// The entry point is an absolute path built from this file's location, because `nx lint` runs
+// from each project's folder.
+const tailwindEntryPoint = join(import.meta.dirname, 'src/tailwind.css');
 
 export default [
   ...nx.configs['flat/angular'],
@@ -29,18 +32,18 @@ export default [
     }
   },
   {
-    // Tailwind class checks (ADR 0008). `nx lint` runs from each project's folder, so the
-    // entry point is an absolute path built from this file's location. Class order in templates
-    // is Prettier's job (`tailwindStylesheet` in .prettierrc.json), so that rule stays off here.
+    // Tailwind class checks (ADR 0008). Class order in templates is Prettier's job
+    // (`tailwindStylesheet` in .prettierrc.json), so that rule stays off here.
+    ...tailwindClassChecks,
     files: ['**/*.html'],
-    plugins: { 'better-tailwindcss': betterTailwindcss },
+    settings: { 'better-tailwindcss': { entryPoint: tailwindEntryPoint } }
+  },
+  {
+    // The same checks for `host` classes on `@Component` and `@Directive`.
+    ...tailwindClassChecks,
+    files: ['**/*.ts'],
     settings: {
-      'better-tailwindcss': { entryPoint: join(import.meta.dirname, 'src/tailwind.css') }
-    },
-    rules: {
-      'better-tailwindcss/no-conflicting-classes': 'error',
-      'better-tailwindcss/no-duplicate-classes': 'error',
-      'better-tailwindcss/no-unknown-classes': 'error'
+      'better-tailwindcss': { entryPoint: tailwindEntryPoint, selectors: [hostClassSelector] }
     }
   }
 ];
