@@ -78,7 +78,7 @@ function normalizeOpts(
   return {
     ...options,
     addEntities: options.addEntities ?? false,
-    directory: options.directory || 'stores',
+    directory: options.directory || options.name,
     export: options.export ?? true,
     providedInRoot: options.providedInRoot ?? true,
     skipEvents: options.skipEvents ?? false,

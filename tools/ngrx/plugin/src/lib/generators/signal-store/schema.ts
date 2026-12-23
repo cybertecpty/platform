@@ -11,7 +11,7 @@ export interface SignalStoreGeneratorOptions {
    */
   readonly addEntities?: boolean;
   /**
-   * A directory where the Signal Store is placed, relative to the 'lib' folder of the project's source root. If not provided, the Signal Store will be placed in the 'stores' folder.
+   * A directory where the Signal Store is placed, relative to the 'lib' folder of the project's source root. If not provided, the Signal Store will be placed in a folder named for its name.
    */
   readonly directory?: string;
   /**

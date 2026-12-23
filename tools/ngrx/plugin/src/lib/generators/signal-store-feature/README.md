@@ -27,6 +27,6 @@ nx g @cybertecpty/ngrx-plugin:signal-store-feature {name} --project={project}
   letter and without the `with-` prefix.
 - `--project` — the project to add the feature to.
 - `--directory` — the folder under the project's `src/lib` to place the feature in. Defaults to
-  `features`.
+  `{name}`.
 - `--export` — export the feature from the project's barrel (`src/index.ts`). Defaults to `true`.
 - `--skipFormat` — skip formatting files.

@@ -78,7 +78,7 @@ function normalizeOpts(
 ): NormalizedSignalStoreFeatureGeneratorOptions {
   return {
     ...options,
-    directory: options.directory || 'features',
+    directory: options.directory || options.name,
     export: options.export ?? true
   };
 }

@@ -31,7 +31,7 @@ nx g @cybertecpty/ngrx-plugin:signal-store {name} --project={project}
   rename and fill in, and check in the spec that the store starts with no entities. Defaults to
   `false`.
 - `--directory` — the folder under the project's `src/lib` to place the store in. Defaults to
-  `stores`.
+  `{name}`.
 - `--export` — export the store from the project's barrel (`src/index.ts`). Defaults to `true`.
 - `--providedInRoot` — provide the store in the root injector. When `false`, the generated spec
   provides the store itself. Defaults to `true`.
