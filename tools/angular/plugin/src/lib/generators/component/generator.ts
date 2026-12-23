@@ -5,7 +5,7 @@ import {
   assertValidName,
   getProjectType,
   isProjectOfType,
-  projectSrcLibPath
+  projectSrcLibSubdirectory
 } from '@cybertecpty/nx-utils';
 import { componentGenerator as nxComponentGenerator } from '@nx/angular/generators';
 import {
@@ -106,16 +106,7 @@ function componentDirectory(
   projectConfig: ProjectConfiguration,
   rawOptions: NgCompGeneratorOptions
 ): string {
-  const projectSrcLib = projectSrcLibPath(projectConfig);
-  const directory = joinPathFragments(projectSrcLib, rawOptions.path ?? defaultFolder(rawOptions));
-
-  if (directory !== projectSrcLib && !directory.startsWith(`${projectSrcLib}/`)) {
-    throw new Error(
-      `The path "${rawOptions.path}" is outside the src/lib folder of the project "${projectConfig.name}".`
-    );
-  }
-
-  return directory;
+  return projectSrcLibSubdirectory(projectConfig, rawOptions.path ?? defaultFolder(rawOptions));
 }
 
 /**

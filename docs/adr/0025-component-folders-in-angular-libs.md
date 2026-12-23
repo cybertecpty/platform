@@ -53,3 +53,4 @@ Chosen option: **5**.
 `signal-store` and `signal-store-feature` wrote to `src/lib/stores/` and `src/lib/features/`. Without
 `--directory`, both now write their class or function and its spec directly in `src/lib`. `--directory` is always read with
 `src/lib` as its root, so it cannot name a folder outside it.
+`ng-comp` reads `--path` the same way, where it used to reject a path that led outside.
