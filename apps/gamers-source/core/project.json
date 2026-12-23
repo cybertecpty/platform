@@ -8,7 +8,15 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "inputs": ["production", "^production", "{workspaceRoot}/styles/preset.css"],
+      "inputs": [
+        "production",
+        "^production",
+        "{workspaceRoot}/styles/preset.css",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ],
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -74,7 +82,15 @@
     },
     "lint": {
       "executor": "@nx/eslint:lint",
-      "inputs": ["default", "^default", "{workspaceRoot}/styles/preset.css"]
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/styles/preset.css",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ]
     },
     "serve-static": {
       "continuous": true,

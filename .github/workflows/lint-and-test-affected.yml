@@ -57,8 +57,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The .NET `build` and `test` targets run with `--no-restore`, so restore the solution once
-      # here. `dotnet format` over the whole solution used to do it as a side effect.
+      # Restores the whole solution once, up front. Each .NET `build` also restores its own project
+      # first, so this is a warm-up and not something a task relies on.
       - name: Restore .NET packages
         run: dotnet restore Platform.slnx
 

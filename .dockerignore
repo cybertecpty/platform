@@ -28,6 +28,7 @@ tmp
 out-tsc
 **/dist
 **/.angular
+**/src/lib/generated
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
 

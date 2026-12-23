@@ -17,7 +17,10 @@
         "{workspaceRoot}/redocly.yaml",
         {
           "externalDependencies": ["openapi-typescript"]
-        }
+        },
+        "{workspaceRoot}/apps/gamers-source/api/*.cs",
+        "{workspaceRoot}/apps/gamers-source/api/*.csproj",
+        "{workspaceRoot}/package.json"
       ],
       "outputs": ["{projectRoot}/src/lib/generated"],
       "options": {
@@ -25,5 +28,5 @@
       }
     }
   },
-  "implicitDependencies": ["gamers-source-api"]
+  "implicitDependencies": ["gaming-collection-api", "dotnet-api-utils"]
 }
