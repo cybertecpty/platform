@@ -118,7 +118,9 @@ describe('jsLibGenerator', () => {
     it('forwards the derived tags, compounding a multi-segment domain into one hyphenated tag', async () => {
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
-      expect(forwardedOptions().tags).toBe('domain:billing-checkout,platform:shared,type:types');
+      expect(forwardedOptions().tags).toBe(
+        'app:any,domain:billing-checkout,platform:shared,type:types'
+      );
     });
 
     it('appends key:value freeform tags after the derived ones', async () => {
@@ -129,7 +131,9 @@ describe('jsLibGenerator', () => {
         tags: 'lint:strict'
       });
 
-      expect(forwardedOptions().tags).toBe('domain:billing,lint:strict,platform:shared,type:types');
+      expect(forwardedOptions().tags).toBe(
+        'app:any,domain:billing,lint:strict,platform:shared,type:types'
+      );
     });
 
     it('rejects a malformed `domain` before delegating', async () => {
@@ -188,12 +192,12 @@ describe('jsLibGenerator', () => {
       expect(forwardedOptions()).not.toHaveProperty('app');
     });
 
-    it('is unchanged without `app`: the lib stays under `libs` with no `app:` tag', async () => {
+    it('keeps a product-domain lib under `libs`, tagged `app:any`, without `app`', async () => {
       await run(tree, { domain: 'billing', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions()).toMatchObject({
         directory: 'libs/billing/types',
-        tags: 'domain:billing,platform:shared,type:types'
+        tags: 'app:any,domain:billing,platform:shared,type:types'
       });
     });
 
@@ -248,7 +252,7 @@ describe('jsLibGenerator', () => {
       await run(tree, { domain: 'billing', platform: 'frontend', type: 'types' });
 
       expect(forwardedOptions()).toMatchObject({
-        tags: 'domain:billing,platform:frontend,type:types'
+        tags: 'app:any,domain:billing,platform:frontend,type:types'
       });
     });
   });

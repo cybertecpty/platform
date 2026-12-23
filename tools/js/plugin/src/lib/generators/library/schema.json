@@ -12,7 +12,7 @@
     },
     {
       "command": "nx g ts-lib types --domain=billing/checkout --platform=shared",
-      "description": "Generates `billing-checkout-types` at `libs/billing/checkout/types`, tagged `domain:billing-checkout`."
+      "description": "Generates `billing-checkout-types` at `libs/billing/checkout/types`, tagged `app:any` and `domain:billing-checkout`."
     },
     {
       "command": "nx g ts-lib utils --domain=billing --platform=shared --group=format --app=cybertec-io",

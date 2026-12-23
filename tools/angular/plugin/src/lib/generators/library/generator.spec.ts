@@ -144,7 +144,7 @@ describe('ngLibGenerator', () => {
       expect(forwardedOptions()).toMatchObject({
         name: 'billing-checkout-ui',
         directory: 'libs/billing/checkout/ui',
-        tags: 'domain:billing-checkout,platform:frontend,type:ui'
+        tags: 'app:any,domain:billing-checkout,platform:frontend,type:ui'
       });
     });
 
@@ -164,7 +164,7 @@ describe('ngLibGenerator', () => {
       expect(forwardedOptions()).toMatchObject({
         name: 'billing-ui',
         directory: 'libs/billing/ui',
-        tags: 'domain:billing,platform:frontend,type:ui'
+        tags: 'app:any,domain:billing,platform:frontend,type:ui'
       });
     });
 
@@ -233,12 +233,12 @@ describe('ngLibGenerator', () => {
       expect(forwardedOptions()).not.toHaveProperty('app');
     });
 
-    it('leaves the lib under `libs` with no `app:` tag without `app`', async () => {
+    it('leaves a product-domain lib under `libs`, tagged `app:any`, without `app`', async () => {
       await run(tree, { type: 'ui' });
 
       expect(forwardedOptions()).toMatchObject({
         directory: 'libs/billing/ui',
-        tags: 'domain:billing,platform:frontend,type:ui'
+        tags: 'app:any,domain:billing,platform:frontend,type:ui'
       });
     });
 

@@ -12,6 +12,8 @@ Creates an Angular library under `libs/<domain>[/<subdomain>...]/[<group>/]<type
 - `--domain` is required. The project's `name`, `directory` and `platform:`/`type:`/`domain:` tags
   are derived from `--domain`/`--group`/`--name` through the shared `@cybertecpty/nx-utils` helpers,
   so there is no `--directory`.
+- Without `--app`, a library of a product domain (not `shared`) is tagged `app:any`, so any app may
+  use it (ADR 0004).
 - `--app` makes the library app-owned (ADR 0023): it is placed under `apps/{app}/` in place of
   `libs/`, with the same `{domain}[/{subdomain}...]/[{group}/]{type}` below it, and gets an
   `app:{app}` tag. The name is unchanged. `{app}` is the app's folder under `apps/`, not a project name,
@@ -134,7 +136,7 @@ informational, and the library is still created. The `ts-lib` generator behaves 
 ## Examples
 
 ```bash
-# libs/billing/ui, named billing-ui, tagged domain:billing,platform:frontend,type:ui
+# libs/billing/ui, named billing-ui, tagged app:any,domain:billing,platform:frontend,type:ui
 pnpm nx g @cybertecpty/angular-plugin:ng-lib ui --domain=billing
 
 # libs/billing/checkout/feature, with billing-checkout-feature.routes.ts

@@ -30,15 +30,22 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
   },
   {
     // app:<name> marks an app's own projects (app, API host, e2e) and the libs it may use
-    // (ADR 0023). An app may depend only on libs with its own tag and on domain:shared. The row
-    // also applies to the tagged libs, so none of them can bring in a lib the app may not use. Each
-    // app needs its own row: without one, nothing limits which domains it imports.
+    // (ADR 0023). An app may depend only on libs with its own tag, on app:any and on
+    // domain:shared. The row also applies to the tagged libs, so none of them can bring in a lib
+    // the app may not use. Each app needs its own row: without one, nothing limits what it
+    // imports.
     sourceTag: 'app:cybertec-io',
-    onlyDependOnLibsWithTags: ['app:cybertec-io', 'domain:shared']
+    onlyDependOnLibsWithTags: ['app:cybertec-io', 'app:any', 'domain:shared']
   },
   {
     sourceTag: 'app:gamers-source',
-    onlyDependOnLibsWithTags: ['app:gamers-source', 'domain:shared']
+    onlyDependOnLibsWithTags: ['app:gamers-source', 'app:any', 'domain:shared']
+  },
+  {
+    // app:any marks a product-domain lib under libs/, which every app may use. It may not depend
+    // on one app's libs, or the other apps would get them through it.
+    sourceTag: 'app:any',
+    onlyDependOnLibsWithTags: ['app:any', 'domain:shared']
   },
   {
     // domain:gaming-collection: which games a user owns, plays and wants

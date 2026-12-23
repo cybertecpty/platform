@@ -8,7 +8,7 @@
   "examples": [
     {
       "command": "nx g ng-lib ui --domain=billing/checkout",
-      "description": "Generates `billing-checkout-ui` at `libs/billing/checkout/ui`, tagged `domain:billing-checkout, platform:frontend, type:ui`."
+      "description": "Generates `billing-checkout-ui` at `libs/billing/checkout/ui`, tagged `app:any, domain:billing-checkout, platform:frontend, type:ui`."
     },
     {
       "command": "nx g ng-lib feature --domain=billing",
