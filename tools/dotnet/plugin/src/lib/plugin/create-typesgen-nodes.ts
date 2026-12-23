@@ -133,7 +133,8 @@ function readProjectReferences(workspaceRoot: string, projectFile: string): stri
     ''
   );
 
-  return Array.from(xml.matchAll(/<ProjectReference\s+Include="([^"]+)"/g), ([, include]) =>
-    posix.join(posix.dirname(projectFile), include.replaceAll('\\', '/'))
+  return Array.from(
+    xml.matchAll(/<ProjectReference\b[^>]*?\sInclude\s*=\s*(["'])(.+?)\1/g),
+    ([, , include]) => posix.join(posix.dirname(projectFile), include.replaceAll('\\', '/'))
   );
 }

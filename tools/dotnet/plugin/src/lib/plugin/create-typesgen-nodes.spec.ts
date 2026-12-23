@@ -108,6 +108,15 @@ describe('createNodesForTypesgenConfig', () => {
     );
   });
 
+  it('reads a reference in single quotes or with another attribute first', () => {
+    write(
+      APP_CSPROJ,
+      `<Project><ProjectReference Condition="'$(A)' != 'b'" Include="../../../libs/billing/api/BillingApi.csproj" /><ProjectReference Include='../../../libs/shared/api/utils/ApiUtils.csproj' /></Project>`
+    );
+
+    expect(project()?.implicitDependencies).toEqual(['billing-api', 'api-utils']);
+  });
+
   it('ignores a project reference that is commented out', () => {
     write(
       APP_CSPROJ,

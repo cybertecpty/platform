@@ -83,12 +83,12 @@ describe('createNodes', () => {
       JSON.stringify({ tags: ['domain:billing'] })
     );
 
-    const results = await createNodesFunction(
-      ['libs/billing/types/typesgen.json', 'libs/a/A.csproj'],
-      undefined,
-      { ...context, workspaceRoot }
-    );
-    rmSync(workspaceRoot, { recursive: true, force: true });
+    const results = await Promise.resolve(
+      createNodesFunction(['libs/billing/types/typesgen.json', 'libs/a/A.csproj'], undefined, {
+        ...context,
+        workspaceRoot
+      })
+    ).finally(() => rmSync(workspaceRoot, { recursive: true, force: true }));
 
     expect(
       results.map(([, result]) =>
