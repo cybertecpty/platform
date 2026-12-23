@@ -612,3 +612,12 @@ misspelled class in an app component's `host` passed lint.
   config's `tailwindClassBlocks(entryPoint)` returns, so they cannot drift.
 - **A new Angular app that uses Tailwind spreads it too,** with its own stylesheet. Host bindings are
   not checked, as for libraries.
+
+## Amendment (2026-12-23): `better-tailwindcss` for app-owned libraries (#531)
+
+- Status: proposed
+- Deciders: djmcgrath
+- Implemented by: `appOwnedLibFolders` in `tools/nx/utils`, used by `eslint.config.mjs`
+
+The root blocks also cover the libraries an app owns (ADR 0023), against `styles/lint.css`, found by
+their `tsconfig.base.json` aliases. This replaces "Libraries under `apps/` are not matched" above.

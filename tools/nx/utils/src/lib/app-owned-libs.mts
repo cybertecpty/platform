@@ -53,8 +53,6 @@ export function appOwnedLibAliases(
  * the part before `src/` of each alias whose first target lies under `apps/<app>/`. Each folder is
  * relative to the workspace root, ends in `/`, is listed once, and the list is sorted.
  *
- * `eslint.config.mjs` uses it to give those libs the checks that it gives libs under `libs/`.
- *
  * @example
  * appOwnedLibFolders({
  *   '@cybertecpty/cart-ui': ['./apps/gamers-source/cart/ui/src/index.ts'],
