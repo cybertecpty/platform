@@ -640,8 +640,9 @@ path → tier table is in the `review-pr` skill.
     `@angular/*` packages. Angular upgrades run through `nx migrate`.
   - .NET is integrated through `@nx/dotnet` with `dotnet new` for scaffolding (no Nx
     generators for .NET), pinned to .NET 10 LTS via `global.json`, with a `project.json`
-    beside each `.csproj` carrying the three tags (ADR 0017). The root solution is `Platform.slnx`; add every
-    new .NET project to it.
+    beside each `.csproj` carrying the same kinds of tag as any project, including `app:` for an app
+    or an app-owned lib (ADR 0017, ADR 0023). The root solution is `Platform.slnx`; add every new .NET
+    project to it.
   - The frontend's server contract is generated from the backend's OpenAPI document into
     `src/lib/generated/` of the domain's `type:types` lib by its `typesgen` target. The output is
     derived, gitignored and never hand-edited (ADR 0017, 2026-12-23 amendment). There is no `type:models`. ADR 0003's zod bans are unchanged.
