@@ -204,6 +204,9 @@ The issue's acceptance criteria are the contract for the PR. The `ready-for-agen
 
 Issues without the template (pre-template backlog, quick chores) follow the same steps.
 
+When a ticket describes a problem, **reproduce it before building the fix**. If it does not happen
+as described, stop and report what does.
+
 ### Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) — `type(scope): subject`,
