@@ -51,6 +51,5 @@ Chosen option: **5**.
 ## Amendment (2026-12-23): signal stores and store features
 
 `signal-store` and `signal-store-feature` wrote to `src/lib/stores/` and `src/lib/features/`. Without
-`--directory`, both now write to `src/lib/{name}/`, so a component, a store and a store feature that
-share a name share a folder. Each always has a folder, though it is only a class or function and its
-spec.
+`--directory`, both now write their class or function and its spec directly in `src/lib`. `--directory` is always read with
+`src/lib` as its root, so it cannot name a folder outside it.

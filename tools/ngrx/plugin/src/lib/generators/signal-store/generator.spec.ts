@@ -7,7 +7,7 @@ import { signalStoreGenerator } from './generator';
 import type { SignalStoreGeneratorOptions } from './schema';
 
 const ROOT = 'libs/demo';
-const STORE_DIR = `${ROOT}/src/lib/book-search`;
+const STORE_DIR = `${ROOT}/src/lib`;
 const BARREL = `${ROOT}/src/index.ts`;
 
 function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
@@ -31,7 +31,7 @@ describe('signalStoreGenerator', () => {
     addProject(tree);
   });
 
-  it('writes the store and its spec to `{name}/`, named for the store', async () => {
+  it('writes the store and its spec to `src/lib`, named for the store', async () => {
     await generate();
 
     expect(tree.exists(`${STORE_DIR}/book-search-store.ts`)).toBe(true);
@@ -207,7 +207,14 @@ describe('signalStoreGenerator', () => {
     const barrel = tree.read(BARREL, 'utf-8');
 
     expect(barrel).toContain("export * from './lib/existing';");
-    expect(barrel).toContain("export * from './lib/book-search/book-search-store';");
+    expect(barrel).toContain("export * from './lib/book-search-store';");
+  });
+
+  it('keeps a `directory` that climbs upwards inside `src/lib`', async () => {
+    await generate({ directory: '../../books' });
+
+    expect(tree.exists(`${ROOT}/src/lib/books/book-search-store.ts`)).toBe(true);
+    expect(tree.read(BARREL, 'utf-8')).toContain("export * from './lib/books/book-search-store';");
   });
 
   it('exports from the `directory` it was placed in', async () => {
@@ -257,16 +264,12 @@ describe('signalStoreGenerator', () => {
   );
 });
 
-describe('schema.json', () => {
-  const { properties } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')) as {
-    properties: { name: { pattern: string }; directory: { default?: string } };
-  };
-
-  it('declares no default `directory`, which would replace the folder named for `name`', () => {
-    expect(properties.directory.default).toBeUndefined();
-  });
-
+describe('schema.json name pattern', () => {
   it('matches NAME_PATTERN', () => {
+    const { properties } = JSON.parse(readFileSync(join(__dirname, 'schema.json'), 'utf-8')) as {
+      properties: { name: { pattern: string } };
+    };
+
     expect(properties.name.pattern).toBe(NAME_PATTERN.source);
   });
 });

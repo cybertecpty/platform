@@ -8,6 +8,7 @@ import {
   listImportedPackages,
   projectBarrelPath,
   projectSrcLibPath,
+  projectSrcLibSubdirectory,
   projectSrcRootPath,
   replaceBarrelExport
 } from './tree';
@@ -44,6 +45,21 @@ describe('tree', () => {
 
       it('falls back to `{root}/src/lib`', () => {
         expect(projectSrcLibPath(withoutSourceRoot)).toBe('libs/demo/src/lib');
+      });
+    });
+
+    describe('projectSrcLibSubdirectory', () => {
+      it.each([
+        ['', 'libs/demo/src/lib'],
+        ['books/state', 'libs/demo/src/lib/books/state'],
+        ['/books', 'libs/demo/src/lib/books'],
+        ['books/', 'libs/demo/src/lib/books'],
+        ['..', 'libs/demo/src/lib'],
+        ['../../../../outside', 'libs/demo/src/lib/outside'],
+        ['books/../../state', 'libs/demo/src/lib/state'],
+        [String.raw`..\..\outside`, 'libs/demo/src/lib/outside']
+      ])('reads "%s" with `src/lib` as its root', (directory, expected) => {
+        expect(projectSrcLibSubdirectory(withoutSourceRoot, directory)).toBe(expected);
       });
     });
   });
