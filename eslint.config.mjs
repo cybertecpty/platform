@@ -108,24 +108,42 @@ const appOwnedBlocks = appOwnedImportBlocks(
   workspaceRoot
 );
 
-// Tailwind class checks for libraries (ADR 0008), against the shared preset. Apps configure their
-// own, against their own stylesheet. A `host` class list is not an attribute in TS source, so it
-// takes a selector on the decorator call.
-const libraryTailwind = {
-  basePath: workspaceRoot,
-  plugins: { 'better-tailwindcss': betterTailwindcss },
-  rules: {
-    'better-tailwindcss/no-conflicting-classes': 'error',
-    'better-tailwindcss/no-duplicate-classes': 'error',
-    'better-tailwindcss/no-unknown-classes': 'error'
-  }
+// The Tailwind class checks (ADR 0008): templates, and the `host` classes of `@Component` and
+// `@Directive`. A `host` class list is not an attribute in TS source, so it takes a selector on the
+// decorator call.
+const tailwindPlugins = { 'better-tailwindcss': betterTailwindcss };
+const tailwindRules = {
+  'better-tailwindcss/no-conflicting-classes': 'error',
+  'better-tailwindcss/no-duplicate-classes': 'error',
+  'better-tailwindcss/no-unknown-classes': 'error'
 };
-const libraryTailwindEntryPoint = join(workspaceRoot, 'styles/lint.css');
 const hostClassSelector = {
   kind: 'callee',
   name: '^(?:Component|Directive)$',
   match: [{ type: 'objectValues', path: '^host\\.class$' }]
 };
+const libraryTailwindEntryPoint = join(workspaceRoot, 'styles/lint.css');
+
+// The blocks that run those checks on the files under `folder` (all files when empty), against the
+// stylesheet at `entryPoint`. Libraries use them below; an app spreads them into its own config.
+export function tailwindClassBlocks(entryPoint, folder = '') {
+  return [
+    {
+      files: [`${folder}**/*.html`],
+      // Also set here because a lib without the Angular configs has no HTML parser.
+      languageOptions: { parser: angular.templateParser },
+      plugins: tailwindPlugins,
+      rules: tailwindRules,
+      settings: { 'better-tailwindcss': { entryPoint } }
+    },
+    {
+      files: [`${folder}**/*.ts`],
+      plugins: tailwindPlugins,
+      rules: tailwindRules,
+      settings: { 'better-tailwindcss': { entryPoint, selectors: [hostClassSelector] } }
+    }
+  ];
+}
 
 export default [
   ...nx.configs['flat/base'],
@@ -366,23 +384,10 @@ export default [
     ignores: playwrightLibIgnores,
     ...playwright.configs['flat/recommended']
   },
-  {
-    ...libraryTailwind,
-    files: ['libs/**/*.html'],
-    // Also set here because a lib without the Angular configs has no HTML parser.
-    languageOptions: { parser: angular.templateParser },
-    settings: { 'better-tailwindcss': { entryPoint: libraryTailwindEntryPoint } }
-  },
-  {
-    ...libraryTailwind,
-    files: ['libs/**/*.ts'],
-    settings: {
-      'better-tailwindcss': {
-        entryPoint: libraryTailwindEntryPoint,
-        selectors: [hostClassSelector]
-      }
-    }
-  },
+  ...tailwindClassBlocks(libraryTailwindEntryPoint, 'libs/').map(block => ({
+    ...block,
+    basePath: workspaceRoot
+  })),
   // Astro components (ADR 0012). `flat/recommended` parses `.astro` files and lints their
   // frontmatter and `<script>` blocks as virtual `*.astro/*.{js,ts}` files. Its
   // rules-only entry has no `files`, so it is scoped to `.astro` here to keep it off
