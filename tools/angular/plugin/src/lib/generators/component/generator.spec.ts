@@ -76,15 +76,71 @@ describe('ngCompGenerator', () => {
     }
   );
 
-  it('places the component in its own folder under src/lib/components by default', async () => {
+  it('places the component in its own folder directly under src/lib by default', async () => {
     await generate();
 
     expect(componentGeneratorMock).toHaveBeenCalledWith(
       tree,
       expect.objectContaining({
         name: 'book-card',
-        path: `${ROOT}/src/lib/components/book-card/book-card`
+        path: `${ROOT}/src/lib/book-card/book-card`
       })
+    );
+  });
+
+  it.each([{ inlineTemplate: true }, { inlineStyle: true }])(
+    'keeps the component in its own folder when only %o',
+    async flags => {
+      await generate(flags);
+
+      expect(componentGeneratorMock).toHaveBeenCalledWith(
+        tree,
+        expect.objectContaining({ path: `${ROOT}/src/lib/book-card/book-card` })
+      );
+    }
+  );
+
+  it('places a component with an inline template and style directly in src/lib', async () => {
+    await generate({ inlineTemplate: true, inlineStyle: true });
+
+    expect(componentGeneratorMock).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ path: `${ROOT}/src/lib/book-card` })
+    );
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card';\n");
+  });
+
+  it('refuses to overwrite an existing inline component in src/lib', async () => {
+    const path = `${ROOT}/src/lib/book-card.ts`;
+    tree.write(path, '// edited');
+
+    await expect(generate({ inlineTemplate: true, inlineStyle: true })).rejects.toThrow(
+      `${path} already exist`
+    );
+    expect(componentGeneratorMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['book-card.html', {}],
+    ['book-card.scss', { style: 'scss' }],
+    ['book-card.css', {}],
+    ['book-card.ng.html', { ngHtml: true }]
+  ] as const)('refuses to replace an existing %s that has no component', async (file, options) => {
+    const path = `${ROOT}/src/lib/${file}`;
+    tree.write(path, '/* shared */');
+
+    await expect(generate({ ...options, inlineTemplate: true, inlineStyle: true })).rejects.toThrow(
+      `${path} already exist`
+    );
+    expect(componentGeneratorMock).not.toHaveBeenCalled();
+  });
+
+  it('puts an inline component in a given path', async () => {
+    await generate({ path: 'shared/cards', inlineTemplate: true, inlineStyle: true });
+
+    expect(componentGeneratorMock).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ path: `${ROOT}/src/lib/shared/cards/book-card` })
     );
   });
 
@@ -112,7 +168,7 @@ describe('ngCompGenerator', () => {
   it.each(['book-card.ts', 'book-card.spec.ts'])(
     'refuses to overwrite an existing %s, and leaves it as it was',
     async file => {
-      const path = `${ROOT}/src/lib/components/book-card/${file}`;
+      const path = `${ROOT}/src/lib/book-card/${file}`;
       tree.write(path, '// edited');
 
       await expect(generate()).rejects.toThrow(`${path} already exist`);
@@ -122,7 +178,7 @@ describe('ngCompGenerator', () => {
   );
 
   it('looks for the file with its type in the name', async () => {
-    const path = `${ROOT}/src/lib/components/book-card/book-card.component.ts`;
+    const path = `${ROOT}/src/lib/book-card/book-card.component.ts`;
     tree.write(path, '// edited');
 
     await expect(generate({ type: 'component' })).rejects.toThrow(`${path} already exist`);
@@ -131,16 +187,14 @@ describe('ngCompGenerator', () => {
   it('exports the component from the project barrel', async () => {
     await generate();
 
-    expect(tree.read(BARREL, 'utf-8')).toBe(
-      "export * from './lib/components/book-card/book-card';\n"
-    );
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card/book-card';\n");
   });
 
   it('exports a component with a type in its file name', async () => {
     await generate({ type: 'component' });
 
     expect(tree.read(BARREL, 'utf-8')).toBe(
-      "export * from './lib/components/book-card/book-card.component';\n"
+      "export * from './lib/book-card/book-card.component';\n"
     );
   });
 

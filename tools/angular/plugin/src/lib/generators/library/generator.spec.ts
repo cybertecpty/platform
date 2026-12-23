@@ -462,28 +462,15 @@ describe('ngLibGenerator', () => {
 
   describe('template files', () => {
     it.each([
-      ['core', ['src/lib/.gitkeep']],
-      [
-        'data-access',
-        ['src/lib/features/.gitkeep', 'src/lib/services/.gitkeep', 'src/lib/stores/.gitkeep']
-      ],
-      ['feature', ['src/lib/pages/.gitkeep']],
-      [
-        'ui',
-        [
-          'src/lib/components/.gitkeep',
-          'src/lib/directives/.gitkeep',
-          'src/lib/forms/.gitkeep',
-          'src/lib/pipes/.gitkeep'
-        ]
-      ],
-      ['testing', ['src/lib/.gitkeep']]
-    ] as const)('adds the folders of a `%s` lib', async (type, files) => {
+      ['core', ['.gitkeep']],
+      ['data-access', ['.gitkeep']],
+      ['feature', ['.gitkeep', 'billing-feature.routes.ts']],
+      ['testing', ['.gitkeep']],
+      ['ui', ['.gitkeep']]
+    ] as const)('gives a `%s` lib a src/lib with no type folders', async (type, files) => {
       await run(tree, { type });
 
-      for (const file of files) {
-        expect(tree.exists(`libs/billing/${type}/${file}`)).toBe(true);
-      }
+      expect(tree.children(`libs/billing/${type}/src/lib`).sort()).toEqual(files);
     });
 
     it('names the `utils` files for the project name without its `utils` suffix', async () => {

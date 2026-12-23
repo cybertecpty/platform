@@ -43,8 +43,8 @@ Creates an Angular library under `libs/<domain>[/<subdomain>...]/[<group>/]<type
   would name a `BillingFeatureModule` that a library generated with the defaults does not export.
   A standalone library, or one with a module, keeps the registration Nx writes.
 
-- Adds a folder skeleton from the files in `files/<type>/` (`.gitkeep` files for `core`,
-  `data-access`, `feature`, `ui` and `testing`). A `utils` library also gets
+- Adds the files in `files/<type>/`. A `core`, `data-access`, `feature`, `testing` or `ui`
+  library gets an empty `src/lib` (a `.gitkeep`), with no folders by kind of file (ADR 0025). A routed library also has its routes file there. A `utils` library gets
   `src/lib/<topic>.ts`, its spec (not with `--unitTestRunner=none`), and a barrel export.
   `<topic>` is the project name without its `-utils` suffix, so `billing-format-utils` gets
   `billing-format.ts`.
