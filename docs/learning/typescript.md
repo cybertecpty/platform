@@ -360,3 +360,37 @@ The first package also loads a config that sets an HTML parser for those files. 
 so the file is parsed as JavaScript.
 
 </details>
+
+### Sharing ESLint flat config blocks through a function
+
+A flat config is an array, so a shared config file can export a function that returns some of its
+entries, and each consumer spreads the result into its own array. This keeps one copy of the rules
+while each consumer passes what differs, such as a path.
+
+```js
+// shared.config.mjs
+export function orderRules(folder = '') {
+  return [{ files: [`${folder}**/*.ts`], rules: { eqeqeq: 'error' } }];
+}
+
+// packages/shop/eslint.config.mjs
+import { orderRules } from '../../shared.config.mjs';
+
+export default [...orderRules()];
+```
+
+- **Globs follow the config that is loaded:** `files` and `ignores` are resolved against the folder
+  of the config file ESLint loaded, not the file that declares the entry. `**/*.ts` in the shared
+  function means the consumer's files.
+- **Pin an entry with `basePath`:** set it when a glob such as `packages/**` is written from the
+  repository root, so it still matches when a package's own config spreads it (ESLint 9.30 or later).
+
+**Check yourself**
+
+<details>
+<summary>A shared entry with <code>files: ['packages/**/*.ts']</code> matches nothing when a package lints itself. Why?</summary>
+
+The glob is resolved against the package's folder, where there is no `packages` folder. Setting
+`basePath` to the repository root fixes it.
+
+</details>

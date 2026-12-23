@@ -407,3 +407,34 @@ The component had an inline template, which the processor lints as a virtual `.h
 Add the component's `.ts` path followed by `/**` to the block's `ignores`.
 
 </details>
+
+### Classes in `host` are not template attributes
+
+A component or directive can put classes on its own element with the `host` object. Those classes
+are a string value in TypeScript, not a `class` attribute in a template, so a linter that checks
+class names in templates does not see them.
+
+```ts
+@Component({
+  selector: 'app-order-card',
+  host: { class: 'order-card highlighted' },
+  template: '<p>Order</p>'
+})
+export class OrderCard {}
+```
+
+- **Check both places:** the class checker also needs to run on `.ts` files, with a selector that
+  finds the `class` value of `host` in the decorator. How to configure that depends on the linter
+  plugin.
+- **Bindings are separate:** `[class]` and `[class.active]` in `host` are other keys, so a selector
+  for `class` does not cover them.
+
+**Check yourself**
+
+<details>
+<summary>A misspelled class is reported in a template but not in <code>host</code>. Why?</summary>
+
+The rule runs only on template files. The `host` class list is a TypeScript object value, which needs
+its own selector on the decorator.
+
+</details>
