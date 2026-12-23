@@ -7,7 +7,7 @@ const { describe, it } = require('node:test');
 const { toRepoRelative } = require('./dotnet-format-staged.cjs');
 
 const SCRIPT = path.join(__dirname, 'dotnet-format-staged.cjs');
-const PROJECT_DIR = path.resolve(__dirname, '../libs/gaming-collection/api');
+const PROJECT_DIR = path.resolve(__dirname, '../apps/gamers-source/gaming-collection/api');
 
 describe('toRepoRelative', () => {
   it('converts an absolute path to a forward-slash repo-relative one', () => {

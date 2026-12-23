@@ -1,0 +1,4 @@
+{
+  "name": "gaming-collection-api-tests",
+  "tags": ["platform:backend", "type:testing", "app:gamers-source", "domain:gaming-collection"]
+}

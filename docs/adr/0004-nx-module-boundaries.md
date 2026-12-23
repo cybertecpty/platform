@@ -846,3 +846,35 @@ component that an app's own route table loads for its wildcard route.
 - **A `type:core` lib may hold a page that the app's route table loads eagerly.** Presentational
   components that other libs compose stay in `type:ui`.
 - **The matrix is unchanged.**
+
+## Amendment (2026-12-23): an app carries `app:<name>` instead of a `domain:` tag
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `app:` rows in `DEP_CONSTRAINTS`, and the tags of the projects under `apps/`
+
+The 2026-10-27 amendment gave the apps of Gamer's Source a domain of their own, whose row allowed
+`domain:*`. An app is not a product domain, and that row restricted nothing. The repo is to hold
+several unrelated apps, so each app must be limited to the domains it should use.
+
+### Considered options
+
+1. **Keep `domain:<app>` and narrow its row to a list of domains.** Rejected: the list is a second
+   place to maintain, and the tag still names an app as a domain.
+2. **A new tag on the app for each domain it may use.** Rejected: the existing tags are enough.
+3. **`app:<name>` on the app and on each lib it may use.** **(chosen)**
+
+### Decision
+
+- **An app's own projects (the app, its API host and its e2e project) carry `app:<name>` and no
+  `domain:` tag.** `<name>` is the folder under `apps/` (ADR 0023). A lib still carries exactly one
+  `domain:` tag.
+- **Each app has a row:** `app:<name>` may depend on `app:<name>` and `domain:shared`. The row applies to
+  the libs with that tag too. Their `domain:` rows are unchanged, so domains stay isolated.
+- **`domain:gamers-source` is removed**, and `cybertec-io` is no longer `domain:shared`.
+
+### Consequences
+
+- **A new app needs its row added by hand.** An app without one is not limited, and nothing reports it.
+- **`.astro` files are not covered.** The boundary rule does not run on them, so an import in the
+  frontmatter of a `cybertec-io` component is not checked.
