@@ -11,6 +11,7 @@ import {
   addProjectConfiguration,
   formatFiles,
   generateFiles,
+  getProjects,
   joinPathFragments,
   logger,
   names,
@@ -103,7 +104,15 @@ async function addToContract(
   const typesLib = findTypesLib(tree, { app, domain });
 
   if (typesLib) {
-    return connectToTypesLib(tree, { app, domain }, typesLib.name, apiLib);
+    return connectToTypesLib(tree, { app, domain, host }, typesLib.name, apiLib);
+  }
+
+  const typesLibName = projectNameFromOpts({ domain, platform: 'frontend', type: 'types' });
+
+  if (getProjects(tree).has(typesLibName)) {
+    return () => {
+      logger.info(`No types lib was created: a project named ${typesLibName} already exists.`);
+    };
   }
 
   if (app) {
@@ -126,7 +135,7 @@ async function addToContract(
  */
 function connectToTypesLib(
   tree: Tree,
-  { app, domain }: Pick<DotnetLibGeneratorOptions, 'app' | 'domain'>,
+  { app, domain, host: chosenHost }: Pick<DotnetLibGeneratorOptions, 'app' | 'domain' | 'host'>,
   typesLib: string,
   apiLib: string
 ): GeneratorCallback {
@@ -156,6 +165,11 @@ function connectToTypesLib(
 
   return async () => {
     await addProjectReference(hostCsproj, csproj);
+
+    if (chosenHost && chosenHost !== host) {
+      logger.info(`\`--host=${chosenHost}\` was ignored: ${typesLib} is typed from ${host}.`);
+    }
+
     logger.info(steps);
   };
 }

@@ -13,6 +13,7 @@ describe('hostProgramSteps', () => {
     tree.write(
       'libs/billing/api/Endpoints/InvoiceEndpoints.cs',
       `namespace BillingApi;
+/// <summary>The wire class for invoices.</summary>
 public static class InvoiceEndpoints
 {
     public const string DocumentName = "billing";

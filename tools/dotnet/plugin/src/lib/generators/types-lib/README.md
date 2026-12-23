@@ -11,7 +11,7 @@ Creates a domain's generated types lib (ADR 0017): a `type:types` lib whose Type
 - References the `api` libs from the host's `.csproj` with `dotnet add reference`.
 - Prints what is left to do in the host's `Program.cs`: registering the document and mapping the endpoints, plus adding `Microsoft.Extensions.ApiDescription.Server` if the `.csproj` lacks it.
 
-It throws when the domain already has a types lib (one with a `typesgen` target, or at the folder above), when `--host` is not a backend `type:app` project of the app, or when `--app` has no frontend app project.
+It throws when the domain already has a types lib (one with a `typesgen` target, or at the folder above) or no `api` lib, when another project has the lib's name (another app's types lib, or `types` for the `shared` domain), when `--host` is not a backend `type:app` project of the app, or when `--app` has no frontend app project.
 
 ## Choosing the host
 

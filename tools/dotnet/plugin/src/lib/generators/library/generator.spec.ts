@@ -222,6 +222,31 @@ describe('dotnetLibGenerator', () => {
       expect(info).toHaveBeenCalledWith(expect.stringContaining('No types lib was created'));
     });
 
+    it('skips the types lib, saying why, when its name is taken', async () => {
+      addProjectConfiguration(tree, 'gaming-collection-types', {
+        root: 'apps/shop/gaming-collection/types',
+        tags: ['app:shop', 'domain:gaming-collection', 'platform:frontend', 'type:types']
+      });
+      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+
+      const callback = await run();
+      await callback();
+
+      expect(typesLibGenerator).not.toHaveBeenCalled();
+      expect(info).toHaveBeenCalledWith(expect.stringContaining('already exists'));
+    });
+
+    it('says when `--host` is not the host the types lib already has', async () => {
+      addHost();
+      addTypesLib({ typesgen: { dependsOn: ['shop-api:build'] } });
+      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+
+      const callback = await run({ group: 'wishlist', host: 'other-api' });
+      await callback();
+
+      expect(info).toHaveBeenCalledWith(expect.stringContaining('`--host=other-api` was ignored'));
+    });
+
     it('connects a further api lib to the existing types lib and its host', async () => {
       addHost();
       addTypesLib({ typesgen: { dependsOn: ['shop-api:build'] } });

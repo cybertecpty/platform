@@ -37,8 +37,8 @@ const API_UTILS_PROJECT = 'dotnet-api-utils';
  * Otherwise the returned callback references the api libs from the host and prints what is left
  * to do in the host's `Program.cs`.
  *
- * @throws when the domain already has a types lib, `host` is not a backend app, or `app` has no
- * frontend app project.
+ * @throws when the domain already has a types lib or no `api` lib, another project has the types
+ * lib's name, `host` is not a backend app, or `app` has no frontend app project.
  */
 export async function typesLibGenerator(
   tree: Tree,
@@ -56,6 +56,21 @@ export async function typesLibGenerator(
     throw new Error(`The \`${domainName}\` domain already has a types lib: ${existing.name}.`);
   }
 
+  const name = projectNameFromOpts(projectOptions);
+
+  // Another owner's types lib, or for the `shared` domain the workspace's own `types` lib.
+  if (getProjects(tree).has(name)) {
+    throw new Error(`A project named ${name} already exists, so no types lib can be created.`);
+  }
+
+  const apiLibs = findDomainApiLibs(tree, { app, domain });
+
+  if (apiLibs.length === 0) {
+    throw new Error(
+      `The \`${domainName}\` domain has no \`api\` lib${app ? ` that \`${app}\` can use` : ''}. Create it with \`dotnet-lib api\` first.`
+    );
+  }
+
   const host = await chooseHost(tree, options);
 
   if (!host) {
@@ -68,7 +83,6 @@ export async function typesLibGenerator(
     };
   }
 
-  const name = projectNameFromOpts(projectOptions);
   const root = projectDirFromOpts(projectOptions);
   const importPath = `${getWorkspaceScope(tree)}/${name}`;
   const hostRoot = readProjectConfiguration(tree, host).root;
@@ -94,7 +108,6 @@ export async function typesLibGenerator(
     tmpl: ''
   });
 
-  const apiLibs = findDomainApiLibs(tree, { app, domain });
   const config = readProjectConfiguration(tree, name);
 
   config.implicitDependencies = [

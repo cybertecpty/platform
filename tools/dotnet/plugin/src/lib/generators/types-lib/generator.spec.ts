@@ -129,6 +129,11 @@ describe('typesLibGenerator', () => {
 
   it('creates nothing and prints the command to run when no host is chosen', async () => {
     vi.stubEnv('NX_INTERACTIVE', 'false');
+    add('billing-shared-api', 'libs/billing/shared/api', [
+      'type:api',
+      'platform:backend',
+      'domain:billing'
+    ]);
     const changes = tree.listChanges().length;
 
     const callback = await run({ app: undefined });
@@ -145,6 +150,20 @@ describe('typesLibGenerator', () => {
     add('billing-types', root, ['type:types', 'platform:frontend', 'domain:billing', 'app:shop']);
 
     await expect(run()).rejects.toThrow('already has a types lib');
+  });
+
+  it('refuses a name another project has', async () => {
+    add('billing-types', 'libs/billing/types', [
+      'type:types',
+      'platform:frontend',
+      'domain:billing'
+    ]);
+
+    await expect(run()).rejects.toThrow('A project named billing-types already exists');
+  });
+
+  it('refuses a domain with no api lib', async () => {
+    await expect(run({ domain: 'biling' })).rejects.toThrow('has no `api` lib');
   });
 
   it('rejects an app with no frontend project', async () => {

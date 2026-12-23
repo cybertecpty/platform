@@ -69,7 +69,8 @@ function readEndpointsClass(
       return {
         mapMethod,
         namespace: /^namespace ([\w.]+)/m.exec(source)?.[1],
-        className: /\bclass (\w+)/.exec(source)?.[1]
+        // Modifiers only before `class`, so a comment that mentions one does not match.
+        className: /^[\w \t]*\bclass (\w+)/m.exec(source)?.[1]
       };
     }
   }
