@@ -2,6 +2,7 @@ import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/conf
 import ngrx from '@ngrx/eslint-plugin';
 import nx from '@nx/eslint-plugin';
 import vitest from '@vitest/eslint-plugin';
+import angular from 'angular-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import astro from 'eslint-plugin-astro';
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
@@ -368,6 +369,8 @@ export default [
   {
     ...libraryTailwind,
     files: ['libs/**/*.html'],
+    // Also set here because a lib without the Angular configs has no HTML parser.
+    languageOptions: { parser: angular.templateParser },
     settings: { 'better-tailwindcss': { entryPoint: libraryTailwindEntryPoint } }
   },
   {

@@ -573,14 +573,14 @@ The 2026-12-21 blocks sit in each app's config, so a class in a library's templa
 
 - **Two blocks in the root config,** on `libs/**/*.html` (external and inline templates) and
   `libs/**/*.ts` (`host` classes), with `no-unknown-classes`, `no-conflicting-classes` and
-  `no-duplicate-classes` at `error`. A new library is covered without adding anything.
+  `no-duplicate-classes` at `error`. A new library under `libs/` is covered without adding anything.
 - **Checked against the shared preset.** The plugin needs a stylesheet that imports Tailwind, so
   `styles/lint.css` imports `tailwindcss` and `preset.css`. No build uses it.
 - **`host` classes take their own selector,** because in TS source they are not an attribute: the
   `class` value of the `host` object passed to `@Component` or `@Directive`. The TS block checks
   nothing else.
-- **`styles/**` is an input of every `lint` target,** so a preset change reruns lint. Apps import the
-  preset too.
+- **`styles/**` is added to the `lint` inputs in `nx.json`,** so a preset change reruns library lint.
+  A project that declares its own `lint` inputs has to list it.
 
 ### Considered options
 
@@ -591,6 +591,6 @@ The 2026-12-21 blocks sit in each app's config, so a class in a library's templa
 
 - A library is checked against the preset only, so a class that one app's stylesheet defines is
   reported as unknown.
-- `[class.name]` host bindings are not checked.
+- Host bindings (`[class]`, `[class.name]` and `@HostBinding('class')`) are not checked.
 - Libraries under `apps/` are not matched by the `libs/**` globs.
 - Class order in library templates is not checked.
