@@ -14,7 +14,8 @@ import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
 import {
   appOwnedImportBlocks,
-  appOwnedLibAliases
+  appOwnedLibAliases,
+  appOwnedLibFolders
 } from './tools/nx/utils/src/lib/app-owned-libs.mts';
 import { DEP_CONSTRAINTS } from './tools/nx/utils/src/lib/dep-constraints-const.mts';
 
@@ -103,10 +104,8 @@ const testingImportFiles = [
 // is free for it: the blocks below turn it off in favor of the TypeScript-aware one. With no
 // app-owned lib, there are no blocks.
 const tsconfigBase = JSON.parse(readFileSync(`${workspaceRoot}/tsconfig.base.json`, 'utf8'));
-const appOwnedBlocks = appOwnedImportBlocks(
-  appOwnedLibAliases(tsconfigBase.compilerOptions.paths ?? {}),
-  workspaceRoot
-);
+const tsconfigPaths = tsconfigBase.compilerOptions.paths ?? {};
+const appOwnedBlocks = appOwnedImportBlocks(appOwnedLibAliases(tsconfigPaths), workspaceRoot);
 
 // The Tailwind class checks (ADR 0008): templates, and the `host` classes of `@Component` and
 // `@Directive`. A `host` class list is not an attribute in TS source, so it takes a selector on the
@@ -123,6 +122,8 @@ const hostClassSelector = {
   match: [{ type: 'objectValues', path: '^host\\.class$' }]
 };
 const libraryTailwindEntryPoint = join(workspaceRoot, 'styles/lint.css');
+// Where the libs are: `libs/`, and the folder of each lib that an app owns (ADR 0023).
+const libraryFolders = ['libs/', ...appOwnedLibFolders(tsconfigPaths)];
 
 // The blocks that run those checks on the files under `folder` (all files when empty), against the
 // stylesheet at `entryPoint`. Libraries use them below; an app spreads them into its own config.
@@ -386,10 +387,9 @@ export default [
     ignores: playwrightLibIgnores,
     ...playwright.configs['flat/recommended']
   },
-  ...tailwindClassBlocks(libraryTailwindEntryPoint, 'libs/').map(block => ({
-    ...block,
-    basePath: workspaceRoot
-  })),
+  ...libraryFolders
+    .flatMap(folder => tailwindClassBlocks(libraryTailwindEntryPoint, folder))
+    .map(block => ({ ...block, basePath: workspaceRoot })),
   // Astro components (ADR 0012). `flat/recommended` parses `.astro` files and lints their
   // frontmatter and `<script>` blocks as virtual `*.astro/*.{js,ts}` files. Its
   // rules-only entry has no `files`, so it is scoped to `.astro` here to keep it off
