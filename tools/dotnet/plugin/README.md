@@ -5,6 +5,7 @@ Nx plugin for the workspace's .NET projects (`platform:tools`, `type:plugin`). I
 ## Generators
 
 - [`dotnet-lib`](src/lib/generators/library/README.md): creates a backend .NET class library with its `project.json`, tags and solution entry.
+- [`types-lib`](src/lib/generators/types-lib/README.md): creates a domain's generated types lib, with the `typesgen` target that types it from the host app's OpenAPI document.
 
 ## Executors
 

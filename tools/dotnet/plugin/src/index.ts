@@ -4,5 +4,7 @@ export { default as checkCoverageOutputExecutor } from './lib/executors/check-co
 export type { CheckCoverageOutputExecutorOptions } from './lib/executors/check-coverage-output/schema';
 export { default as dotnetLibGenerator } from './lib/generators/library/generator';
 export type { DotnetLibGeneratorOptions } from './lib/generators/library/schema';
+export { default as typesLibGenerator } from './lib/generators/types-lib/generator';
+export type { TypesLibGeneratorOptions } from './lib/generators/types-lib/schema';
 export { createNodes } from './lib/plugin/create-nodes';
 export type { CheckBoundariesPluginOptions } from './lib/plugin/create-nodes';

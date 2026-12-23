@@ -4,6 +4,11 @@
       "factory": "./src/lib/generators/library/generator",
       "schema": "./src/lib/generators/library/schema.json",
       "description": "Create a backend .NET class library with its project.json, tags and solution entry, under libs/<domain>/[<group>/]<type> (ADR 0009)."
+    },
+    "types-lib": {
+      "factory": "./src/lib/generators/types-lib/generator",
+      "schema": "./src/lib/generators/types-lib/schema.json",
+      "description": "Create a domain's type:types lib, with a typesgen target that generates its types from the host app's OpenAPI document (ADR 0017)."
     }
   }
 }

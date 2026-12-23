@@ -126,6 +126,18 @@
         "cwd": "{projectRoot}"
       }
     },
+    "typesgen": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/redocly.yaml",
+        {
+          "externalDependencies": ["openapi-typescript"]
+        },
+        "{workspaceRoot}/package.json"
+      ],
+      "outputs": ["{projectRoot}/src/lib/generated"]
+    },
     "typecheck": {
       "executor": "nx:run-commands",
       "cache": true,

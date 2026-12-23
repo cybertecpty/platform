@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "$id": "TypesLibGenerator",
+  "title": "Create a Generated Types Library",
+  "description": "Create a `type:types` lib for a domain whose TypeScript types `typesgen` generates from the host app's OpenAPI document (ADR 0017).",
+  "type": "object",
+  "examples": [
+    {
+      "command": "nx g @cybertecpty/dotnet-plugin:types-lib --domain=billing --app=shop",
+      "description": "Generates `billing-types` at `apps/shop/billing/types`, typed from the app's backend project."
+    },
+    {
+      "command": "nx g @cybertecpty/dotnet-plugin:types-lib --domain=billing --host=shop-api",
+      "description": "Generates `billing-types` at `libs/billing/types`, typed from `shop-api`."
+    }
+  ],
+  "properties": {
+    "domain": {
+      "type": "string",
+      "description": "The product domain, with optional `/`-separated subdomains.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
+      "x-priority": "important"
+    },
+    "app": {
+      "type": "string",
+      "description": "The app that owns the library (ADR 0023). Places it under `apps/<app>` and tags it `app:<app>`.",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "host": {
+      "type": "string",
+      "description": "The backend app project that serves the domain's endpoints. Without it, an app's only backend project is used, or an interactive run asks."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting files.",
+      "default": false,
+      "x-priority": "internal"
+    }
+  },
+  "required": ["domain"]
+}
