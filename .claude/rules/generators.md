@@ -44,6 +44,9 @@ Moved here from `docs/agents/conventions.md` §8. Loads when working in an Nx pl
   `assertFilesAbsent(tree, directory, fileName)` from `@cybertecpty/nx-utils`. `generateFiles` and
   most upstream generators replace a file without a warning, so a rerun would erase the user's
   edits. Check before calling the upstream generator.
+- When a generator's output goes into a folder that other items share, check for two clashes: every
+  file the run writes (templates and styles too, not only the `.ts` and spec), and the names
+  exported by sibling generators given the same `name`.
 - Add an export to a project's barrel with `addProjectExport(tree, projectConfig, modulePath)` from
   `@cybertecpty/nx-utils`, which writes `export * from './lib/…'` relative to the source root from
   the module's workspace-relative path (no extension). Use `addBarrelExport(tree, barrelPath,
