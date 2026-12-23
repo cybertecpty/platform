@@ -85,6 +85,9 @@
   "nxCloudId": "6a95fdc6e0d4baed8e2bbe46",
   "analytics": true,
   "targetDefaults": {
+    "lint": {
+      "inputs": ["...", "{workspaceRoot}/styles/**/*"]
+    },
     "@nx/js:tsc": {
       "cache": true,
       "dependsOn": ["^build"],

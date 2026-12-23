@@ -43,3 +43,5 @@ Moved here from `docs/agents/conventions.md` §8. Loads when editing an ESLint c
   classes, plus class order in the Astro site only. `entryPoint` must be an absolute path built from
   `import.meta.dirname`, because `nx lint` runs from the project folder. Class order in Angular
   templates is Prettier's, with `tailwindStylesheet` set in `.prettierrc.json`.
+  Libraries under `libs/` are checked by the root config instead (ADR 0008, 2026-12-23), against
+  `styles/lint.css`: templates, and `host` classes on `@Component` and `@Directive`.
