@@ -36,5 +36,7 @@ decision that meets the test, say in the issue which ADR records it.
   number): the header list (Status, Date, Deciders, Implemented by), then Context and problem
   statement, Decision drivers, Considered options, Decision outcome (with Locked parameters when
   there are any), Consequences, More information.
+- Before numbering a new ADR, check the open PRs as well as `develop`: another branch can hold
+  the same number, and nothing reports the clash.
 - An amendment adds a dated section to the existing ADR and says what changed; it doesn't rewrite
   the original decision text.
