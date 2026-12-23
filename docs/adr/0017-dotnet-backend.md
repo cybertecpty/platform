@@ -658,3 +658,13 @@ That also keeps stale types off `develop`. Choosing not to commit gives up:
 - type changes in PR review (the C# DTO change is what gets reviewed);
 - a clone or worktree that works in the editor before a task has run;
 - building the frontend without the .NET SDK.
+
+## Amendment (2026-12-23): the `gaming-collection` libs are app-owned
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0023's 2026-12-23 amendment (#529)
+
+The `gaming-collection` `api` and `types` libs are in `apps/gamers-source/gaming-collection/`, not
+`libs/gaming-collection/`, because only Gamer's Source uses them. Earlier sections keep the old
+paths for the record.
