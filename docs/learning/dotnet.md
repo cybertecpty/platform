@@ -938,6 +938,21 @@ A `.csproj` describes one project. `Microsoft.NET.Sdk` is the plain SDK and
 
 A `ProjectReference` makes one project depend on another.
 
+References carry through a chain: if `Shop.Api` references `Shop.Orders`, and `Shop.Orders`
+references `Shop.Money`, then `Shop.Api` can use the types in `Shop.Money` too. They don't link
+siblings: if `Shop.Api` references both `Shop.Orders` and `Shop.Money` directly, `Shop.Orders` still
+cannot see `Shop.Money` until it references it itself.
+
+**Check yourself**
+
+<details>
+<summary>An app references two libraries, A and B. Can code in A use a public type from B?</summary>
+
+No. A sees B only through its own references, direct or through a chain. What the app references
+gives A nothing.
+
+</details>
+
 ### `Directory.Build.props`
 
 MSBuild automatically imports this file for every project beneath it. It is the place for settings
