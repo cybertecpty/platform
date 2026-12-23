@@ -147,3 +147,13 @@ what it left open: one backend setup that produces every error body, a contract 
 it, a `traceId` and `instance` on every body, and a frontend that normalizes errors that never
 reached the backend. It also makes this ADR's "Nothing enforces the conventions" risk partly
 resolved for errors. The original text is kept for the record.
+
+## Amendment (2026-12-23): the first endpoint's library is app-owned
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0023's 2026-12-23 amendment (#529)
+
+The library behind `GET /collections/{collectionId}` is in
+`apps/gamers-source/gaming-collection/api`, not `libs/gaming-collection/api`. The host is unchanged,
+and the header above keeps the old path for the record.
