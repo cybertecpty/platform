@@ -677,6 +677,28 @@ A <code>404</code> response with no body.
 
 </details>
 
+#### Typed result unions
+
+A handler whose return type is `IResult` can return anything, so the generated OpenAPI document
+cannot say what a success looks like. Naming the possible results in the return type tells it:
+
+```csharp
+static Results<Ok<Order>, NotFound> GetOrder(Guid id) =>
+  Find(id) is { } order ? TypedResults.Ok(order) : TypedResults.NotFound();
+```
+
+The document then lists a `200` with the `Order` schema, and the compiler rejects any result that is
+not in the list.
+
+**Check yourself**
+
+<details>
+<summary>An endpoint returns <code>IResult</code>. Why might <code>Order</code> be missing from the document?</summary>
+
+Nothing in the signature mentions it. Declare it in the return type, or with <code>.Produces<Order>()</code>.
+
+</details>
+
 ### Builders and chaining
 
 Routes are added to an `IEndpointRouteBuilder`, the thing the app (`WebApplication`) implements. A
@@ -721,6 +743,28 @@ inside it inherits its settings.
 
 Every endpoint mapped on it, including ones in nested groups. Endpoints added later are probably
 covered too, but that was not tried.
+
+</details>
+
+### OpenAPI documents
+
+`AddOpenApi("orders")` registers a document named `orders` (the default name is `v1`). Call it once per
+document. An endpoint joins a document through its group name:
+
+```csharp
+builder.Services.AddOpenApi("orders");
+app.MapGroup("/orders").WithGroupName("orders");
+```
+
+An endpoint with **no** group name appears in every document. The
+`Microsoft.Extensions.ApiDescription.Server` package also writes each document to a file at build time.
+
+**Check yourself**
+
+<details>
+<summary>Two documents are registered and a health endpoint has no group name. Which document lists it?</summary>
+
+Both.
 
 </details>
 
@@ -851,6 +895,14 @@ without checks and without an error.
 
 ASP.NET Core writes camelCase JSON by default. `JsonStringEnumConverter` writes enums as their
 names, so `OrderStatus.Shipped` is `"Shipped"` and not `2`.
+
+ASP.NET Core's web defaults also accept a number sent as a string (`"3"`), so the OpenAPI document
+describes numbers as integer **or** string. To allow numbers only:
+
+```csharp
+builder.Services.ConfigureHttpJsonOptions(options =>
+  options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+```
 
 ### REST API vocabulary
 

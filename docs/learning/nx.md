@@ -59,3 +59,63 @@ can return a stale cached result.
 Print the merged project configuration with `nx show project {name} --json`.
 
 </details>
+
+### Generated files that are not committed
+
+Nx builds a task's cache hash from its inputs, and a file pattern does not pick up gitignored files.
+When one task generates code that another compiles, declare the generated files as inputs:
+
+```json
+{ "inputs": ["default", { "dependentTasksOutputFiles": "**/*.ts", "transitive": true }] }
+```
+
+**Check yourself**
+
+<details>
+<summary>A generator upgrade changes the output, but the consumer replays a cached typecheck. What is missing?</summary>
+
+The generated files in the consumer's inputs.
+
+</details>
+
+## Project graph
+
+### Implicit dependencies
+
+`implicitDependencies` declares a dependency that no import shows:
+
+```json
+{ "implicitDependencies": ["orders-api"] }
+```
+
+It is a real edge in the graph. Affected detection follows it, and so do module boundary rules that
+look at indirect dependencies. It takes project names; an npm package name was rejected.
+
+**Check yourself**
+
+<details>
+<summary>A lib gains an implicit dependency on an app and lint starts failing elsewhere. Why?</summary>
+
+Projects that import the lib now reach the app through it, which a boundary rule may forbid.
+
+</details>
+
+## Code generation
+
+### Sync generator or cached task?
+
+A **sync generator** updates committed files and runs before tasks start, so it cannot use a task's
+output. Sync generators attached to a task are skipped in CI, where `nx sync:check` reports stale
+files instead.
+
+A **cached task** runs in dependency order, so it can generate from another task's output (say, a
+build), and its result need not be committed.
+
+**Check yourself**
+
+<details>
+<summary>The input to your code generator only exists after a build. Which do you use?</summary>
+
+A cached task that depends on the build.
+
+</details>
