@@ -100,6 +100,47 @@ Projects that import the lib now reach the app through it, which a boundary rule
 
 </details>
 
+## Module boundaries
+
+### How tag rules combine
+
+The module boundary lint rule limits imports by project tags. Each constraint names a source tag and
+what a project with that tag may depend on:
+
+```json
+{
+  "depConstraints": [
+    { "sourceTag": "scope:orders", "onlyDependOnLibsWithTags": ["scope:orders", "scope:shared"] },
+    { "sourceTag": "type:ui", "onlyDependOnLibsWithTags": ["type:ui", "type:utils"] }
+  ]
+}
+```
+
+- **Every matching constraint applies.** A project tagged `scope:orders` and `type:ui` may import a
+  lib only if both constraints allow it.
+- **A tag no constraint names adds no limit.** Add a `team:billing` tag without a constraint and
+  nothing changes, so a forgotten constraint does not show up as an error.
+- **Matching nothing is different.** A project whose tags match no constraint at all may not depend
+  on any lib.
+- **The target needs only one listed tag.** `["scope:orders", "scope:shared"]` means either one.
+
+**Check yourself**
+
+<details>
+<summary>A <code>scope:orders</code>, <code>type:ui</code> project imports a lib tagged <code>scope:orders</code>, <code>type:data-access</code>. Allowed?</summary>
+
+No. The scope constraint allows it, but the type constraint does not, and both apply.
+
+</details>
+
+<details>
+<summary>A new <code>scope:invoices</code> tag has no constraint, and the project is also <code>type:ui</code>. What limits its imports?</summary>
+
+Only the `type:ui` constraint. It can import from any scope, and lint reports nothing about the
+missing rule.
+
+</details>
+
 ## Code generation
 
 ### Sync generator or cached task?
