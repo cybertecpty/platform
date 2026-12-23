@@ -20,8 +20,7 @@
     },
     "directory": {
       "type": "string",
-      "description": "A directory where the Signal Store Feature is placed, relative to the 'lib' folder of the project's source root. If not provided, the Signal Store Feature will be placed in the 'features' folder.",
-      "default": "features"
+      "description": "A directory where the Signal Store Feature is placed, relative to the 'lib' folder of the project's source root. If not provided, the Signal Store Feature will be placed directly in the 'lib' folder."
     },
     "export": {
       "type": "boolean",

@@ -145,6 +145,20 @@ export function projectSrcLibPath(projectConfig: ProjectSourceLocation): string 
 }
 
 /**
+ * The workspace-relative path of `directory` with the project's `src/lib` as its root: an empty
+ * `directory` is `src/lib` itself, and a `..` or leading slash cannot lead outside it.
+ */
+export function projectSrcLibSubdirectory(
+  projectConfig: ProjectSourceLocation,
+  directory: string
+): string {
+  // resolving from the root drops every `..` that would climb above it
+  const rooted = posix.resolve('/', directory.replaceAll('\\', '/'));
+
+  return joinPathFragments(projectSrcLibPath(projectConfig), rooted.slice(1));
+}
+
+/**
  * The project's source root as a workspace-relative path: its `sourceRoot`, or `{root}/src` when it
  * has none.
  */

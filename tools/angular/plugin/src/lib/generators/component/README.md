@@ -39,8 +39,9 @@ nx g @cybertecpty/angular-plugin:ng-comp {name} --project={library}
   It must be a `core`, `feature` or `ui` library.
 - `path` — the folder to create the component in, relative to the library's `src/lib` folder. The
   files go directly in it. The default is `{name}`, which gives `{name}/{name}.ts`, or `src/lib`
-  itself when `--inlineTemplate` and `--inlineStyle` are both set, which gives `{name}.ts`. The component is always named by `name`. The folder must be inside
-  `src/lib`.
+  itself when `--inlineTemplate` and `--inlineStyle` are both set, which gives `{name}.ts`. The
+  component is always named by `name`. The path is always read from `src/lib`, so `..` cannot leave
+  it.
 - `prefix` — the prefix of the generated selector.
 - `selector` — the full selector, instead of one built from the prefix and name.
 - `skipSelector` — generate no selector. Defaults to `false`.

@@ -7,7 +7,7 @@ import { signalStoreFeatureGenerator } from './generator';
 import type { SignalStoreFeatureGeneratorOptions } from './schema';
 
 const ROOT = 'libs/demo';
-const FEATURE_DIR = `${ROOT}/src/lib/features`;
+const FEATURE_DIR = `${ROOT}/src/lib`;
 const BARREL = `${ROOT}/src/index.ts`;
 
 function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
@@ -33,7 +33,7 @@ describe('signalStoreFeatureGenerator', () => {
     addProject(tree);
   });
 
-  it('writes the feature and its spec to `features/`, named for the feature', async () => {
+  it('writes the feature and its spec to `src/lib`, named for the feature', async () => {
     await generate();
 
     expect(tree.exists(`${FEATURE_DIR}/with-book-search.ts`)).toBe(true);
@@ -82,7 +82,14 @@ describe('signalStoreFeatureGenerator', () => {
     const barrel = tree.read(BARREL, 'utf-8');
 
     expect(barrel).toContain("export * from './lib/existing';");
-    expect(barrel).toContain("export * from './lib/features/with-book-search';");
+    expect(barrel).toContain("export * from './lib/with-book-search';");
+  });
+
+  it('keeps a `directory` that climbs upwards inside `src/lib`', async () => {
+    await generate({ directory: '../../books' });
+
+    expect(tree.exists(`${ROOT}/src/lib/books/with-book-search.ts`)).toBe(true);
+    expect(tree.read(BARREL, 'utf-8')).toContain("export * from './lib/books/with-book-search';");
   });
 
   it('exports from the `directory` it was placed in', async () => {
@@ -140,7 +147,7 @@ describe('signalStoreFeatureGenerator', () => {
     'rejects the name "%s" and writes nothing',
     async name => {
       await expect(generate({ name })).rejects.toThrow(`Invalid name "${name}".`);
-      expect(tree.exists(FEATURE_DIR)).toBe(false);
+      expect(tree.exists(`${ROOT}/src/lib`)).toBe(false);
       expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
     }
   );
@@ -149,7 +156,7 @@ describe('signalStoreFeatureGenerator', () => {
     await expect(generate({ name: 'with-book-search' })).rejects.toThrow(
       'Leave off the "with-" prefix'
     );
-    expect(tree.exists(FEATURE_DIR)).toBe(false);
+    expect(tree.exists(`${ROOT}/src/lib`)).toBe(false);
   });
 });
 

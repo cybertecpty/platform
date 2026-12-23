@@ -7,7 +7,7 @@ export type NormalizedSignalStoreFeatureGeneratorOptions = SetRequired<
 
 export interface SignalStoreFeatureGeneratorOptions {
   /**
-   * A directory where the Signal Store Feature is placed, relative to the 'lib' folder of the project's source root. If not provided, the Signal Store Feature will be placed in the 'features' folder.
+   * A directory where the Signal Store Feature is placed, relative to the 'lib' folder of the project's source root. If not provided, the Signal Store Feature will be placed directly in the 'lib' folder.
    */
   readonly directory?: string;
   /**

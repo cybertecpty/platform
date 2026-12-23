@@ -198,13 +198,17 @@ describe('ngCompGenerator', () => {
     );
   });
 
-  it.each(['../other/src/lib/x', '../../../../outside'])(
-    'rejects the path "%s" outside the project src/lib folder and generates nothing',
-    async path => {
-      await expect(generate({ path })).rejects.toThrow('outside the src/lib folder');
-      expect(componentGeneratorMock).not.toHaveBeenCalled();
-    }
-  );
+  it.each([
+    ['../other/src/lib/x', 'other/src/lib/x'],
+    ['../../../../outside', 'outside']
+  ])('reads the path "%s" with the project src/lib folder as its root', async (path, folder) => {
+    await generate({ path });
+
+    expect(componentGeneratorMock).toHaveBeenCalledWith(
+      tree,
+      expect.objectContaining({ path: `${ROOT}/src/lib/${folder}/book-card` })
+    );
+  });
 
   it('leaves the export to the Nx component generator for a component that is not standalone', async () => {
     await generate({ standalone: false, export: true });

@@ -2,7 +2,7 @@ import {
   addProjectExport,
   assertFilesAbsent,
   assertValidName,
-  projectSrcLibPath
+  projectSrcLibSubdirectory
 } from '@cybertecpty/nx-utils';
 import {
   formatFiles,
@@ -47,8 +47,7 @@ export async function signalStoreFeatureGenerator(
 
   assertValidProjectType(projectConfig);
 
-  const srcLibDir = projectSrcLibPath(projectConfig);
-  const targetDir = joinPathFragments(srcLibDir, options.directory);
+  const targetDir = projectSrcLibSubdirectory(projectConfig, options.directory);
   const { className } = names(options.name);
 
   const featureName = `with${className}`;
@@ -78,7 +77,7 @@ function normalizeOpts(
 ): NormalizedSignalStoreFeatureGeneratorOptions {
   return {
     ...options,
-    directory: options.directory || 'features',
+    directory: options.directory ?? '',
     export: options.export ?? true
   };
 }

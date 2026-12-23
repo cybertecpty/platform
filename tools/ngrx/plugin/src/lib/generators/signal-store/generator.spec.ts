@@ -7,7 +7,7 @@ import { signalStoreGenerator } from './generator';
 import type { SignalStoreGeneratorOptions } from './schema';
 
 const ROOT = 'libs/demo';
-const STORE_DIR = `${ROOT}/src/lib/stores`;
+const STORE_DIR = `${ROOT}/src/lib`;
 const BARREL = `${ROOT}/src/index.ts`;
 
 function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
@@ -31,7 +31,7 @@ describe('signalStoreGenerator', () => {
     addProject(tree);
   });
 
-  it('writes the store and its spec to `stores/`, named for the store', async () => {
+  it('writes the store and its spec to `src/lib`, named for the store', async () => {
     await generate();
 
     expect(tree.exists(`${STORE_DIR}/book-search-store.ts`)).toBe(true);
@@ -207,7 +207,14 @@ describe('signalStoreGenerator', () => {
     const barrel = tree.read(BARREL, 'utf-8');
 
     expect(barrel).toContain("export * from './lib/existing';");
-    expect(barrel).toContain("export * from './lib/stores/book-search-store';");
+    expect(barrel).toContain("export * from './lib/book-search-store';");
+  });
+
+  it('keeps a `directory` that climbs upwards inside `src/lib`', async () => {
+    await generate({ directory: '../../books' });
+
+    expect(tree.exists(`${ROOT}/src/lib/books/book-search-store.ts`)).toBe(true);
+    expect(tree.read(BARREL, 'utf-8')).toContain("export * from './lib/books/book-search-store';");
   });
 
   it('exports from the `directory` it was placed in', async () => {
@@ -251,7 +258,7 @@ describe('signalStoreGenerator', () => {
     'rejects the name "%s" and writes nothing',
     async name => {
       await expect(generate({ name })).rejects.toThrow(`Invalid name "${name}".`);
-      expect(tree.exists(STORE_DIR)).toBe(false);
+      expect(tree.exists(`${ROOT}/src/lib`)).toBe(false);
       expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
     }
   );

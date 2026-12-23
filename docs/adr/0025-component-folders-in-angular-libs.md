@@ -3,7 +3,8 @@
 - Status: accepted
 - Date: 2026-12-22
 - Deciders: djmcgrath
-- Implemented by: issue #504: the `ng-comp` and `ng-lib` generators (`tools/angular/plugin`)
+- Implemented by: issue #504: the `ng-comp` and `ng-lib` generators (`tools/angular/plugin`); issue #509: the `signal-store`
+  and `signal-store-feature` generators (`tools/ngrx/plugin`), and how `ng-comp` reads `--path`
 
 ## Context and problem statement
 
@@ -43,6 +44,13 @@ Chosen option: **5**.
 ## Consequences
 
 - `src/lib` of a large library is a long flat list until its items are grouped with `--path`.
-- The decision covers `ng-comp` and `ng-lib`. The signal store generator still defaults to a
-  `stores` folder.
+- The decision covers `ng-comp`, `ng-lib` and, since the amendment below, the signal store
+  generators.
 - Nothing checks the layout by lint.
+
+## Amendment (2026-12-23): signal stores and store features
+
+`signal-store` and `signal-store-feature` wrote to `src/lib/stores/` and `src/lib/features/`. Without
+`--directory`, both now write their class or function and its spec directly in `src/lib`. `--directory` is always read with
+`src/lib` as its root, so it cannot name a folder outside it.
+`ng-comp` reads `--path` the same way, where it used to reject a path that led outside.
