@@ -641,7 +641,7 @@ amendments.
   edge that the boundary rule follows, and a `type:testing` lib may not reach a `type:app` project
   even indirectly. The app's C# files are inputs of `typesgen` instead.
 - **The target and those edges are inferred** (#519) by `dotnet-plugin` for a lib with a
-  `typesgen.json`, from its `domain:` tag and the app that references a library of that domain. The
+  `typesgen.json`, from its `domain:` tag and the app that references an API library of that domain. The
   file names no app, so a lib can be scaffolded before its API is hosted.
 - **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
   gitignored files are not otherwise part of a task's hash.

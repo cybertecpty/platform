@@ -5,7 +5,7 @@ import {
   createNodesForTypesgenConfig,
   TYPESGEN_CONFIG_FILE,
   TYPESGEN_TARGET_NAME
-} from './create-typesgen-nodes';
+} from './create-nodes-for-typesgen-config';
 
 const APP_CSPROJ = 'apps/shop/api/ShopApi.csproj';
 const BILLING_CSPROJ = 'libs/billing/api/BillingApi.csproj';
@@ -134,7 +134,7 @@ describe('createNodesForTypesgenConfig', () => {
       cache: false,
       options: {
         command:
-          'echo typesgen needs one app that references a billing backend library, found none && exit 1'
+          'echo typesgen needs one app that references a billing API library, found none && exit 1'
       }
     });
   });
@@ -151,7 +151,62 @@ describe('createNodesForTypesgenConfig', () => {
       project([...PROJECT_FILES, 'apps/admin/api/AdminApi.csproj'])?.targets?.[TYPESGEN_TARGET_NAME]
         ?.options.command
     ).toBe(
-      'echo typesgen needs one app that references a billing backend library, found shop-api admin-api && exit 1'
+      'echo typesgen needs one app that references a billing API library, found shop-api admin-api && exit 1'
+    );
+  });
+
+  it('does not count an app that references only a non-API library of the domain', () => {
+    writeDotnetProject('libs/billing/services/BillingServices.csproj', 'billing-services', [
+      'domain:billing',
+      'type:services'
+    ]);
+    writeDotnetProject(
+      'apps/worker/BillingWorker.csproj',
+      'billing-worker',
+      ['type:app'],
+      ['../../libs/billing/services/BillingServices.csproj']
+    );
+
+    expect(
+      project([
+        ...PROJECT_FILES,
+        'libs/billing/services/BillingServices.csproj',
+        'apps/worker/BillingWorker.csproj'
+      ])?.implicitDependencies
+    ).toEqual(['billing-api', 'api-utils']);
+  });
+
+  it('marks the lib affected by any project change while the target fails', () => {
+    expect(
+      project(PROJECT_FILES.filter(file => file !== APP_CSPROJ))?.targets?.[TYPESGEN_TARGET_NAME]
+        ?.inputs
+    ).toEqual(['{workspaceRoot}/**/*.{csproj,fsproj,vbproj}', '{workspaceRoot}/**/project.json']);
+  });
+
+  it('reads a list of projects in one reference, after a condition holding >', () => {
+    write(
+      APP_CSPROJ,
+      '<Project><ProjectReference Condition="$(A) > 1" Include="../../../libs/billing/api/BillingApi.csproj; ../../../libs/shared/api/utils/ApiUtils.csproj" /></Project>'
+    );
+
+    expect(project()?.implicitDependencies).toEqual(['billing-api', 'api-utils']);
+  });
+
+  it('takes the source and project file inputs from the language of the host app', () => {
+    writeDotnetProject(
+      'apps/fs/FsApi.fsproj',
+      'fs-api',
+      ['type:app'],
+      ['../../libs/billing/api/BillingApi.csproj']
+    );
+
+    expect(
+      project([BILLING_CSPROJ, 'apps/fs/FsApi.fsproj'])?.targets?.[TYPESGEN_TARGET_NAME]?.inputs
+    ).toEqual(
+      expect.arrayContaining([
+        '{workspaceRoot}/apps/fs/**/*.fs',
+        '{workspaceRoot}/apps/fs/*.fsproj'
+      ])
     );
   });
 

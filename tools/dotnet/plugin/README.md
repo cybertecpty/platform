@@ -45,15 +45,15 @@ The repo's `Directory.Build.targets` adds a `CheckModuleBoundaries` target to ev
 A lib opts into types generated from the backend API (ADR 0017) with a `typesgen.json` file beside its `project.json`. Only the file's presence is read, so it holds `{}`. No list of libs is kept anywhere. The lib also needs:
 
 - a `domain:{domain}` tag, which names the OpenAPI document;
-- an app tagged `type:app` that references a .NET library with that tag and registers a document named `{domain}`.
+- an app tagged `type:app` that references a .NET library tagged with that domain and `type:api`, and registers a document named `{domain}`.
 
 From these the plugin infers:
 
 - a cached `typesgen` target that builds the app and writes `src/lib/generated/{domain}.ts`;
 - implicit dependencies on the app's referenced libraries tagged `domain:{domain}` or `domain:shared`, never on the app;
-- the app's C# files and `.csproj` as inputs.
+- the app's source and project files as inputs.
 
-When no app, or more than one, references a library of the domain, `typesgen` fails and says so.
+When no app, or more than one, references a `type:api` library of the domain, `typesgen` fails and says so. Any project file or `project.json` change then marks the lib affected.
 
 ### A Node warning in CI
 

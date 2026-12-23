@@ -6,7 +6,10 @@ import {
 } from '@nx/devkit';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { createNodesForTypesgenConfig, TYPESGEN_CONFIG_FILE } from './create-typesgen-nodes';
+import {
+  createNodesForTypesgenConfig,
+  TYPESGEN_CONFIG_FILE
+} from './create-nodes-for-typesgen-config';
 
 /**
  * Options for the plugin, set on its entry in the `plugins` list of `nx.json`.

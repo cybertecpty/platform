@@ -24,7 +24,7 @@ const DOMAIN_TAG_PREFIX = 'domain:';
  * The inferred `typesgen` target and backend dependencies of the lib holding a `typesgen.json`.
  *
  * The lib's `domain:` tag names the OpenAPI document. The host app is the `type:app` .NET project
- * that references a backend library of that domain, and the lib depends on the app's references in
+ * that references a `type:api` library of that domain, and the lib depends on the app's references in
  * that domain or the shared one. It does not depend on the app, which a `type:testing` project may
  * not reach (ADR 0017). Without exactly one host app the target fails, and says so.
  */
@@ -56,7 +56,9 @@ export function createNodesForTypesgenConfig(
         projectFile => projects.get(projectFile) ?? []
       )
     }))
-    .filter(({ references }) => references.some(({ tags }) => tags.includes(domainTag)));
+    .filter(({ references }) =>
+      references.some(({ tags }) => tags.includes(domainTag) && tags.includes('type:api'))
+    );
 
   if (hosts.length !== 1) {
     const found = hosts.map(({ app }) => app.name).join(' ') || 'none';
@@ -84,15 +86,20 @@ function createMissingHostTarget(domain: string, found: string): TargetConfigura
   return {
     executor: 'nx:run-commands',
     cache: false,
+    // Whatever changes which apps host the domain must mark the lib affected, or a PR passes
+    // without running this target.
+    inputs: ['{workspaceRoot}/**/*.{csproj,fsproj,vbproj}', '{workspaceRoot}/**/project.json'],
     options: {
-      command: `echo typesgen needs one app that references a ${domain} backend library, found ${found} && exit 1`
+      command: `echo typesgen needs one app that references a ${domain} API library, found ${found} && exit 1`
     }
   };
 }
 
 function createTypesgenTarget(app: DotnetProject, domain: string): TargetConfiguration {
   const appRoot = posix.dirname(app.projectFile);
-  const assembly = posix.basename(app.projectFile, posix.extname(app.projectFile));
+  const projectExtension = posix.extname(app.projectFile);
+  const sourceExtension = projectExtension.replace(/proj$/, '');
+  const assembly = posix.basename(app.projectFile, projectExtension);
   const document = `${assembly}_${domain}.json`;
 
   return {
@@ -103,8 +110,8 @@ function createTypesgenTarget(app: DotnetProject, domain: string): TargetConfigu
       { dependentTasksOutputFiles: `**/${document}` },
       '{workspaceRoot}/redocly.yaml',
       { externalDependencies: ['openapi-typescript'] },
-      `{workspaceRoot}/${appRoot}/**/*.cs`,
-      `{workspaceRoot}/${appRoot}/*.csproj`,
+      `{workspaceRoot}/${appRoot}/**/*${sourceExtension}`,
+      `{workspaceRoot}/${appRoot}/*${projectExtension}`,
       '{workspaceRoot}/package.json'
     ],
     outputs: ['{projectRoot}/src/lib/generated'],
@@ -133,8 +140,12 @@ function readProjectReferences(workspaceRoot: string, projectFile: string): stri
     ''
   );
 
-  return Array.from(
-    xml.matchAll(/<ProjectReference\b[^>]*?\sInclude\s*=\s*(["'])(.+?)\1/g),
-    ([, , include]) => posix.join(posix.dirname(projectFile), include.replaceAll('\\', '/'))
+  // Quoted attribute values are skipped whole, since a `Condition` may hold `>`.
+  const references = xml.matchAll(
+    /<ProjectReference\b(?:[^>"']|"[^"]*"|'[^']*')*?\sInclude\s*=\s*(["'])(.+?)\1/g
   );
+
+  return Array.from(references, ([, , include]) => include.split(';'))
+    .flat()
+    .map(path => posix.join(posix.dirname(projectFile), path.trim().replaceAll('\\', '/')));
 }
