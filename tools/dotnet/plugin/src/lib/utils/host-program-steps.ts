@@ -42,7 +42,10 @@ export function hostProgramSteps(
     steps.push(mapMethod ? `app.${mapMethod}();` : `// map ${name}'s endpoints`);
   }
 
-  const lines = [`In ${root}/Program.cs:`, ...steps.map(step => `  ${step}`)];
+  const lines = [
+    `In ${root}/Program.cs (map on the route group of its other endpoints, if any):`,
+    ...steps.map(step => `  ${step}`)
+  ];
 
   if (!tree.read(findCsproj(tree, root), 'utf-8')?.includes(DOCUMENT_PACKAGE)) {
     lines.push(`Add the ${DOCUMENT_PACKAGE} package to ${findCsproj(tree, root)}.`);
