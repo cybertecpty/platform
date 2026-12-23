@@ -647,3 +647,5 @@ path → tier table is in the `review-pr` skill.
     derived, gitignored and never hand-edited (ADR 0017, 2026-12-23 amendment). There is no `type:models`. ADR 0003's zod bans are unchanged.
   - `@nx/enforce-module-boundaries` only reads TypeScript imports, so ADR 0004's matrix is
     enforced between .NET projects by the `check-boundaries` target (ADR 0019).
+- **After merging `develop`, check `nx.json` for repeated keys.** Git merges two additions of the same
+  `targetDefaults` key cleanly when they sit apart, and the later one silently wins.

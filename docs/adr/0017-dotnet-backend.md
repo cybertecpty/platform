@@ -635,6 +635,15 @@ amendments.
 - **Every .NET `build` restores first** (`targetDefaults` in `nx.json`), so a fresh clone or a
   deploy needs no separate `dotnet restore` to build the frontend.
 
+### How the types lib sits in the graph
+
+- **It depends implicitly on the backend libs, not on the API app.** An implicit dependency is a graph
+  edge that the boundary rule follows, and a `type:testing` lib may not reach a `type:app` project
+  even indirectly. The app's C# files are inputs of `typesgen` instead.
+- **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
+  gitignored files are not otherwise part of a task's hash.
+- The "existing `type:types` lib" of ADR 0004's 2026-11-13 amendment is replaced too.
+
 ### Why not committed
 
 There is no copy to go stale, so there is no drift check to maintain and nothing to regenerate after
