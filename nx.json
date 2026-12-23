@@ -88,7 +88,14 @@
     "@nx/js:tsc": {
       "cache": true,
       "dependsOn": ["^build", "typesgen", "^typesgen"],
-      "inputs": ["production", "^production"]
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ]
     },
     "test": [
       {
@@ -98,7 +105,14 @@
         "filter": {
           "plugin": "@nx/vitest"
         },
-        "dependsOn": ["typesgen", "^typesgen"]
+        "dependsOn": ["typesgen", "^typesgen"],
+        "inputs": [
+          "...",
+          {
+            "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+            "transitive": true
+          }
+        ]
       }
     ],
     "lighthouse": {
@@ -120,6 +134,10 @@
         "^default",
         {
           "externalDependencies": ["typescript"]
+        },
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
         }
       ],
       "options": {
@@ -130,7 +148,14 @@
     "@angular/build:application": {
       "cache": true,
       "dependsOn": ["^build", "typesgen", "^typesgen"],
-      "inputs": ["production", "^production"],
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ],
       "syncGenerators": ["@cybertecpty/tailwind-plugin:sources-sync"]
     },
     "@angular/build:dev-server": {
@@ -154,6 +179,14 @@
       }
     ],
     "lint": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/styles/**/*",
+        {
+          "dependentTasksOutputFiles": "**/src/lib/generated/*.ts",
+          "transitive": true
+        }
+      ],
       "dependsOn": ["typesgen", "^typesgen"]
     }
   },
