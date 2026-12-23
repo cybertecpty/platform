@@ -34,6 +34,7 @@
       "@cybertecpty/nx-utils": ["./tools/nx/utils/src/index.ts"],
       "@cybertecpty/playwright-testing": ["./libs/shared/playwright/testing/src/index.ts"],
       "@cybertecpty/release-plugin": ["./tools/release/plugin/src/index.ts"],
+      "@cybertecpty/tailwind-plugin": ["./tools/tailwind/plugin/src/index.ts"],
       "@cybertecpty/types": ["./libs/shared/types/src/index.ts"],
       "@cybertecpty/utils": ["./libs/shared/utils/src/index.ts"],
       "@cybertecpty/vitest-testing": ["./libs/shared/vitest/testing/src/index.ts"]

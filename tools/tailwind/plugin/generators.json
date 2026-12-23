@@ -1,0 +1,9 @@
+{
+  "generators": {
+    "sources-sync": {
+      "factory": "./src/lib/generators/sync/generator",
+      "schema": "./src/lib/generators/sync/schema.json",
+      "description": "Keep the @source lines in each app's Tailwind stylesheet in step with the libraries it depends on."
+    }
+  }
+}

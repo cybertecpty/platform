@@ -1,0 +1,42 @@
+{
+  "name": "tailwind-plugin",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "tools/tailwind/plugin/src",
+  "projectType": "library",
+  "tags": ["platform:tools", "type:plugin"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/tools/tailwind/plugin",
+        "main": "tools/tailwind/plugin/src/index.ts",
+        "tsConfig": "tools/tailwind/plugin/tsconfig.lib.json",
+        "assets": [
+          "tools/tailwind/plugin/*.md",
+          {
+            "input": "./tools/tailwind/plugin/src",
+            "glob": "**/!(*.ts)",
+            "output": "./src"
+          },
+          {
+            "input": "./tools/tailwind/plugin/src",
+            "glob": "**/*.d.ts",
+            "output": "./src"
+          },
+          {
+            "input": "./tools/tailwind/plugin",
+            "glob": "generators.json",
+            "output": "."
+          },
+          {
+            "input": "./tools/tailwind/plugin",
+            "glob": "executors.json",
+            "output": "."
+          }
+        ]
+      }
+    },
+    "typecheck": {}
+  }
+}

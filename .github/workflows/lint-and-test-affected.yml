@@ -92,6 +92,10 @@ jobs:
       # `format-check` target in the affected run below (ADR 0017).
       - name: Check formatting
         run: pnpm format:check --base=$NX_BASE --head=$NX_HEAD
+      # Fails when a file a sync generator writes, such as an app's Tailwind `@source` block, is stale.
+      - name: Check the workspace is in sync
+        run: pnpm exec nx sync:check
+
       # `lighthouse` is the cybertec-io-e2e performance/accessibility gate;
       # `e2e` also runs the axe check.
       # A PR runs only the projects it affects. A push to develop/main runs every

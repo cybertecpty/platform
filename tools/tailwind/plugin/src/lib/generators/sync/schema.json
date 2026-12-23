@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "SourcesSync",
+  "title": "Sync Tailwind @source lines",
+  "description": "Keep the @source lines in each app's Tailwind stylesheet in step with the libraries it depends on.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}
