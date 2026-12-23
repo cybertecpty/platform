@@ -1,4 +1,4 @@
-# 25. Tailwind in Angular apps: a shared preset and generated `@source` lines
+# 26. Tailwind in Angular apps: a shared preset and generated `@source` lines
 
 - Status: proposed
 - Date: 2026-12-22
