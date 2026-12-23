@@ -17,3 +17,6 @@ pnpm exec nx typesgen gaming-collection-types
 
 Frontend tasks that depend on this lib run it automatically. A running `serve` does not pick up a
 later C# change.
+
+The target and the backend dependencies are inferred from [`typesgen.json`](typesgen.json) by
+[`dotnet-plugin`](../../../tools/dotnet/plugin/README.md#generated-types).

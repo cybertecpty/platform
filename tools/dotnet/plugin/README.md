@@ -26,7 +26,7 @@ The plugin adds the `check-boundaries` target to every .NET project, so no `proj
 }
 ```
 
-- Its `createNodes` (`src/lib/plugin/create-nodes.ts`) looks for `*.csproj`, `*.fsproj` and `*.vbproj` files and adds the target to the project in the folder of each. `targetName` is optional and defaults to `check-boundaries`.
+- Its `createNodes` (`src/lib/plugin/create-nodes.ts`), which also infers [generated types](#generated-types), looks for `*.csproj`, `*.fsproj` and `*.vbproj` files and adds the target to the project in the folder of each. `targetName` is optional and defaults to `check-boundaries`.
 - The target is cached. Its inputs are the project's own files, its dependencies' files (the check reads their references and tags) and the code that runs the check, so it re-runs when any of them changes, and `nx affected` selects it when a project's references change.
 - The check needs the project's graph node to carry `dotnet` among its `technologies`. This plugin sets it on each project it finds, and `@nx/dotnet` sets the same value, so the check works with or without that plugin.
 - A project whose `project.json` tags it `type:testing` also gets `{workspaceRoot}/coverage/{projectRoot}` added to the outputs of its `test` target (after `@nx/dotnet`'s own, via `...`). Coverlet writes its report there, so a cache hit restores it and the PR coverage comment keeps the project. This depends on the plugin being listed after `@nx/dotnet` in `nx.json`, and the plugin reads `project.json` without Nx noticing a change to it, so such a project also gets a cached `check-coverage-output` target that checks the resolved graph and fails, naming the project, when the `test` outputs lack the directory.
@@ -39,6 +39,21 @@ The repo's `Directory.Build.targets` adds a `CheckModuleBoundaries` target to ev
 - The Nx project name is read from the `"name"` in the project's `project.json`, so every .NET project needs one. The build fails, naming the file, when it is missing.
 - Node and pnpm must be installed wherever the project builds. When `pnpm` cannot run, the build fails with a message saying so rather than skipping the check. Build with `-p:SkipBoundaryCheck=true` where Node is not available, such as a container image build; the check then runs only through Nx and in CI.
 - Design-time builds in an IDE do not run the check, and neither does a build that Nx itself runs (`NX_TASK_TARGET_PROJECT` is set), where `check-boundaries` is already its own Nx task and Nx rejects a nested run of it.
+
+## Generated types
+
+A lib opts into types generated from the backend API (ADR 0017) with a `typesgen.json` file beside its `project.json`. Only the file's presence is read, so it holds `{}`. No list of libs is kept anywhere. The lib also needs:
+
+- a `domain:{domain}` tag, which names the OpenAPI document;
+- an app tagged `type:app` that references a .NET library with that tag and registers a document named `{domain}`.
+
+From these the plugin infers:
+
+- a cached `typesgen` target that builds the app and writes `src/lib/generated/{domain}.ts`;
+- implicit dependencies on the app's referenced libraries tagged `domain:{domain}` or `domain:shared`, never on the app;
+- the app's C# files and `.csproj` as inputs.
+
+When no app, or more than one, references a library of the domain, `typesgen` fails and says so.
 
 ### A Node warning in CI
 

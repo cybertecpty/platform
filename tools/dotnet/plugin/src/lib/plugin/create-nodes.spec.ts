@@ -15,6 +15,7 @@ import {
   DOTNET_PROJECT_FILE_GLOB,
   FORMAT_CHECK_TARGET_NAME,
   FORMAT_TARGET_NAME,
+  PLUGIN_FILE_GLOB,
   TESTING_TAG
 } from './create-nodes';
 
@@ -23,8 +24,9 @@ const [, createNodesFunction] = createNodes;
 const context: CreateNodesContext = { nxJsonConfiguration: {}, workspaceRoot: '/workspace' };
 
 describe('createNodes', () => {
-  it('looks for the project files of C#, F# and Visual Basic projects', () => {
-    expect(createNodes[0]).toBe(DOTNET_PROJECT_FILE_GLOB);
+  it('looks for .NET project files and typesgen opt-in files', () => {
+    expect(createNodes[0]).toBe(PLUGIN_FILE_GLOB);
+    expect(PLUGIN_FILE_GLOB).toBe('**/{*.csproj,*.fsproj,*.vbproj,typesgen.json}');
     expect(DOTNET_PROJECT_FILE_GLOB).toBe('**/*.{csproj,fsproj,vbproj}');
   });
 
@@ -71,6 +73,31 @@ describe('createNodes', () => {
       'format-check',
       'format'
     ]);
+  });
+
+  it('gives the target only to a lib with a typesgen.json', async () => {
+    const workspaceRoot = mkdtempSync(join(tmpdir(), 'dotnet-plugin-'));
+    mkdirSync(join(workspaceRoot, 'libs/billing/types'), { recursive: true });
+    writeFileSync(
+      join(workspaceRoot, 'libs/billing/types/project.json'),
+      JSON.stringify({ tags: ['domain:billing'] })
+    );
+
+    const results = await createNodesFunction(
+      ['libs/billing/types/typesgen.json', 'libs/a/A.csproj'],
+      undefined,
+      { ...context, workspaceRoot }
+    );
+    rmSync(workspaceRoot, { recursive: true, force: true });
+
+    expect(
+      results.map(([, result]) =>
+        Object.entries(result.projects ?? {}).map(([root, project]) => [
+          root,
+          'typesgen' in (project.targets ?? {})
+        ])
+      )
+    ).toEqual([[['libs/billing/types', true]], [['libs/a', false]]]);
   });
 
   it('returns nothing for no project files', async () => {

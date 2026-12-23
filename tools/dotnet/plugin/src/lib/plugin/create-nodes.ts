@@ -6,6 +6,7 @@ import {
 } from '@nx/devkit';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { createNodesForTypesgenConfig, TYPESGEN_CONFIG_FILE } from './create-typesgen-nodes';
 
 /**
  * Options for the plugin, set on its entry in the `plugins` list of `nx.json`.
@@ -61,20 +62,32 @@ const CHECK_CODE_INPUTS = [
 ];
 
 /**
+ * Every file the plugin infers from: .NET project files and `typesgen.json` opt-in files.
+ */
+export const PLUGIN_FILE_GLOB = `**/{*.csproj,*.fsproj,*.vbproj,${TYPESGEN_CONFIG_FILE}}`;
+
+/**
  * Adds the `check-boundaries` target (ADR 0019) and the `format-check` and `format` targets to every
  * .NET project, found by its project file.
- * A project's `project.json` does not list the target.
+ * A project's `project.json` does not list the target. A lib holding a `typesgen.json` gets what
+ * {@link createNodesForTypesgenConfig} gives it.
  */
 export const createNodes: CreateNodes<CheckBoundariesPluginOptions> = [
-  DOTNET_PROJECT_FILE_GLOB,
-  (projectFiles, options, context) =>
-    createNodesFromFiles(
-      (projectFile, fileOptions, fileContext) =>
-        createNodesForProjectFile(projectFile, fileOptions, fileContext.workspaceRoot),
-      projectFiles,
+  PLUGIN_FILE_GLOB,
+  (files, options, context) => {
+    const isTypesgenConfig = (file: string) => posix.basename(file) === TYPESGEN_CONFIG_FILE;
+    const projectFiles = files.filter(file => !isTypesgenConfig(file));
+
+    return createNodesFromFiles(
+      (file, fileOptions, { workspaceRoot }) =>
+        isTypesgenConfig(file)
+          ? createNodesForTypesgenConfig(file, projectFiles, workspaceRoot)
+          : createNodesForProjectFile(file, fileOptions, workspaceRoot),
+      files,
       options,
       context
-    )
+    );
+  }
 ];
 
 /**

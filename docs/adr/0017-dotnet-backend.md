@@ -640,6 +640,9 @@ amendments.
 - **It depends implicitly on the backend libs, not on the API app.** An implicit dependency is a graph
   edge that the boundary rule follows, and a `type:testing` lib may not reach a `type:app` project
   even indirectly. The app's C# files are inputs of `typesgen` instead.
+- **The target and those edges are inferred** (#519) by `dotnet-plugin` for a lib with a
+  `typesgen.json`, from its `domain:` tag and the app that references a library of that domain. The
+  file names no app, so a lib can be scaffolded before its API is hosted.
 - **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
   gitignored files are not otherwise part of a task's hash.
 - The "existing `type:types` lib" of ADR 0004's 2026-11-13 amendment is replaced too.
