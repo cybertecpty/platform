@@ -4,7 +4,7 @@
 - Date: 2026-12-22
 - Deciders: djmcgrath
 - Implemented by: issue #504: the `ng-comp` and `ng-lib` generators (`tools/angular/plugin`); issue #509: the `signal-store`
-  and `signal-store-feature` generators (`tools/ngrx/plugin`)
+  and `signal-store-feature` generators (`tools/ngrx/plugin`), and how `ng-comp` reads `--path`
 
 ## Context and problem statement
 
