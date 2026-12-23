@@ -559,3 +559,38 @@ so class lists in `.astro` files were never reordered.
 - One more version pin, exact because a class-order rule's output changes with its version.
 - The pre-commit hook autofixes only TypeScript and JavaScript (ADR 0008, 2026-10-27), so Astro
   class order is repaired by `eslint --fix` or caught by `nx lint`, not on commit.
+
+## Amendment (2026-12-23): `better-tailwindcss` for libraries, in the root config (#508)
+
+- Status: proposed
+- Deciders: djmcgrath
+- Implemented by: the `libraryTailwind` blocks in `eslint.config.mjs`; `styles/lint.css`; the
+  `lint` inputs in `nx.json`
+
+The 2026-12-21 blocks sit in each app's config, so a class in a library's template was not checked.
+
+### Decision
+
+- **Two blocks in the root config,** on `libs/**/*.html` (external and inline templates) and
+  `libs/**/*.ts` (`host` classes), with `no-unknown-classes`, `no-conflicting-classes` and
+  `no-duplicate-classes` at `error`. A new library is covered without adding anything.
+- **Checked against the shared preset.** The plugin needs a stylesheet that imports Tailwind, so
+  `styles/lint.css` imports `tailwindcss` and `preset.css`. No build uses it.
+- **`host` classes take their own selector,** because in TS source they are not an attribute: the
+  `class` value of the `host` object passed to `@Component` or `@Directive`. The TS block checks
+  nothing else.
+- **`styles/**` is an input of every `lint` target,** so a preset change reruns lint. Apps import the
+  preset too.
+
+### Considered options
+
+- **A block in each library's config.** Each new library would need the same edit, and a missing one
+  is silent.
+
+### Consequences
+
+- A library is checked against the preset only, so a class that one app's stylesheet defines is
+  reported as unknown.
+- `[class.name]` host bindings are not checked.
+- Libraries under `apps/` are not matched by the `libs/**` globs.
+- Class order in library templates is not checked.

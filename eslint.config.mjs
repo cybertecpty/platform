@@ -4,10 +4,12 @@ import nx from '@nx/eslint-plugin';
 import vitest from '@vitest/eslint-plugin';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import astro from 'eslint-plugin-astro';
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import perfectionist from 'eslint-plugin-perfectionist';
 import playwright from 'eslint-plugin-playwright';
 import unicorn from 'eslint-plugin-unicorn';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
 import {
   appOwnedImportBlocks,
@@ -104,6 +106,25 @@ const appOwnedBlocks = appOwnedImportBlocks(
   appOwnedLibAliases(tsconfigBase.compilerOptions.paths ?? {}),
   workspaceRoot
 );
+
+// Tailwind class checks for libraries (ADR 0008), against the shared preset. Apps configure their
+// own, against their own stylesheet. A `host` class list is not an attribute in TS source, so it
+// takes a selector on the decorator call.
+const libraryTailwind = {
+  basePath: workspaceRoot,
+  plugins: { 'better-tailwindcss': betterTailwindcss },
+  rules: {
+    'better-tailwindcss/no-conflicting-classes': 'error',
+    'better-tailwindcss/no-duplicate-classes': 'error',
+    'better-tailwindcss/no-unknown-classes': 'error'
+  }
+};
+const libraryTailwindEntryPoint = join(workspaceRoot, 'styles/lint.css');
+const hostClassSelector = {
+  kind: 'callee',
+  name: '^(?:Component|Directive)$',
+  match: [{ type: 'objectValues', path: '^host\\.class$' }]
+};
 
 export default [
   ...nx.configs['flat/base'],
@@ -343,6 +364,21 @@ export default [
     files: playwrightLibFiles,
     ignores: playwrightLibIgnores,
     ...playwright.configs['flat/recommended']
+  },
+  {
+    ...libraryTailwind,
+    files: ['libs/**/*.html'],
+    settings: { 'better-tailwindcss': { entryPoint: libraryTailwindEntryPoint } }
+  },
+  {
+    ...libraryTailwind,
+    files: ['libs/**/*.ts'],
+    settings: {
+      'better-tailwindcss': {
+        entryPoint: libraryTailwindEntryPoint,
+        selectors: [hostClassSelector]
+      }
+    }
   },
   // Astro components (ADR 0012). `flat/recommended` parses `.astro` files and lints their
   // frontmatter and `<script>` blocks as virtual `*.astro/*.{js,ts}` files. Its
