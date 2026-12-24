@@ -10,6 +10,8 @@ export type DotnetLibGeneratorOptions = Except<
   'name' | 'platform' | 'tags'
 > & {
   domain: string;
+  /** The host app of a new types lib; only an `api` library reads it. */
+  host?: string;
   skipFormat?: boolean;
 };
 

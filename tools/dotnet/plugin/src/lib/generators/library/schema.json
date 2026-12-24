@@ -46,6 +46,10 @@
       "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a backend `type:app` project. Rejected with the `shared` domain, and `any` is reserved.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
+    "host": {
+      "type": "string",
+      "description": "The backend app project that serves the domain's endpoints, passed to `types-lib` when an `api` library's domain has no types lib yet."
+    },
     "skipFormat": {
       "description": "Skip formatting files.",
       "type": "boolean",

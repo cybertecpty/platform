@@ -8,22 +8,15 @@
   "targets": {
     "typecheck": {},
     "typesgen": {
-      "executor": "nx:run-commands",
-      "cache": true,
       "dependsOn": ["gamers-source-api:build"],
       "inputs": [
+        "...",
         {
           "dependentTasksOutputFiles": "**/GamersSourceApi_gaming-collection.json"
         },
-        "{workspaceRoot}/redocly.yaml",
-        {
-          "externalDependencies": ["openapi-typescript"]
-        },
-        "{workspaceRoot}/apps/gamers-source/api/*.cs",
-        "{workspaceRoot}/apps/gamers-source/api/*.csproj",
-        "{workspaceRoot}/package.json"
+        "{workspaceRoot}/apps/gamers-source/api/**/*.cs",
+        "{workspaceRoot}/apps/gamers-source/api/*.csproj"
       ],
-      "outputs": ["{projectRoot}/src/lib/generated"],
       "options": {
         "command": "openapi-typescript apps/gamers-source/api/obj/GamersSourceApi_gaming-collection.json --output {projectRoot}/src/lib/generated/gaming-collection.ts --redocly redocly.yaml"
       }
