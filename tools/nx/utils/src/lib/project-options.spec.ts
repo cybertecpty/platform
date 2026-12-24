@@ -118,6 +118,15 @@ describe('project-options', () => {
       ).toThrow('`app` cannot be set for a `platform:tools` project.');
     });
 
+    it.each<'app' | 'ui'>(['app', 'ui'])(
+      'rejects the reserved `app: any` on a %s project',
+      type => {
+        expect(() => assertValidAppOption({ app: 'any', platform: 'frontend', type })).toThrow(
+          '`app` cannot be `any`'
+        );
+      }
+    );
+
     it('rejects `app` with the `shared` domain', () => {
       expect(() =>
         assertValidAppOption({ app: 'vault', domain: 'shared', platform: 'frontend', type: 'ui' })
@@ -310,7 +319,7 @@ describe('project-options', () => {
         type: 'api',
         directory: 'libs/billing/api',
         name: 'billing-api',
-        tags: 'domain:billing,platform:backend,type:api'
+        tags: 'app:any,domain:billing,platform:backend,type:api'
       });
     });
 

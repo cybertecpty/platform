@@ -128,12 +128,12 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('project.json', () => {
-    it('carries the explicit kebab-case name and the three tags', async () => {
+    it('carries the explicit kebab-case name and the derived tags', async () => {
       await run();
 
       expect(readJson(tree, 'libs/gaming-collection/api/project.json')).toMatchObject({
         name: 'gaming-collection-api',
-        tags: ['domain:gaming-collection', 'platform:backend', 'type:api']
+        tags: ['app:any', 'domain:gaming-collection', 'platform:backend', 'type:api']
       });
     });
   });

@@ -12,7 +12,7 @@
     },
     {
       "command": "nx g ts-lib types --domain=billing/checkout --platform=shared",
-      "description": "Generates `billing-checkout-types` at `libs/billing/checkout/types`, tagged `domain:billing-checkout`."
+      "description": "Generates `billing-checkout-types` at `libs/billing/checkout/types`, tagged `app:any` and `domain:billing-checkout`."
     },
     {
       "command": "nx g ts-lib utils --domain=billing --platform=shared --group=format --app=cybertec-io",
@@ -48,7 +48,7 @@
     },
     "app": {
       "type": "string",
-      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a `type:app` project that shares the library's platform (a `shared` library fits any app). Rejected with `--platform=tools` and the `shared` domain.",
+      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a `type:app` project that shares the library's platform (a `shared` library fits any app). Rejected with `--platform=tools` and the `shared` domain, and `any` is reserved.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "group": {

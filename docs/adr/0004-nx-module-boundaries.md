@@ -878,3 +878,37 @@ several unrelated apps, so each app must be limited to the domains it should use
 - **A new app needs its row added by hand.** An app without one is not limited, and nothing reports it.
 - **`.astro` files are not covered.** The boundary rule does not run on them, so an import in the
   frontmatter of a `cybertec-io` component is not checked.
+
+## Amendment (2026-12-23): any app may use a product domain under `libs/` (#536)
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `app:any` row in `DEP_CONSTRAINTS`, and `projectTagsFromOptions`
+
+The amendment above limits an app to libs with its own `app:` tag and `domain:shared`. A product
+domain under `libs/` that several apps share therefore failed the check in every app, unless its
+libs were tagged with each app by hand.
+
+### Considered options
+
+1. **Tag each lib with every app that uses it.** Rejected: a list to keep by hand on each lib.
+2. **A literal `app:*` tag.** Rejected: `*` is a wildcard in the constraint lists.
+3. **`app:shared`.** Rejected: the name is easily read as part of `domain:shared`.
+4. **`app:any`.** **(chosen)**
+
+### Decision
+
+- **Any app may use any product domain under `libs/`.** Those libs carry `app:any`, and every app
+  row allows it. `ts-lib`, `ng-lib` and `dotnet-lib` add the tag. `domain:shared` libs, app-owned
+  libs, apps and tools projects don't get it.
+- **The `app:any` row allows only `app:any` and `domain:shared`,** so such a lib cannot bring one
+  app's libs into the others.
+- **`any` is reserved:** `--app=any` is rejected.
+
+### Consequences
+
+- **An app is no longer limited to a list of product domains.** It is kept only from other apps'
+  libs.
+- **A lib moved or hand-made under `libs/` needs the tag added by hand.** Without it, apps fail the
+  check.
+- **A new app row must include `app:any`.** A spec checks every row.

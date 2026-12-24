@@ -20,6 +20,8 @@ directory, and tag conventions (ADR 0009).
   `--domain`/`--group`/`--name` via the shared `@cybertecpty/nx-utils` helpers
   (`projectNameFromOpts`, `projectDirFromOpts`, `projectTagsFromOptions`) rather than taking a raw
   `--directory`.
+- A library under `libs/` of a product domain (not `shared`) is tagged `app:any`, so any app may use
+  it (ADR 0004).
 - `--app` makes the library app-owned (ADR 0023): it is placed under `apps/<app>/` in place of
   `libs/`, with the same `<domain>[/<subdomain>...]/[<group>/]<type>` below it, and gets an
   `app:<app>` tag. The name is unchanged. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a
@@ -82,10 +84,10 @@ pnpm nx g @cybertecpty/js-plugin:ts-lib <type> --domain=<domain> [options]
 # libs/billing/orchestration/utils, tagged platform:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=billing --platform=shared --group=orchestration
 
-# libs/billing/format/currency/utils, named billing-format-currency-utils, tagged domain:billing
+# libs/billing/format/currency/utils, named billing-format-currency-utils, tagged app:any and domain:billing
 pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=billing --platform=shared --group=format/currency
 
-# libs/billing/checkout/types, tagged domain:billing-checkout, platform:shared
+# libs/billing/checkout/types, tagged app:any, domain:billing-checkout, platform:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib types --domain=billing/checkout --platform=shared
 
 # tools/nx/testing, named nx-testing, tagged platform:tools,type:testing — no --domain

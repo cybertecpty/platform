@@ -114,10 +114,30 @@ describe('project-tags', () => {
       };
 
       expect(projectTagsFromOptions(options)).toEqual([
+        'app:any',
         'domain:atlas',
         'platform:shared',
         'type:types'
       ]);
+    });
+
+    it.each(['billing', 'billing/checkout'])(
+      'adds `app:any` for a lib of the product domain %s under `libs`',
+      domain => {
+        expect(
+          projectTagsFromOptions({ domain, name: 'x', platform: 'shared', type: 'types' })
+        ).toContain('app:any');
+      }
+    );
+
+    it.each<NxProjectOptions>([
+      { domain: 'shared', platform: 'shared', type: 'utils' },
+      { platform: 'shared', type: 'utils' },
+      { domain: 'billing', platform: 'tools', type: 'utils' },
+      { domain: 'billing', name: 'vault', platform: 'frontend', type: 'app' },
+      { app: 'vault', domain: 'billing', platform: 'frontend', type: 'ui' }
+    ])('does not add `app:any` for %o', options => {
+      expect(projectTagsFromOptions(options)).not.toContain('app:any');
     });
 
     it('adds `app:<app>` for a lib owned by an app', () => {
@@ -158,6 +178,7 @@ describe('project-tags', () => {
       };
 
       expect(projectTagsFromOptions(options)).toEqual([
+        'app:any',
         'domain:billing-checkout',
         'platform:backend',
         'type:services'

@@ -43,6 +43,49 @@ describe('dep-constraints-const', () => {
     });
   });
 
+  describe('`app:any`, a product-domain lib under `libs`', () => {
+    const anyLib = createProjectNodeFixture({
+      name: 'games-types',
+      tags: ['app:any', 'domain:games', 'platform:frontend', 'type:types']
+    });
+    const appRows = DEP_CONSTRAINTS.filter(isSingleSrcTagConstraint).filter(row =>
+      row.sourceTag.startsWith('app:')
+    );
+
+    it.each(appRows)('is allowed by the $sourceTag row', row => {
+      expect(row.onlyDependOnLibsWithTags).toContain('app:any');
+    });
+
+    it.each(['cybertec-io', 'gamers-source'])('lets %s depend on it', app => {
+      const appProject = createProjectNodeFixture({
+        name: app,
+        tags: [`app:${app}`, 'platform:frontend', 'type:app']
+      });
+
+      expect(checkDepConstraints(appProject, anyLib, DEP_CONSTRAINTS)).toEqual([]);
+    });
+
+    it.each(['app:any', 'domain:shared'])('lets it depend on a %s lib', scope => {
+      const target = createProjectNodeFixture({
+        name: 'target',
+        tags: [scope, 'platform:shared', 'type:types']
+      });
+
+      expect(checkDepConstraints(anyLib, target, DEP_CONSTRAINTS)).toEqual([]);
+    });
+
+    it('stops it depending on an app-owned lib', () => {
+      const ownedLib = createProjectNodeFixture({
+        name: 'owned-types',
+        tags: ['app:gamers-source', 'domain:games', 'platform:frontend', 'type:types']
+      });
+
+      expect(checkDepConstraints(anyLib, ownedLib, DEP_CONSTRAINTS)).toEqual([
+        expect.stringContaining('tagged with "app:any" can only depend')
+      ]);
+    });
+  });
+
   describe('the Angular HTTP entry point ban', () => {
     // `findRow` matches only a row on the bare tag, which binds a lib of every scope, so a
     // `platform:shared` util is covered too.
