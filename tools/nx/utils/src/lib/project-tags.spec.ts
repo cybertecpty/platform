@@ -2,10 +2,8 @@ import { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
   createProjectTag,
   formatProjectTags,
-  getProjectType,
   groupProjectTags,
   hasProjectTag,
-  isProjectOfType,
   isValidProjectTag,
   parseProjectTags,
   projectTagsFromOptions,
@@ -292,42 +290,6 @@ describe('project-tags', () => {
 
     it('returns an empty string for no tags', () => {
       expect(formatProjectTags([])).toBe('');
-    });
-  });
-
-  describe('getProjectType', () => {
-    it('returns the value of the type tag', () => {
-      expect(getProjectType({ tags: ['platform:frontend', 'type:feature'] })).toBe('feature');
-    });
-
-    it('returns the first type tag when there are several', () => {
-      expect(getProjectType({ tags: ['type:ui', 'type:core'] })).toBe('ui');
-    });
-
-    it('returns undefined when there is no type tag', () => {
-      expect(getProjectType({ tags: ['platform:frontend'] })).toBeUndefined();
-    });
-
-    it('returns undefined when the project has no tags', () => {
-      expect(getProjectType({})).toBeUndefined();
-    });
-  });
-
-  describe('isProjectOfType', () => {
-    it('is true for a project carrying the `type:{type}` tag', () => {
-      expect(isProjectOfType({ tags: ['platform:tools', 'type:plugin'] }, 'plugin')).toBe(true);
-    });
-
-    it('is false for a project of another type', () => {
-      expect(isProjectOfType({ tags: ['platform:tools', 'type:utils'] }, 'plugin')).toBe(false);
-    });
-
-    it('is false for a project without tags', () => {
-      expect(isProjectOfType({}, 'plugin')).toBe(false);
-    });
-
-    it('matches only the `type` key, not the same value under another key', () => {
-      expect(isProjectOfType({ tags: ['platform:plugin', 'domain:plugin'] }, 'plugin')).toBe(false);
     });
   });
 

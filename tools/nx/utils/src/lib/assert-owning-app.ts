@@ -2,7 +2,8 @@ import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import type { Tree } from '@nx/devkit';
 import { getProjects, joinPathFragments } from '@nx/devkit';
 import { assertValidAppOption } from './project-options';
-import { isProjectOfType, projectTagValues } from './project-tags';
+import { projectTagValues } from './project-tags';
+import { isProjectOfType } from './project-types';
 
 /**
  * Throws unless the app folder named by `options.app` (the app that owns a lib, ADR 0023) holds a

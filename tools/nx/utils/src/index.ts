@@ -13,6 +13,7 @@ export * from './lib/project-dependencies';
 export * from './lib/project-options';
 export * from './lib/project-tags';
 export * from './lib/project-targets';
+export * from './lib/project-types';
 export * from './lib/run-command';
 export * from './lib/tree';
 export * from './lib/ts-config';

@@ -8,13 +8,11 @@ import {
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
   NX_PROJECT_PLATFORMS,
-  NX_PROJECT_TYPES,
   PATH_SEGMENT_PATTERN,
   projectDirFromOpts,
   projectNameFromOpts,
   splitDomainPath,
-  splitGroupPath,
-  stripProjectTypeFromName
+  splitGroupPath
 } from './project-options';
 
 describe('project-options', () => {
@@ -660,24 +658,6 @@ describe('project-options', () => {
       expect(() => splitGroupPath('angular/Logging')).toThrow(
         '`group` segment "Logging" must be lowercase alphanumeric words joined by single hyphens.'
       );
-    });
-  });
-
-  describe('stripProjectTypeFromName', () => {
-    it('removes a recognized type suffix', () => {
-      expect(stripProjectTypeFromName('game-collector-api')).toBe('game-collector');
-    });
-
-    it('removes a multi-segment type suffix', () => {
-      expect(stripProjectTypeFromName('billing-checkout-data-access')).toBe('billing-checkout');
-    });
-
-    it('leaves a name with no recognized type suffix unchanged', () => {
-      expect(stripProjectTypeFromName('legacy-checkout-lib')).toBe('legacy-checkout-lib');
-    });
-
-    it.each(NX_PROJECT_TYPES)('removes every recognized type suffix, including %s', type => {
-      expect(stripProjectTypeFromName(`sample-${type}`)).toBe('sample');
     });
   });
 });

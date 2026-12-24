@@ -40,36 +40,6 @@ export const NX_PROJECT_PLATFORMS: readonly NxProjectPlatform[] = Object.keys(
 ) as NxProjectPlatform[];
 
 /**
- * Maps every `NxProjectType` member to `true`. Its only purpose is to be the
- * source `NX_PROJECT_TYPES` is derived from — TypeScript requires this object
- * literal to have exactly the members of `NxProjectType`, so adding, removing,
- * or renaming a type without updating this map is a compile error instead of
- * a silent runtime gap.
- */
-const NX_PROJECT_TYPE_MAP: Record<NxProjectType, true> = {
-  api: true,
-  app: true,
-  core: true,
-  'data-access': true,
-  feature: true,
-  infra: true,
-  plugin: true,
-  services: true,
-  testing: true,
-  types: true,
-  ui: true,
-  utils: true
-};
-
-/**
- * Array of recognized Nx project types, derived from `NX_PROJECT_TYPE_MAP` so
- * it can never drift from the `NxProjectType` union it mirrors.
- */
-export const NX_PROJECT_TYPES: readonly NxProjectType[] = Object.keys(
-  NX_PROJECT_TYPE_MAP
-) as NxProjectType[];
-
-/**
  * A single well-formed path segment: lowercase alphanumeric words joined by single
  * hyphens. The `pattern` of every `schema.json` option that mirrors
  * `assertValidPathSegment` must stay equivalent to this.
@@ -355,15 +325,6 @@ export function splitDomainPath(path: string): string[] {
  */
 export function splitGroupPath(path: string): string[] {
   return splitValidatedPath(path, 'group');
-}
-
-/**
- * Removes the project type suffix from the provided project name.
- */
-export function stripProjectTypeFromName(projectName: string): string {
-  const suffixPattern = new RegExp(`-(${NX_PROJECT_TYPES.join('|')})$`, 'g');
-
-  return projectName.replace(suffixPattern, '');
 }
 
 function splitValidatedPath(path: string, optionName: 'domain' | 'group'): string[] {

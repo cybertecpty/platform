@@ -1,5 +1,5 @@
 import type { NxProjectType } from '@cybertecpty/nx-types';
-import { collectProjectDependencies, isProjectOfType } from '@cybertecpty/nx-utils';
+import { collectProjectDependencies, isProjectOfAnyType } from '@cybertecpty/nx-utils';
 import {
   createProjectGraphAsync,
   joinPathFragments,
@@ -17,7 +17,7 @@ const END = '/* sources-sync:end */';
 const IMPORT = /^@import\s[^;]*;.*$/gm;
 const START = '/* sources-sync:start (written by `nx sync`, do not edit) */';
 // The library types that hold components, and so the only ones whose classes Tailwind must find.
-const STYLED_TYPES: readonly NxProjectType[] = ['core', 'feature', 'ui'];
+const STYLED_PROJECT_TYPES: readonly NxProjectType[] = ['core', 'feature', 'ui'];
 const STYLESHEET = 'src/tailwind.css';
 // Written above an import that the generator limits.
 const LIMIT_COMMENT =
@@ -28,9 +28,9 @@ const UNSCOPED_IMPORT = /^(@import\s+(['"])tailwindcss\2)(?![^;]*\bsource\()/m;
 /**
  * A sync generator: writes a marked block of `@source` lines in each app's `src/tailwind.css`,
  * one for every `core`, `feature` and `ui` library the app depends on, so Tailwind scans the
- * classes those libraries use. It
- * also adds `source('./')` to the stylesheet's `tailwindcss` import, unless the import has a
- * `source(…)` already, so that automatic scanning stays within the app.
+ * classes those libraries use. It also adds `source('./')` to the stylesheet's `tailwindcss`
+ * import, unless the import has a `source(…)` already, so that automatic scanning stays
+ * within the app.
  *
  * @returns The stylesheets that were out of date, or `undefined` when none were.
  * @throws When a stylesheet's markers are not exactly one start followed by one end.
@@ -96,7 +96,7 @@ function limitScanToStylesheetFolder(content: string): string {
 function listSourcePaths(graph: ProjectGraph, app: string, stylesheet: string): string[] {
   return collectProjectDependencies(graph, app)
     .map(name => graph.nodes[name])
-    .filter(({ data }) => STYLED_TYPES.some(type => isProjectOfType(data, type)))
+    .filter(({ data }) => isProjectOfAnyType(data, STYLED_PROJECT_TYPES))
     .map(({ data }) =>
       posix.relative(posix.dirname(stylesheet), data.sourceRoot ?? `${data.root}/src`)
     )

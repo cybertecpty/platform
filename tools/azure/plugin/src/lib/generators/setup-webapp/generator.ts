@@ -1,5 +1,5 @@
 import type { FileArchiveExecutorOptions } from '@cybertecpty/node-plugin';
-import { addProjectTarget, isProjectOfType } from '@cybertecpty/nx-utils';
+import { addProjectTarget, assertProjectIsOfType } from '@cybertecpty/nx-utils';
 import {
   formatFiles,
   joinPathFragments,
@@ -35,9 +35,7 @@ export async function setupWebappGenerator(
 
   let projectConfig = readProjectConfiguration(tree, project);
 
-  if (!isProjectOfType(projectConfig, 'app')) {
-    throw new Error(`Project ${project} is not an application.`);
-  }
+  assertProjectIsOfType(projectConfig, ['app']);
 
   projectConfig = addPackageTarget(projectConfig, srcPath);
   projectConfig = addDeployTarget(projectConfig, normalizedOpts);

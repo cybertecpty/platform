@@ -302,14 +302,6 @@ describe('dotnetLibGenerator', () => {
       );
     });
 
-    it('rejects a missing domain before writing anything', async () => {
-      const changes = tree.listChanges().length;
-
-      await expect(run({ domain: undefined })).rejects.toThrow('`domain` must be provided');
-
-      expect(tree.listChanges()).toHaveLength(changes);
-    });
-
     it('rejects a malformed domain', async () => {
       await expect(run({ domain: 'Gaming Collection' })).rejects.toThrow();
     });

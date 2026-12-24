@@ -1,6 +1,5 @@
-import type { NxProjectOptions, NxProjectType } from '@cybertecpty/nx-types';
+import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import { wildcardToRegExp } from '@cybertecpty/utils';
-import type { ProjectConfiguration } from '@nx/devkit';
 import {
   ANY_APP,
   assertValidAppOption,
@@ -31,15 +30,6 @@ export function createProjectTag(key: string, value: string): string {
  */
 export function formatProjectTags(tags: readonly string[]): string {
   return tags.join(PROJECT_TAGS_SEPARATOR);
-}
-
-/**
- * Returns the first `type` tag of a project, or `undefined` if none. A project with no tags is of no type.
- */
-export function getProjectType(
-  projectConfig: Pick<ProjectConfiguration, 'tags'>
-): NxProjectType | undefined {
-  return projectTagValues(projectConfig.tags ?? [], 'type')[0] as NxProjectType | undefined;
 }
 
 /**
@@ -89,16 +79,6 @@ export function hasProjectTag(tags: readonly string[], pattern: string): boolean
   }
 
   return tags.includes(pattern);
-}
-
-/**
- * Whether `project` carries the `type:{type}` tag. A project with no tags is of no type.
- */
-export function isProjectOfType(
-  project: Pick<ProjectConfiguration, 'tags'>,
-  type: NxProjectType
-): boolean {
-  return hasProjectTag(project.tags ?? [], createProjectTag('type', type));
 }
 
 /**

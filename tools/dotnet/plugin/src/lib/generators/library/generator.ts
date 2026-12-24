@@ -1,6 +1,7 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
   assertOwningApp,
+  assertProjectIsOfType,
   domainPathToName,
   projectDirFromOpts,
   projectNameFromOpts,
@@ -21,12 +22,14 @@ import {
 } from '@nx/devkit';
 import { addProjectReference } from '../../utils/add-project-reference';
 import { addToSolution } from '../../utils/add-to-solution';
-import { assertDotnetLibOptions } from '../../utils/assert-dotnet-lib-options';
 import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
 import { findCsproj } from '../../utils/find-csproj';
 import { hostProgramSteps } from '../../utils/host-program-steps';
 import { typesLibGenerator } from '../types-lib/generator';
-import type { DotnetLibGeneratorOptions } from './schema';
+import type { DotnetLibGeneratorOptions, DotnetLibType } from './schema';
+
+/** The `type:` values the `dotnet-lib` generator accepts; `schema.json` lists the same ones. */
+const DOTNET_LIB_TYPES: readonly DotnetLibType[] = ['api', 'infra', 'services', 'utils'];
 
 /**
  * Scaffolds a backend .NET class library that follows ADRs 0004, 0009 and 0017: the
@@ -40,14 +43,14 @@ import type { DotnetLibGeneratorOptions } from './schema';
  * domain's types lib: a new one from `types-lib` when there is none, or else the new library is
  * added to the existing one and referenced from its host.
  *
- * @throws when `type` is not a backend library type, `domain` is missing or malformed, `app` does
+ * @throws when `type` is not a backend library type, `domain` is malformed, `app` does
  * not name a backend app of the workspace, or the project already exists (`addProjectConfiguration` refuses a second project at the same root).
  */
 export async function dotnetLibGenerator(
   tree: Tree,
   options: DotnetLibGeneratorOptions
 ): Promise<GeneratorCallback> {
-  assertDotnetLibOptions(options);
+  assertProjectIsOfType(options.type, DOTNET_LIB_TYPES);
 
   const projectOptions: NxProjectOptions<'backend', DotnetLibGeneratorOptions['type']> = {
     ...options,
