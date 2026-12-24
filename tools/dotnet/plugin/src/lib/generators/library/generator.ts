@@ -65,7 +65,7 @@ export async function dotnetLibGenerator(
 
   addProjectConfiguration(tree, name, { name, root, tags: [...tags] });
 
-  generateFiles(tree, joinPathFragments(__dirname, 'files'), root, {
+  generateFiles(tree, joinPathFragments(__dirname, 'files', 'common'), root, {
     assemblyName,
     aspNetCore: options.type === 'api',
     tmpl: ''
@@ -74,7 +74,7 @@ export async function dotnetLibGenerator(
   const isApi = options.type === 'api';
 
   if (isApi) {
-    generateFiles(tree, joinPathFragments(__dirname, 'files-api'), root, {
+    generateFiles(tree, joinPathFragments(__dirname, 'files', 'api'), root, {
       assemblyName,
       className: `${assemblyName.replace(/Api$/, '')}Endpoints`,
       domainName: domainPathToName(options.domain),
