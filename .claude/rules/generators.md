@@ -1,6 +1,7 @@
 ---
 paths:
   - 'tools/*/plugin/**'
+  - 'tools/nx/utils/**'
 ---
 
 # Nx plugin generators & executors
