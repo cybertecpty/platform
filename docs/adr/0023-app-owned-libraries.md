@@ -187,3 +187,13 @@ An app project carries `app:<name>` (the amendment above), so `assertValidAppOpt
 `app` with `type: app`. It rejects a `domain` there instead. The option changes only the tags of an app
 project; its directory still comes from `name`. This replaces the "and with `type: app`" rule under
 "Decision outcome".
+
+## Amendment (2026-12-23): product-domain libs under `libs/` carry `app:any`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0004 (second 2026-12-23 amendment), #536
+
+A product-domain lib under `libs/` is tagged `app:any`, and `--app=any` is rejected. When moving a
+lib between `libs/` and an app, swap `app:<app>` and `app:any` rather than only adding or dropping
+`app:<app>`. A `domain:shared` lib carries neither.

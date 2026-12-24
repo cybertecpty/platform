@@ -12,7 +12,7 @@
     },
     {
       "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout --group=pricing",
-      "description": "Generates `billing-checkout-pricing-services` at `libs/billing/checkout/pricing/services`, tagged `domain:billing-checkout`."
+      "description": "Generates `billing-checkout-pricing-services` at `libs/billing/checkout/pricing/services`, tagged `app:any` and `domain:billing-checkout`."
     },
     {
       "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=gaming-collection --app=gamers-source",
@@ -43,7 +43,7 @@
     },
     "app": {
       "type": "string",
-      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a backend `type:app` project. Rejected with the `shared` domain.",
+      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a backend `type:app` project. Rejected with the `shared` domain, and `any` is reserved.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "skipFormat": {
