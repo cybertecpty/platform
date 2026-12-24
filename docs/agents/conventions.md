@@ -9,21 +9,21 @@ This file supersedes the plugin's copy, which is being removed.
 This file holds the rules every session needs. Detail that only matters for one activity or
 one part of the repo lives next to it and loads on demand:
 
-| Detail                                               | Lives in                             | Loads when                                   |
-| ---------------------------------------------------- | ------------------------------------ | -------------------------------------------- |
-| PR mechanics, remotes, commit message format & types | `.claude/skills/commit-push-pr`      | committing / opening a PR                    |
-| What counts as review feedback                       | `.claude/skills/address-pr-feedback` | addressing PR comments                       |
-| Review priorities & comment style                    | `.claude/skills/review-pr`           | reviewing a PR or diff                       |
-| When a decision needs an ADR, how to write one       | `.claude/skills/write-adr`           | a decision picks between real alternatives   |
-| Vetting a new dependency                             | `.claude/skills/add-dependency`      | before `pnpm add`                            |
-| Generator templates & the five generator surfaces    | `.claude/rules/generators.md`        | working in `tools/*/plugin/**`               |
-| Spec style, test-artifact naming, coverage           | `.claude/rules/testing.md`           | editing specs, test artifacts, Vitest config |
-| Source file names (after the export) & kept suffixes | `.claude/rules/file-naming.md`       | adding or renaming a lib or tool source file |
-| `tsconfig` layout, `baseUrl`, `typecheck` stub       | `.claude/rules/project-config.md`    | editing `project.json` / `tsconfig*.json`    |
-| Typed linting & the ESLint plugin layer              | `.claude/rules/linting.md`           | editing an `eslint.config.mjs`               |
-| Commitlint formatter internals                       | `.claude/rules/commitlint.md`        | working on `tools/git/utils/**`, `.husky/**` |
-| Doc placeholders, Prettier's Markdown normalization  | `.claude/rules/markdown.md`          | editing `*.md`                               |
-| REST API conventions for ASP.NET Core endpoints      | `.claude/rules/rest-api.md`          | editing C# under `apps/` or `libs/`          |
+| Detail                                               | Lives in                             | Loads when                                            |
+| ---------------------------------------------------- | ------------------------------------ | ----------------------------------------------------- |
+| PR mechanics, remotes, commit message format & types | `.claude/skills/commit-push-pr`      | committing / opening a PR                             |
+| What counts as review feedback                       | `.claude/skills/address-pr-feedback` | addressing PR comments                                |
+| Review priorities & comment style                    | `.claude/skills/review-pr`           | reviewing a PR or diff                                |
+| When a decision needs an ADR, how to write one       | `.claude/skills/write-adr`           | a decision picks between real alternatives            |
+| Vetting a new dependency                             | `.claude/skills/add-dependency`      | before `pnpm add`                                     |
+| Generator templates & the five generator surfaces    | `.claude/rules/generators.md`        | working in `tools/*/plugin/**` or `tools/nx/utils/**` |
+| Spec style, test-artifact naming, coverage           | `.claude/rules/testing.md`           | editing specs, test artifacts, Vitest config          |
+| Source file names (after the export) & kept suffixes | `.claude/rules/file-naming.md`       | adding or renaming a lib or tool source file          |
+| `tsconfig` layout, `baseUrl`, `typecheck` stub       | `.claude/rules/project-config.md`    | editing `project.json` / `tsconfig*.json`             |
+| Typed linting & the ESLint plugin layer              | `.claude/rules/linting.md`           | editing an `eslint.config.mjs`                        |
+| Commitlint formatter internals                       | `.claude/rules/commitlint.md`        | working on `tools/git/utils/**`, `.husky/**`          |
+| Doc placeholders, Prettier's Markdown normalization  | `.claude/rules/markdown.md`          | editing `*.md`                                        |
+| REST API conventions for ASP.NET Core endpoints      | `.claude/rules/rest-api.md`          | editing C# under `apps/` or `libs/`                   |
 
 `.claude/rules/*.md` are Claude Code path-scoped rules (`paths:` frontmatter); other agents should
 read the relevant file directly. Companion docs in this folder:

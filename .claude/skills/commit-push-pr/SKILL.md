@@ -71,6 +71,17 @@ without it commits with no `commit-msg` or `pre-commit` hook, silently. `typesge
 types that typed lint in that hook needs (conventions §5). Run every
 later command from inside the worktree. Do not start agent work in the main clone.
 
+If the session already started in its own worktree (the Claude desktop app makes one), do not add
+another. Branch there, then run the same `pnpm` commands:
+
+```bash
+git fetch origin
+git switch -c {type}/{n}-{slug} --no-track origin/develop
+```
+
+After the merge, switch back to the session's own branch and delete only `{type}/{n}-{slug}`. The
+worktree is not yours to remove.
+
 ### Splitting work across subagents
 
 A subagent that edits files, stages, commits, or checks out a branch gets its own worktree and
