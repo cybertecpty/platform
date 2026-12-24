@@ -31,7 +31,12 @@ describe('domain-projects', () => {
 
   describe('findDomainApiLibs', () => {
     it('lists the backend api libs of the domain that the app may use', () => {
-      add('billing-api', 'libs/billing/api', ['type:api', 'platform:backend', 'domain:billing']);
+      add('billing-api', 'libs/billing/api', [
+        'type:api',
+        'platform:backend',
+        'domain:billing',
+        'app:any'
+      ]);
       add('billing-tax-api', 'apps/shop/billing/tax/api', [
         'type:api',
         'platform:backend',
@@ -54,6 +59,7 @@ describe('domain-projects', () => {
         'billing-api',
         'billing-tax-api'
       ]);
+      expect(findDomainApiLibs(tree, { domain: 'billing' })).toEqual(['billing-api']);
     });
   });
 
@@ -68,6 +74,12 @@ describe('domain-projects', () => {
 
     it('finds a lib at the folder the generator writes to', () => {
       add('billing-types', 'libs/billing/types', tags);
+
+      expect(findTypesLib(tree, { domain: 'billing' })?.name).toBe('billing-types');
+    });
+
+    it('counts a lib any app may use as belonging to none', () => {
+      add('billing-types', 'libs/billing/types', [...tags, 'app:any']);
 
       expect(findTypesLib(tree, { domain: 'billing' })?.name).toBe('billing-types');
     });
