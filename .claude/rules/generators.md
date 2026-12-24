@@ -1,11 +1,14 @@
 ---
 paths:
   - 'tools/*/plugin/**'
+  - 'tools/nx/utils/**'
 ---
 
 # Nx plugin generators & executors
 
-Moved here from `docs/agents/conventions.md` §8. Loads when working in an Nx plugin project.
+Moved here from `docs/agents/conventions.md` §8. Loads when working in an Nx plugin project or `nx-utils`.
+A change in `nx-utils` that alters what a generator writes is a generator change: the real run
+below applies to it.
 
 - Use template files with `generateFiles` for generator output whenever viable. Name
   those files with a `__tmpl__` suffix (e.g. `generator.ts__tmpl__`) and pass
