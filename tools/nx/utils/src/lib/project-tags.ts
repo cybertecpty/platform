@@ -1,12 +1,7 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import { wildcardToRegExp } from '@cybertecpty/utils';
-import {
-  ANY_APP,
-  assertValidAppOption,
-  determineTopLevelProjectDir,
-  domainPathToName,
-  normalizeDomainPath
-} from './project-options';
+import { domainPathToName, normalizeDomainPath } from './project-domains';
+import { ANY_APP, assertValidAppOption, determineTopLevelProjectDir } from './project-options';
 
 /**
  * The separator between a tag's key and its value, as in `platform:backend`.

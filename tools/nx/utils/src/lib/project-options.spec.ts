@@ -2,16 +2,12 @@ import { logger } from '@nx/devkit';
 import { MockInstance } from 'vitest';
 import {
   assertValidAppOption,
-  assertValidPathSegment,
   determineTopLevelProjectDir,
-  domainPathToName,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
   NX_PROJECT_PLATFORMS,
-  PATH_SEGMENT_PATTERN,
   projectDirFromOpts,
   projectNameFromOpts,
-  splitDomainPath,
   splitGroupPath
 } from './project-options';
 
@@ -19,53 +15,6 @@ describe('project-options', () => {
   describe('NX_PROJECT_PLATFORMS', () => {
     it('lists every recognized platform, sorted', () => {
       expect([...NX_PROJECT_PLATFORMS]).toEqual(['backend', 'frontend', 'shared', 'tools']);
-    });
-  });
-
-  describe('PATH_SEGMENT_PATTERN', () => {
-    it.each(['release', 'release-manifest', 'e2e', '1password'])('matches `%s`', value => {
-      expect(PATH_SEGMENT_PATTERN.test(value)).toBe(true);
-    });
-
-    it.each(['', 'Release', 'release/manifest', '-release', 'release-', 'release--manifest'])(
-      'does not match `%s`',
-      value => {
-        expect(PATH_SEGMENT_PATTERN.test(value)).toBe(false);
-      }
-    );
-  });
-
-  describe('assertValidPathSegment', () => {
-    it('accepts a lowercase single word', () => {
-      expect(() => assertValidPathSegment('release', 'directory')).not.toThrow();
-    });
-
-    it('accepts lowercase words joined by single hyphens', () => {
-      expect(() => assertValidPathSegment('release-manifest', 'directory')).not.toThrow();
-    });
-
-    it('throws for an empty string, naming the option', () => {
-      expect(() => assertValidPathSegment('', 'directory')).toThrow(
-        '`directory` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for an uppercase segment', () => {
-      expect(() => assertValidPathSegment('Release', 'directory')).toThrow(
-        '`directory` segment "Release" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for a slash-separated value', () => {
-      expect(() => assertValidPathSegment('release/manifest', 'directory')).toThrow(
-        '`directory` segment "release/manifest" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for leading, trailing, or doubled hyphens', () => {
-      expect(() => assertValidPathSegment('-release', 'directory')).toThrow();
-      expect(() => assertValidPathSegment('release-', 'directory')).toThrow();
-      expect(() => assertValidPathSegment('release--manifest', 'directory')).toThrow();
     });
   });
 
@@ -183,44 +132,6 @@ describe('project-options', () => {
       expect(
         determineTopLevelProjectDir({ domain: 'billing', platform: 'backend', type: 'api' })
       ).toBe('libs');
-    });
-  });
-
-  describe('domainPathToName', () => {
-    it('leaves a domain with no subdomains unchanged', () => {
-      expect(domainPathToName('billing')).toBe('billing');
-    });
-
-    it('replaces subdomain slashes with hyphens', () => {
-      expect(domainPathToName('billing/checkout')).toBe('billing-checkout');
-    });
-
-    it('replaces every slash when there are multiple subdomains', () => {
-      expect(domainPathToName('billing/checkout/refunds')).toBe('billing-checkout-refunds');
-    });
-
-    it('throws for a leading slash', () => {
-      expect(() => domainPathToName('/billing')).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for a trailing slash', () => {
-      expect(() => domainPathToName('billing/')).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for a doubled slash', () => {
-      expect(() => domainPathToName('billing//checkout')).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for an uppercase segment', () => {
-      expect(() => domainPathToName('Billing')).toThrow(
-        '`domain` segment "Billing" must be lowercase alphanumeric words joined by single hyphens.'
-      );
     });
   });
 
@@ -625,22 +536,6 @@ describe('project-options', () => {
         })
       ).toThrow(
         '`group` segment "Orchestration" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-  });
-
-  describe('splitDomainPath', () => {
-    it('returns a single-element array for a domain with no subdomains', () => {
-      expect(splitDomainPath('billing')).toEqual(['billing']);
-    });
-
-    it('splits a multi-segment domain on slashes', () => {
-      expect(splitDomainPath('billing/checkout')).toEqual(['billing', 'checkout']);
-    });
-
-    it('throws for a segment that fails path-segment validation', () => {
-      expect(() => splitDomainPath('billing/Checkout')).toThrow(
-        '`domain` segment "Checkout" must be lowercase alphanumeric words joined by single hyphens.'
       );
     });
   });

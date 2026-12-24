@@ -5,6 +5,8 @@ import type {
   NxProjectType
 } from '@cybertecpty/nx-types';
 import { joinPathFragments, logger } from '@nx/devkit';
+import { assertValidPathSegment, splitValidatedPath } from './path-segments';
+import { domainPathToName, normalizeDomainPath, splitDomainPath } from './project-domains';
 import { formatProjectTags, projectTagsFromOptions } from './project-tags';
 
 export interface ForceTestingLibNotBuildableOptions<V extends boolean | string | undefined> {
@@ -38,13 +40,6 @@ const NX_PROJECT_PLATFORM_MAP: Record<NxProjectPlatform, true> = {
 export const NX_PROJECT_PLATFORMS: readonly NxProjectPlatform[] = Object.keys(
   NX_PROJECT_PLATFORM_MAP
 ) as NxProjectPlatform[];
-
-/**
- * A single well-formed path segment: lowercase alphanumeric words joined by single
- * hyphens. The `pattern` of every `schema.json` option that mirrors
- * `assertValidPathSegment` must stay equivalent to this.
- */
-export const PATH_SEGMENT_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * The `app:` value of a product-domain lib under `libs/`, which any app may use (ADR 0004,
@@ -92,21 +87,6 @@ export function assertValidAppOption(options: NxProjectOptions): void {
 }
 
 /**
- * Throws unless `value` is a single well-formed path segment: lowercase
- * alphanumeric words joined by single hyphens. Rejects empty strings,
- * leading/trailing/doubled hyphens, slashes, and uppercase — the class of
- * malformed input a leading/trailing/doubled `/` in `domain` or `group`, or a
- * multi-segment generator `directory` would otherwise pass through silently.
- */
-export function assertValidPathSegment(value: string, optionName: string): void {
-  if (!PATH_SEGMENT_PATTERN.test(value)) {
-    throw new Error(
-      `\`${optionName}\` segment "${value}" must be lowercase alphanumeric words joined by single hyphens.`
-    );
-  }
-}
-
-/**
  * Determines the top-level directory a project's source lives under: `apps`
  * for `type: 'app'` (ADR 0010), `apps/<app>` for a lib owned by an app (ADR 0023),
  * `tools` for `platform: 'tools'` projects, and `libs` for everything else (ADR 0009).
@@ -125,15 +105,6 @@ export function determineTopLevelProjectDir(options: NxProjectOptions): string {
   }
 
   return 'libs';
-}
-
-/**
- * Converts a domain path to a name by validating each `/`-separated
- * segment and joining them with hyphens. Also the form a `domain` tag takes
- * for a subdomain-bearing project (ADR 0009: `domain:<domain>-<subdomain>`).
- */
-export function domainPathToName(path: string): string {
-  return splitDomainPath(path).join('-');
 }
 
 /**
@@ -160,39 +131,6 @@ export function forceTestingLibNotBuildable<V extends boolean | string | undefin
   );
 
   return downgraded as V;
-}
-
-/**
- * Normalizes the domain path for a project based on its options.
- * - If the project is a tool, it should not have a domain.
- * - If the project has a domain, return it.
- * - If the project is not a tool and a domain isn't defined,
- *   default to 'shared' for non-app projects.
- * - If the project is an app and a domain isn't defined, return undefined.
- * @param options The project options to normalize the domain path for.
- * @returns The normalized domain path or undefined if not applicable.
- */
-export function normalizeDomainPath(options: NxProjectOptions): string | undefined {
-  const { domain: optionsDomain, platform, type } = options;
-
-  // If the project is a tool, it should not have a domain.
-  if (platform === 'tools') {
-    return undefined;
-  }
-
-  // If the project has a domain, return it.
-  if (optionsDomain) {
-    return optionsDomain;
-  }
-
-  // If the project is not a tool and a domain isn't defined,
-  // default to 'shared' for non-app projects.
-  if (type !== 'app') {
-    return 'shared';
-  }
-
-  // If the project is an app and a domain isn't defined, return undefined.
-  return undefined;
 }
 
 /**
@@ -312,27 +250,10 @@ export function projectNameFromOpts(opts: NxProjectOptions): string {
 }
 
 /**
- * Splits a domain path into its `/`-separated segments, validating each one.
- */
-export function splitDomainPath(path: string): string[] {
-  return splitValidatedPath(path, 'domain');
-}
-
-/**
  * Splits a group path into its `/`-separated segments, validating each one.
  * A group may nest (`angular/logging`); the segments become directories and,
  * joined with hyphens, part of the project name (ADR 0009).
  */
 export function splitGroupPath(path: string): string[] {
   return splitValidatedPath(path, 'group');
-}
-
-function splitValidatedPath(path: string, optionName: 'domain' | 'group'): string[] {
-  const segments = path.split('/');
-
-  for (const segment of segments) {
-    assertValidPathSegment(segment, optionName);
-  }
-
-  return segments;
 }
