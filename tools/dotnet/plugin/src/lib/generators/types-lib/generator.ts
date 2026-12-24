@@ -17,10 +17,9 @@ import {
   readProjectConfiguration,
   updateProjectConfiguration
 } from '@nx/devkit';
-import { addProjectReference } from '../../utils/add-project-reference';
 import { chooseHost } from '../../utils/choose-host';
+import { addProjectReference, findProjectCsproj } from '../../utils/csproj';
 import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
-import { findCsproj } from '../../utils/find-csproj';
 import { hostProgramSteps } from '../../utils/host-program-steps';
 import type { TypesLibGeneratorOptions } from './schema';
 
@@ -86,7 +85,7 @@ export async function typesLibGenerator(
   const root = projectDirFromOpts(projectOptions);
   const importPath = `${getWorkspaceScope(tree)}/${name}`;
   const hostRoot = readProjectConfiguration(tree, host).root;
-  const hostCsproj = findCsproj(tree, hostRoot);
+  const hostCsproj = findProjectCsproj(tree, hostRoot);
   const document = `${hostCsproj.slice(hostRoot.length + 1, -'.csproj'.length)}_${domainName}.json`;
 
   const installTask = await jsLibGenerator(tree, {
@@ -133,7 +132,9 @@ export async function typesLibGenerator(
     await formatFiles(tree);
   }
 
-  const references = apiLibs.map(lib => findCsproj(tree, readProjectConfiguration(tree, lib).root));
+  const references = apiLibs.map(lib =>
+    findProjectCsproj(tree, readProjectConfiguration(tree, lib).root)
+  );
   const steps = hostProgramSteps(tree, { host, apiLibs, registerDocument: true });
 
   return async () => {

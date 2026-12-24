@@ -1,6 +1,7 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import { vi } from 'vitest';
-import { addProjectReference } from './add-project-reference';
+import { addProjectReference, csprojPath, findProjectCsproj } from './csproj';
 
 describe('addProjectReference', () => {
   afterEach(() => {
@@ -30,6 +31,28 @@ describe('addProjectReference', () => {
 
     await expect(addProjectReference('a/A.csproj', 'b/B.csproj')).rejects.toThrow(
       'could not be referenced'
+    );
+  });
+});
+
+describe('csprojPath', () => {
+  it('names the .csproj after the assembly, inside the project root', () => {
+    expect(csprojPath('libs/billing/api', 'BillingApi')).toBe('libs/billing/api/BillingApi.csproj');
+  });
+});
+
+describe('findProjectCsproj', () => {
+  it('returns the path of the .csproj in the folder', () => {
+    const tree = createWorkspaceTreeFixture();
+    tree.write('apps/shop/api/Program.cs', '');
+    tree.write('apps/shop/api/ShopApi.csproj', '');
+
+    expect(findProjectCsproj(tree, 'apps/shop/api')).toBe('apps/shop/api/ShopApi.csproj');
+  });
+
+  it('throws when the folder has none', () => {
+    expect(() => findProjectCsproj(createWorkspaceTreeFixture(), 'apps/shop/api')).toThrow(
+      'No .csproj in apps/shop/api'
     );
   });
 });

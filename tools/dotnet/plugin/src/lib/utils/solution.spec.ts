@@ -1,6 +1,6 @@
 import * as nxUtils from '@cybertecpty/nx-utils';
 import { vi } from 'vitest';
-import { addToSolution } from './add-to-solution';
+import { addToSolution } from './solution';
 
 describe('addToSolution', () => {
   afterEach(() => {

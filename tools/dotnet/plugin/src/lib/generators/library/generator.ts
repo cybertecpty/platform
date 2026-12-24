@@ -20,11 +20,10 @@ import {
   runTasksInSerial,
   updateProjectConfiguration
 } from '@nx/devkit';
-import { addProjectReference } from '../../utils/add-project-reference';
-import { addToSolution } from '../../utils/add-to-solution';
+import { addProjectReference, findProjectCsproj } from '../../utils/csproj';
 import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
-import { findCsproj } from '../../utils/find-csproj';
 import { hostProgramSteps } from '../../utils/host-program-steps';
+import { addToSolution } from '../../utils/solution';
 import { typesLibGenerator } from '../types-lib/generator';
 import type { DotnetLibGeneratorOptions, DotnetLibType } from './schema';
 
@@ -162,8 +161,8 @@ function connectToTypesLib(
   }
 
   const host = build.slice(0, -':build'.length);
-  const hostCsproj = findCsproj(tree, readProjectConfiguration(tree, host).root);
-  const csproj = findCsproj(tree, readProjectConfiguration(tree, apiLib).root);
+  const hostCsproj = findProjectCsproj(tree, readProjectConfiguration(tree, host).root);
+  const csproj = findProjectCsproj(tree, readProjectConfiguration(tree, apiLib).root);
   const steps = hostProgramSteps(tree, { host, apiLibs: [apiLib], registerDocument: false });
 
   return async () => {
