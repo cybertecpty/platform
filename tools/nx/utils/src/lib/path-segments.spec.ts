@@ -1,4 +1,9 @@
-import { assertValidPathSegment, PATH_SEGMENT_PATTERN, splitValidatedPath } from './path-segments';
+import {
+  assertValidPathSegment,
+  PATH_SEGMENT_PATTERN,
+  splitGroupPath,
+  splitValidatedPath
+} from './path-segments';
 
 describe('PATH_SEGMENT_PATTERN', () => {
   it.each(['release', 'release-manifest', 'e2e', '1password'])('matches `%s`', value => {
@@ -54,5 +59,21 @@ describe('splitValidatedPath', () => {
 
   it('names the option in the error for a malformed segment', () => {
     expect(() => splitValidatedPath('billing//checkout', 'group')).toThrow('`group` segment ""');
+  });
+});
+
+describe('splitGroupPath', () => {
+  it('returns a single-element array for a group with one segment', () => {
+    expect(splitGroupPath('logging')).toEqual(['logging']);
+  });
+
+  it('splits a nested group on slashes', () => {
+    expect(splitGroupPath('angular/logging')).toEqual(['angular', 'logging']);
+  });
+
+  it('throws for a segment that fails path-segment validation', () => {
+    expect(() => splitGroupPath('angular/Logging')).toThrow(
+      '`group` segment "Logging" must be lowercase alphanumeric words joined by single hyphens.'
+    );
   });
 });

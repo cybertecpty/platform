@@ -5,8 +5,9 @@ import type {
   NxProjectType
 } from '@cybertecpty/nx-types';
 import { joinPathFragments, logger } from '@nx/devkit';
-import { assertValidPathSegment, splitValidatedPath } from './path-segments';
-import { domainPathToName, normalizeDomainPath, splitDomainPath } from './project-domains';
+import { assertValidPathSegment, splitGroupPath } from './path-segments';
+import { normalizeDomainPath, splitDomainPath } from './project-domains';
+import { projectNameFromOpts } from './project-names';
 import { formatProjectTags, projectTagsFromOptions } from './project-tags';
 
 export interface ForceTestingLibNotBuildableOptions<V extends boolean | string | undefined> {
@@ -197,63 +198,4 @@ export function projectDirFromOpts(opts: NxProjectOptions): string {
   }
 
   return joinPathFragments(dir, type);
-}
-
-/**
- * Derives a project name from `domain`/`group`/`type` per ADR 0009's naming
- * formula (`<domain>[-<subdomain>...][-<group>]-<type>`), or returns `name`
- * verbatim when supplied as an override.
- *
- * `app` projects are a special case: their name consists exclusively of
- * `name`, so `domain`/`group` are ignored for naming purposes and `name` is
- * required.
- *
- * The literal `shared` domain is a second special case (ADR 0009 amendments,
- * 2026-09-19 and 2026-11-05): `shared` is always dropped from the *name* (only
- * the name — `projectDirFromOpts` still places it under `libs/shared/...`),
- * with or without a `group` (`fs-utils`, not `shared-fs-utils`; `utils`, not
- * `shared-utils`).
- */
-export function projectNameFromOpts(opts: NxProjectOptions): string {
-  const { domain, group, name: customName, type } = opts;
-
-  if (type === 'app') {
-    if (!customName) {
-      throw new Error('`name` must be provided to derive a project name for app projects.');
-    }
-
-    return customName;
-  }
-
-  if (!domain && !group && !customName) {
-    throw new Error(
-      'At least one of `domain`, `group`, or `name` must be provided to derive a project name.'
-    );
-  }
-
-  if (customName) {
-    return customName;
-  }
-
-  let name = '';
-
-  if (domain && domain !== 'shared') {
-    name = domainPathToName(domain);
-  }
-
-  if (group) {
-    const groupName = splitGroupPath(group).join('-');
-    name = name ? `${name}-${groupName}` : groupName;
-  }
-
-  return name ? `${name}-${type}` : type;
-}
-
-/**
- * Splits a group path into its `/`-separated segments, validating each one.
- * A group may nest (`angular/logging`); the segments become directories and,
- * joined with hyphens, part of the project name (ADR 0009).
- */
-export function splitGroupPath(path: string): string[] {
-  return splitValidatedPath(path, 'group');
 }

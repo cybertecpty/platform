@@ -3,8 +3,7 @@ import {
   getProjectType,
   isProjectOfAnyType,
   isProjectOfType,
-  NX_PROJECT_TYPES,
-  stripProjectTypeFromName
+  NX_PROJECT_TYPES
 } from './project-types';
 
 describe('assertProjectIsOfType', () => {
@@ -104,23 +103,5 @@ describe('isProjectOfType', () => {
 
   it('matches only the `type` key, not the same value under another key', () => {
     expect(isProjectOfType({ tags: ['platform:plugin', 'domain:plugin'] }, 'plugin')).toBe(false);
-  });
-});
-
-describe('stripProjectTypeFromName', () => {
-  it('removes a recognized type suffix', () => {
-    expect(stripProjectTypeFromName('game-collector-api')).toBe('game-collector');
-  });
-
-  it('removes a multi-segment type suffix', () => {
-    expect(stripProjectTypeFromName('billing-checkout-data-access')).toBe('billing-checkout');
-  });
-
-  it('leaves a name with no recognized type suffix unchanged', () => {
-    expect(stripProjectTypeFromName('legacy-checkout-lib')).toBe('legacy-checkout-lib');
-  });
-
-  it.each(NX_PROJECT_TYPES)('removes every recognized type suffix, including %s', type => {
-    expect(stripProjectTypeFromName(`sample-${type}`)).toBe('sample');
   });
 });

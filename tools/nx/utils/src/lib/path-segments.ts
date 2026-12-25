@@ -21,6 +21,15 @@ export function assertValidPathSegment(value: string, optionName: string): void 
 }
 
 /**
+ * Splits a group path into its `/`-separated segments, validating each one.
+ * A group may nest (`angular/logging`); the segments become directories and,
+ * joined with hyphens, part of the project name (ADR 0009).
+ */
+export function splitGroupPath(path: string): string[] {
+  return splitValidatedPath(path, 'group');
+}
+
+/**
  * Splits a `/`-separated path into its segments, validating each one.
  *
  * @throws when a segment is not well-formed; the message names `optionName`.

@@ -1,6 +1,7 @@
 import {
   addBarrelExport,
   isProjectOfType,
+  NAME_PATTERN,
   projectBarrelPath,
   readProjectPackageJson
 } from '@cybertecpty/nx-utils';
@@ -27,13 +28,6 @@ export interface PluginArtifactExport {
 
 /** The artifact a workspace wrapper scaffolds into a plugin: a generator or an executor. */
 export type PluginArtifactKind = 'executor' | 'generator';
-
-/**
- * A well-formed path segment that also starts with a letter, so the identifiers derived from
- * it (`{name}Generator`, `{Name}ExecutorOptions`, …) are valid TypeScript. Mirrored by the
- * `name` `pattern` in the `nx-gen` and `nx-exec` `schema.json` files.
- */
-const ARTIFACT_NAME_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** The `package.json` / collection-file keys Nx reads for each artifact kind, in priority order. */
 const COLLECTION_KEYS: Record<PluginArtifactKind, readonly [string, string]> = {
@@ -104,7 +98,7 @@ export function assertArtifactAbsent(
  * but produce invalid identifiers such as `1passwordSyncExecutor`.
  */
 export function assertValidArtifactName(name: string): void {
-  if (!ARTIFACT_NAME_PATTERN.test(name)) {
+  if (!NAME_PATTERN.test(name)) {
     throw new Error(
       `\`name\` "${name}" must be lowercase alphanumeric words joined by single hyphens, ` +
         'starting with a letter, so the generated TypeScript identifiers are valid.'

@@ -90,15 +90,6 @@ export function isProjectOfType(
 }
 
 /**
- * Removes the project type suffix from the provided project name.
- */
-export function stripProjectTypeFromName(projectName: string): string {
-  const suffixPattern = new RegExp(`-(${NX_PROJECT_TYPES.join('|')})$`, 'g');
-
-  return projectName.replace(suffixPattern, '');
-}
-
-/**
  * Performs project type normalization by either returning the provided type
  * or attempting to obtain the type from the project config.  Returns
  * undefined if the project has no type.
