@@ -1,6 +1,6 @@
 import type { NxProjectType } from '@cybertecpty/nx-types';
 import type { ProjectConfiguration } from '@nx/devkit';
-import { createProjectTag, hasProjectTag, projectTagValues } from './project-tags';
+import { hasProjectTag, projectTag, projectTagValues } from './project-tags';
 
 /**
  * Maps every `NxProjectType` member to `true`. Its only purpose is to be the
@@ -86,7 +86,7 @@ export function isProjectOfType(
   project: Pick<ProjectConfiguration, 'tags'>,
   type: NxProjectType
 ): boolean {
-  return hasProjectTag(project.tags ?? [], createProjectTag('type', type));
+  return hasProjectTag(project.tags ?? [], projectTag('type', type));
 }
 
 /**

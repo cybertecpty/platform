@@ -11,13 +11,6 @@ export const PROJECT_TAG_SEPARATOR = ':';
 export const PROJECT_TAGS_SEPARATOR = ',';
 
 /**
- * Joins a key and a value into a tag, such as `type` and `api` into `type:api`.
- */
-export function createProjectTag(key: string, value: string): string {
-  return `${key}${PROJECT_TAG_SEPARATOR}${value}`;
-}
-
-/**
  * Formats tags as the comma-separated string Nx generators accept for `tags`.
  */
 export function formatProjectTags(tags: readonly string[]): string {
@@ -94,10 +87,17 @@ export function parseProjectTags(input: string | readonly string[]): string[] {
 }
 
 /**
+ * Joins a key and a value into a tag, such as `type` and `api` into `type:api`.
+ */
+export function projectTag(key: string, value: string): string {
+  return `${key}${PROJECT_TAG_SEPARATOR}${value}`;
+}
+
+/**
  * The values of every tag with the given key, such as `['api', 'app']` for `type`.
  */
 export function projectTagValues(tags: readonly string[], key: string): string[] {
-  const prefix = createProjectTag(key, '');
+  const prefix = projectTag(key, '');
 
   return tags.filter(tag => tag.startsWith(prefix)).map(tag => tag.slice(prefix.length));
 }

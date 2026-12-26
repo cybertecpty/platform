@@ -1,17 +1,17 @@
 import {
-  createProjectTag,
   formatProjectTags,
   groupProjectTags,
   hasProjectTag,
   isValidProjectTag,
   parseProjectTags,
+  projectTag,
   projectTagValues
 } from './project-tags';
 
 describe('project-tags', () => {
-  describe('createProjectTag', () => {
+  describe('projectTag', () => {
     it('joins a key and a value with a colon', () => {
-      expect(createProjectTag('type', 'api')).toBe('type:api');
+      expect(projectTag('type', 'api')).toBe('type:api');
     });
   });
 

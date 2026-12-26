@@ -9,10 +9,10 @@ import { splitGroupPath } from './path-segments';
 import { domainPathToName, normalizeDomainPath, splitDomainPath } from './project-domains';
 import { projectNameFromOpts } from './project-names';
 import {
-  createProjectTag,
   formatProjectTags,
   parseProjectTags,
-  PROJECT_TAGS_SEPARATOR
+  PROJECT_TAGS_SEPARATOR,
+  projectTag
 } from './project-tags';
 
 export interface ForceTestingLibNotBuildableOptions<V extends boolean | string | undefined> {
@@ -157,9 +157,9 @@ export function projectTagsFromOptions(options: NxProjectOptions): string[] {
 
   return parseProjectTags([
     ...(tags ? tags.split(PROJECT_TAGS_SEPARATOR) : []),
-    ...(appTagValue ? [createProjectTag('app', appTagValue)] : []),
-    createProjectTag('platform', platform),
-    createProjectTag('type', type),
-    ...(domainPath ? [createProjectTag('domain', domainPathToName(domainPath))] : [])
+    ...(appTagValue ? [projectTag('app', appTagValue)] : []),
+    projectTag('platform', platform),
+    projectTag('type', type),
+    ...(domainPath ? [projectTag('domain', domainPathToName(domainPath))] : [])
   ]);
 }
