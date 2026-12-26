@@ -1,4 +1,8 @@
 import { wildcardToRegExp } from '@cybertecpty/utils';
+import type { ProjectConfiguration } from '@nx/devkit';
+
+/** The part of a project's configuration that the tag helpers read. */
+export type ProjectConfigTagsProp = Pick<ProjectConfiguration, 'tags'>;
 
 /**
  * The separator between a tag's key and its value, as in `platform:backend`.
@@ -15,6 +19,13 @@ export const PROJECT_TAGS_SEPARATOR = ',';
  */
 export function formatProjectTags(tags: readonly string[]): string {
   return tags.join(PROJECT_TAGS_SEPARATOR);
+}
+
+/** The tags of a project, or the given tags themselves. A project without tags has none. */
+export function getProjectTags(
+  projectOrTags: ProjectConfigTagsProp | readonly string[]
+): readonly string[] {
+  return 'length' in projectOrTags ? projectOrTags : (projectOrTags.tags ?? []);
 }
 
 /**
@@ -38,8 +49,6 @@ export function groupProjectTags(tags: readonly string[]): Record<string, string
   return record;
 }
 
-const TAG_REGEXP_CACHE = new Map<string, RegExp>();
-
 /**
  * Whether `tags` contain a tag matching `pattern`. The pattern is one of:
  * - `*`, which matches any project, even one with no tags;
@@ -48,7 +57,12 @@ const TAG_REGEXP_CACHE = new Map<string, RegExp>();
  * - a tag containing `*`, such as `type:*`, where `*` stands for any characters;
  * - an exact tag, such as `type:api`.
  */
-export function hasProjectTag(tags: readonly string[], pattern: string): boolean {
+export function hasProjectTag(
+  projectOrTags: ProjectConfigTagsProp | readonly string[],
+  pattern: string
+): boolean {
+  const tags = getProjectTags(projectOrTags);
+
   if (pattern === '*') {
     return true;
   }
@@ -96,11 +110,17 @@ export function projectTag(key: string, value: string): string {
 /**
  * The values of every tag with the given key, such as `['api', 'app']` for `type`.
  */
-export function projectTagValues(tags: readonly string[], key: string): string[] {
+export function projectTagValues(
+  projectOrTags: ProjectConfigTagsProp | readonly string[],
+  key: string
+): string[] {
+  const tags = getProjectTags(projectOrTags);
   const prefix = projectTag(key, '');
 
   return tags.filter(tag => tag.startsWith(prefix)).map(tag => tag.slice(prefix.length));
 }
+
+const TAG_REGEXP_CACHE = new Map<string, RegExp>();
 
 /**
  * The regular expression of a `/regex/` tag pattern, compiled once per pattern.

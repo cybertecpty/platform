@@ -1,5 +1,6 @@
 import {
   formatProjectTags,
+  getProjectTags,
   groupProjectTags,
   hasProjectTag,
   isValidProjectTag,
@@ -214,6 +215,32 @@ describe('project-tags', () => {
 
     it('works on tags exactly as Nx stores them, including ones that are not key:value', () => {
       expect(hasProjectTag(['npm:private', 'legacy'], 'legacy')).toBe(true);
+    });
+  });
+
+  describe('getProjectTags', () => {
+    it('returns the tags it is given', () => {
+      expect(getProjectTags(['type:ui'])).toEqual(['type:ui']);
+    });
+
+    it("returns a project's tags", () => {
+      expect(getProjectTags({ tags: ['type:ui'] })).toEqual(['type:ui']);
+    });
+
+    it('returns nothing for a project without tags', () => {
+      expect(getProjectTags({})).toEqual([]);
+    });
+  });
+
+  describe('reading a project configuration', () => {
+    const project = { tags: ['platform:frontend', 'type:ui'] };
+
+    it('matches its tags in hasProjectTag', () => {
+      expect(hasProjectTag(project, 'type:ui')).toBe(true);
+    });
+
+    it('reads its tag values in projectTagValues', () => {
+      expect(projectTagValues(project, 'platform')).toEqual(['frontend']);
     });
   });
 });

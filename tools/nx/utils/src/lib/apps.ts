@@ -3,7 +3,7 @@ import { getProjects, joinPathFragments, type ProjectConfiguration, type Tree } 
 import { assertValidPathSegment } from './path-segments';
 import { normalizeDomainPath } from './project-domains';
 import { getProjectPlatforms } from './project-platforms';
-import { projectTagValues } from './project-tags';
+import { projectTagValues, type ProjectConfigTagsProp } from './project-tags';
 import { isProjectOfType } from './project-types';
 
 /**
@@ -98,8 +98,10 @@ export function getAppProjects(tree: Tree, appRoot: string): ProjectConfiguratio
 }
 
 /** The app that owns a lib, if one does: `app:any` marks a lib every app may use. */
-export function getOwningApp(tags: readonly string[]): string | undefined {
-  const app = projectTagValues(tags, 'app')[0];
+export function getOwningApp(
+  projectOrTags: ProjectConfigTagsProp | readonly string[]
+): string | undefined {
+  const app = projectTagValues(projectOrTags, 'app')[0];
 
   return app === ANY_APP ? undefined : app;
 }

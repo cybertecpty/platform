@@ -1,6 +1,11 @@
 import type { NxProjectType } from '@cybertecpty/nx-types';
 import type { ProjectConfiguration } from '@nx/devkit';
-import { hasProjectTag, projectTag, projectTagValues } from './project-tags';
+import {
+  hasProjectTag,
+  type ProjectConfigTagsProp,
+  projectTag,
+  projectTagValues
+} from './project-tags';
 
 /**
  * Maps every `NxProjectType` member to `true`. Its only purpose is to be the
@@ -40,10 +45,10 @@ export const NX_PROJECT_TYPES: readonly NxProjectType[] = Object.keys(
  * @throws when project type is not a recognized Nx project type, or not in `validTypes`.
  */
 export function assertProjectIsOfType(
-  typeOrConfig: NxProjectType | ProjectConfiguration,
+  projectOrType: NxProjectType | ProjectConfiguration,
   validTypes = NX_PROJECT_TYPES
 ): void {
-  const type = normalizeProjectType(typeOrConfig);
+  const type = normalizeProjectType(projectOrType);
 
   if (type && validTypes.includes(type)) {
     return;
@@ -51,29 +56,29 @@ export function assertProjectIsOfType(
 
   const expected = validTypes.join(', ');
 
-  if (typeof typeOrConfig === 'string') {
+  if (typeof projectOrType === 'string') {
     throw new Error(`\`type\` must be one of ${expected}; received "${type}".`);
   }
 
   const actual = type ? `type "${type}"` : 'no type tag';
 
-  throw new Error(`Project "${typeOrConfig.name}" must be of type ${expected}, but has ${actual}.`);
+  throw new Error(
+    `Project "${projectOrType.name}" must be of type ${expected}, but has ${actual}.`
+  );
 }
 
 /**
  * Returns the first `type` tag of a project, or `undefined` if none. A project with no tags is of no type.
  */
-export function getProjectType(
-  projectConfig: Pick<ProjectConfiguration, 'tags'>
-): NxProjectType | undefined {
-  return projectTagValues(projectConfig.tags ?? [], 'type')[0] as NxProjectType | undefined;
+export function getProjectType(projectConfig: ProjectConfigTagsProp): NxProjectType | undefined {
+  return projectTagValues(projectConfig, 'type')[0] as NxProjectType | undefined;
 }
 
 /**
  * Whether `project` carries a `type:{type}` tag matching any of the provided project `types`.
  */
 export function isProjectOfAnyType(
-  project: Pick<ProjectConfiguration, 'tags'>,
+  project: ProjectConfigTagsProp,
   types: readonly NxProjectType[]
 ): boolean {
   return types.some(type => isProjectOfType(project, type));
@@ -82,11 +87,8 @@ export function isProjectOfAnyType(
 /**
  * Whether `project` carries the `type:{type}` tag. A project with no tags is of no type.
  */
-export function isProjectOfType(
-  project: Pick<ProjectConfiguration, 'tags'>,
-  type: NxProjectType
-): boolean {
-  return hasProjectTag(project.tags ?? [], projectTag('type', type));
+export function isProjectOfType(project: ProjectConfigTagsProp, type: NxProjectType): boolean {
+  return hasProjectTag(project, projectTag('type', type));
 }
 
 /**
@@ -95,7 +97,7 @@ export function isProjectOfType(
  * undefined if the project has no type.
  */
 function normalizeProjectType(
-  typeOrConfig: NxProjectType | ProjectConfiguration
+  projectOrType: NxProjectType | ProjectConfiguration
 ): NxProjectType | undefined {
-  return typeof typeOrConfig === 'string' ? typeOrConfig : getProjectType(typeOrConfig);
+  return typeof projectOrType === 'string' ? projectOrType : getProjectType(projectOrType);
 }

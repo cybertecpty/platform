@@ -29,5 +29,5 @@ export const NX_PROJECT_PLATFORMS: readonly NxProjectPlatform[] = Object.keys(
  * not checked against `NX_PROJECT_PLATFORMS`.
  */
 export function getProjectPlatforms(project: ProjectConfiguration): NxProjectPlatform[] {
-  return projectTagValues(project.tags ?? [], 'platform') as NxProjectPlatform[];
+  return projectTagValues(project, 'platform') as NxProjectPlatform[];
 }

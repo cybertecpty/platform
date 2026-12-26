@@ -24,8 +24,8 @@ export function findBackendHosts(tree: Tree, app?: string): string[] {
     .filter(
       ([, project]) =>
         isProjectOfType(project, 'app') &&
-        hasProjectTag(project.tags ?? [], 'platform:backend') &&
-        (!app || hasProjectTag(project.tags ?? [], `app:${app}`))
+        hasProjectTag(project, 'platform:backend') &&
+        (!app || hasProjectTag(project, `app:${app}`))
     )
     .map(([name]) => name)
     .sort();
@@ -37,12 +37,12 @@ export function findBackendHosts(tree: Tree, app?: string): string[] {
 export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): string[] {
   return [...getProjects(tree)]
     .filter(([, project]) => {
-      const owner = getOwningApp(project.tags ?? []);
+      const owner = getOwningApp(project);
 
       return (
         isProjectOfType(project, 'api') &&
-        hasProjectTag(project.tags ?? [], 'platform:backend') &&
-        hasProjectTag(project.tags ?? [], `domain:${domainPathToName(domain)}`) &&
+        hasProjectTag(project, 'platform:backend') &&
+        hasProjectTag(project, `domain:${domainPathToName(domain)}`) &&
         (!owner || owner === app)
       );
     })
@@ -62,13 +62,11 @@ export function findTypesLib(
   const root = projectDirFromOpts({ app, domain, platform: 'frontend', type: 'types' });
 
   for (const [name, project] of getProjects(tree)) {
-    const tags = project.tags ?? [];
-
     if (
       isProjectOfType(project, 'types') &&
-      hasProjectTag(tags, 'platform:frontend') &&
-      hasProjectTag(tags, `domain:${domainPathToName(domain)}`) &&
-      getOwningApp(tags) === app &&
+      hasProjectTag(project, 'platform:frontend') &&
+      hasProjectTag(project, `domain:${domainPathToName(domain)}`) &&
+      getOwningApp(project) === app &&
       (project.targets?.['typesgen'] || project.root === root)
     ) {
       return { ...project, name };
