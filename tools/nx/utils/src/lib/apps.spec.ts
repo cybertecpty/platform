@@ -1,8 +1,8 @@
 import { addProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertOwningApp, assertValidAppOption, getAppProjects, getOwningApp } from './apps';
+import { assertAppCanOwnLib, assertValidAppOption, getAppProjects, getOwningApp } from './apps';
 
-describe('assertOwningApp', () => {
+describe('assertAppCanOwnLib', () => {
   function createAppTreeFixture() {
     const tree = createTreeWithEmptyWorkspace();
 
@@ -36,7 +36,7 @@ describe('assertOwningApp', () => {
 
   it('does nothing when the project names no app', () => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         domain: 'billing',
         platform: 'frontend',
         type: 'ui'
@@ -46,7 +46,7 @@ describe('assertOwningApp', () => {
 
   it('accepts a lib of the same platform as its app', () => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         app: 'cybertec-io',
         domain: 'billing',
         platform: 'frontend',
@@ -63,15 +63,15 @@ describe('assertOwningApp', () => {
     });
     const options = { domain: 'billing', platform: 'backend', type: 'services' } as const;
 
-    expect(() => assertOwningApp(tree, { ...options, app: 'cli-tool' })).not.toThrow();
-    expect(() => assertOwningApp(tree, { ...options, app: 'cli' })).toThrow(
+    expect(() => assertAppCanOwnLib(tree, { ...options, app: 'cli-tool' })).not.toThrow();
+    expect(() => assertAppCanOwnLib(tree, { ...options, app: 'cli' })).toThrow(
       '`app` "cli" is not a project in this workspace.'
     );
   });
 
   it('accepts a `platform:shared` lib, which every app can use', () => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         app: 'cybertec-io',
         domain: 'billing',
         platform: 'shared',
@@ -82,7 +82,7 @@ describe('assertOwningApp', () => {
 
   it('rejects `app` with the `shared` domain before looking the app up', () => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         app: 'missing',
         domain: 'shared',
         platform: 'frontend',
@@ -93,7 +93,7 @@ describe('assertOwningApp', () => {
 
   it('throws when the app does not exist', () => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         app: 'missing',
         domain: 'billing',
         platform: 'frontend',
@@ -108,7 +108,7 @@ describe('assertOwningApp', () => {
     ['the name of a project under an app folder', 'gamers-source-api']
   ])('throws for %s', (_label, app) => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         app,
         domain: 'billing',
         platform: 'frontend',
@@ -121,7 +121,7 @@ describe('assertOwningApp', () => {
     'accepts a `platform:%s` lib under an app folder that holds both core and api projects',
     platform => {
       expect(() =>
-        assertOwningApp(createAppTreeFixture(), {
+        assertAppCanOwnLib(createAppTreeFixture(), {
           app: 'gamers-source',
           domain: 'billing',
           platform,
@@ -133,7 +133,7 @@ describe('assertOwningApp', () => {
 
   it('throws when the lib and its app are on different platforms', () => {
     expect(() =>
-      assertOwningApp(createAppTreeFixture(), {
+      assertAppCanOwnLib(createAppTreeFixture(), {
         app: 'cybertec-io',
         domain: 'billing',
         platform: 'backend',

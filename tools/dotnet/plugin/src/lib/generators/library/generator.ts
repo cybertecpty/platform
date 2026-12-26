@@ -1,6 +1,6 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
-  assertOwningApp,
+  assertAppCanOwnLib,
   assertProjectIsOfType,
   domainPathToName,
   projectDirFromOpts,
@@ -56,7 +56,7 @@ export async function dotnetLibGenerator(
     platform: 'backend'
   };
 
-  assertOwningApp(tree, projectOptions);
+  assertAppCanOwnLib(tree, projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
   const root = projectDirFromOpts(projectOptions);
@@ -119,7 +119,7 @@ async function addToContract(
 
   if (app) {
     try {
-      assertOwningApp(tree, { app, domain, platform: 'frontend', type: 'types' });
+      assertAppCanOwnLib(tree, { app, domain, platform: 'frontend', type: 'types' });
     } catch (error) {
       return () => {
         logger.info(`No types lib was created: ${(error as Error).message}`);

@@ -1,7 +1,7 @@
 import { jsLibGenerator } from '@cybertecpty/js-plugin';
 import {
   addProjectTarget,
-  assertOwningApp,
+  assertAppCanOwnLib,
   domainPathToName,
   getWorkspaceScope,
   projectDirFromOpts,
@@ -47,7 +47,7 @@ export async function typesLibGenerator(
   const projectOptions = { app, domain, platform: 'frontend', type: 'types' } as const;
   const domainName = domainPathToName(domain);
 
-  assertOwningApp(tree, projectOptions);
+  assertAppCanOwnLib(tree, projectOptions);
 
   const existing = findTypesLib(tree, projectOptions);
 

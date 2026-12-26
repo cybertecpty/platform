@@ -1,8 +1,8 @@
 import {
   addTsConfigTypes,
   addTypecheckTarget,
+  assertAppCanOwnLib,
   assertNotJestRunner,
-  assertOwningApp,
   configureVitestProject,
   forceTestingLibNotBuildable,
   formatProjectTags,
@@ -50,7 +50,7 @@ export async function jsLibGenerator(
   assertDomainMatchesPlatform(options.domain, platform);
 
   const projectOptions = { ...options, platform };
-  assertOwningApp(tree, projectOptions);
+  assertAppCanOwnLib(tree, projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
   const directory = projectDirFromOpts(projectOptions);

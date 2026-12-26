@@ -20,7 +20,7 @@ export const ANY_APP = 'any';
  *
  * Checks the options first (`assertValidAppOption`), then the workspace.
  */
-export function assertOwningApp(tree: Tree, options: NxProjectOptions): void {
+export function assertAppCanOwnLib(tree: Tree, options: NxProjectOptions): void {
   const { app, platform } = options;
 
   if (!app) {
@@ -52,7 +52,7 @@ export function assertOwningApp(tree: Tree, options: NxProjectOptions): void {
  * (which a library gets when it names none). The reserved `ANY_APP` is rejected too.
  *
  * Checks the options only. That the app exists, and that the platforms agree, needs the
- * workspace: see `assertOwningApp`.
+ * workspace: see `assertAppCanOwnLib`.
  */
 export function assertValidAppOption(options: NxProjectOptions): void {
   const { app, platform, type } = options;

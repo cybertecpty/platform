@@ -1,7 +1,7 @@
 import {
   addTsConfigTypes,
   addTypecheckTarget,
-  assertOwningApp,
+  assertAppCanOwnLib,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
   removeRedundantLintTarget,
@@ -188,7 +188,7 @@ function normalizeOptions(
 ): NormalizedNgLibGeneratorOptions {
   // Check `app` before anything is written: the options, then the workspace (the app exists and
   // shares the platform).
-  assertOwningApp(tree, { ...rawOptions, platform: 'frontend' });
+  assertAppCanOwnLib(tree, { ...rawOptions, platform: 'frontend' });
 
   let options: NormalizedNgLibGeneratorOptions = normalizeProjectOptions({
     ...rawOptions,
