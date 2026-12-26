@@ -1,7 +1,4 @@
-import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import { wildcardToRegExp } from '@cybertecpty/utils';
-import { domainPathToName, normalizeDomainPath } from './project-domains';
-import { ANY_APP, assertValidAppOption, determineTopLevelProjectDir } from './project-options';
 
 /**
  * The separator between a tag's key and its value, as in `platform:backend`.
@@ -94,28 +91,6 @@ export function parseProjectTags(input: string | readonly string[]): string[] {
   const tags = rawTags.map(tag => tag.trim()).filter(tag => isValidProjectTag(tag));
 
   return [...new Set(tags)].sort();
-}
-
-/**
- * Derives a project's tags from its generator options: the explicit `tags`, plus `platform`,
- * `type` and, when the project has one, `domain` (a subdomain path is joined with hyphens) and
- * `app` (the app that owns the lib, ADR 0023). A product-domain lib under `libs/` gets `app:any`.
- */
-export function projectTagsFromOptions(options: NxProjectOptions): string[] {
-  const { app, platform, tags, type } = options;
-  assertValidAppOption(options);
-  const domainPath = normalizeDomainPath(options);
-  const isProductDomainLib =
-    determineTopLevelProjectDir(options) === 'libs' && domainPath !== 'shared';
-  const appTagValue = isProductDomainLib ? ANY_APP : app;
-
-  return parseProjectTags([
-    ...(tags ? tags.split(PROJECT_TAGS_SEPARATOR) : []),
-    ...(appTagValue ? [createProjectTag('app', appTagValue)] : []),
-    createProjectTag('platform', platform),
-    createProjectTag('type', type),
-    ...(domainPath ? [createProjectTag('domain', domainPathToName(domainPath))] : [])
-  ]);
 }
 
 /**

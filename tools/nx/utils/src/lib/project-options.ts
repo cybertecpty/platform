@@ -1,14 +1,19 @@
 import type {
   NormalizedNxProjectOptions,
   NxProjectOptions,
-  NxProjectPlatform,
   NxProjectType
 } from '@cybertecpty/nx-types';
 import { joinPathFragments, logger } from '@nx/devkit';
-import { assertValidPathSegment, splitGroupPath } from './path-segments';
-import { normalizeDomainPath, splitDomainPath } from './project-domains';
+import { ANY_APP, assertValidAppOption } from './apps';
+import { splitGroupPath } from './path-segments';
+import { domainPathToName, normalizeDomainPath, splitDomainPath } from './project-domains';
 import { projectNameFromOpts } from './project-names';
-import { formatProjectTags, projectTagsFromOptions } from './project-tags';
+import {
+  createProjectTag,
+  formatProjectTags,
+  parseProjectTags,
+  PROJECT_TAGS_SEPARATOR
+} from './project-tags';
 
 export interface ForceTestingLibNotBuildableOptions<V extends boolean | string | undefined> {
   /** The project name, used in the warning. */
@@ -18,73 +23,6 @@ export interface ForceTestingLibNotBuildableOptions<V extends boolean | string |
   type: NxProjectType;
   /** The requested js `bundler`, or the Angular `buildable` / `publishable` flag. */
   value: V;
-}
-
-/**
- * Maps every `NxProjectPlatform` member to `true`. Its only purpose is to be the
- * source `NX_PROJECT_PLATFORMS` is derived from — TypeScript requires this object
- * literal to have exactly the members of `NxProjectPlatform`, so adding, removing,
- * or renaming a platform without updating this map is a compile error instead of
- * a silent runtime gap.
- */
-const NX_PROJECT_PLATFORM_MAP: Record<NxProjectPlatform, true> = {
-  backend: true,
-  frontend: true,
-  shared: true,
-  tools: true
-};
-
-/**
- * Array of recognized Nx project platforms, derived from `NX_PROJECT_PLATFORM_MAP` so
- * it can never drift from the `NxProjectPlatform` union it mirrors.
- */
-export const NX_PROJECT_PLATFORMS: readonly NxProjectPlatform[] = Object.keys(
-  NX_PROJECT_PLATFORM_MAP
-) as NxProjectPlatform[];
-
-/**
- * The `app:` value of a product-domain lib under `libs/`, which any app may use (ADR 0004,
- * 2026-12-23 amendment). No app can be named it.
- */
-export const ANY_APP = 'any';
-
-/**
- * Throws unless `options.app` (ADR 0023) is absent or valid: a well-formed path segment on an
- * app project that names no domain, or on a library of a product domain. Rejects a
- * `platform:tools` project, an app project with a `domain`, and a library of the `shared` domain
- * (which a library gets when it names none). The reserved `ANY_APP` is rejected too.
- *
- * Checks the options only. That the app exists, and that the platforms agree, needs the
- * workspace: see `assertOwningApp`.
- */
-export function assertValidAppOption(options: NxProjectOptions): void {
-  const { app, platform, type } = options;
-
-  if (!app) {
-    return;
-  }
-
-  assertValidPathSegment(app, 'app');
-
-  if (app === ANY_APP) {
-    throw new Error(
-      `\`app\` cannot be \`${ANY_APP}\`, which is reserved for product-domain libs under \`libs\`.`
-    );
-  }
-
-  if (platform === 'tools') {
-    throw new Error('`app` cannot be set for a `platform:tools` project.');
-  }
-
-  if (type === 'app' && normalizeDomainPath(options)) {
-    throw new Error('An app project tagged `app:` takes no `--domain`.');
-  }
-
-  if (normalizeDomainPath(options) === 'shared') {
-    throw new Error(
-      '`app` cannot be set for the `shared` domain, which belongs to no one app. Pass a product `--domain`.'
-    );
-  }
 }
 
 /**
@@ -165,6 +103,8 @@ export function normalizeProjectOptions<T extends NxProjectOptions>(
  *
  * A lib owned by an app (`app`, ADR 0023) gets `apps/<app>/<domain>/...` instead
  * of `libs/<domain>/...`; the rest of the path is unchanged.
+ *
+ * @throws if `app` is not valid for these options (`assertValidAppOption`).
  */
 export function projectDirFromOpts(opts: NxProjectOptions): string {
   const { domain, group, name, type } = opts;
@@ -198,4 +138,28 @@ export function projectDirFromOpts(opts: NxProjectOptions): string {
   }
 
   return joinPathFragments(dir, type);
+}
+
+/**
+ * Derives a project's tags from its generator options: the explicit `tags`, plus `platform`,
+ * `type` and, when the project has one, `domain` (a subdomain path is joined with hyphens) and
+ * `app` (the app that owns the lib, ADR 0023). A product-domain lib under `libs/` gets `app:any`.
+ *
+ * @throws if `app` is not valid for these options (`assertValidAppOption`).
+ */
+export function projectTagsFromOptions(options: NxProjectOptions): string[] {
+  const { app, platform, tags, type } = options;
+  assertValidAppOption(options);
+  const domainPath = normalizeDomainPath(options);
+  const isProductDomainLib =
+    determineTopLevelProjectDir(options) === 'libs' && domainPath !== 'shared';
+  const appTagValue = isProductDomainLib ? ANY_APP : app;
+
+  return parseProjectTags([
+    ...(tags ? tags.split(PROJECT_TAGS_SEPARATOR) : []),
+    ...(appTagValue ? [createProjectTag('app', appTagValue)] : []),
+    createProjectTag('platform', platform),
+    createProjectTag('type', type),
+    ...(domainPath ? [createProjectTag('domain', domainPathToName(domainPath))] : [])
+  ]);
 }

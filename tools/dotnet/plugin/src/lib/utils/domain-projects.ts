@@ -1,10 +1,9 @@
 import {
-  ANY_APP,
   domainPathToName,
+  getOwningApp,
   hasProjectTag,
   isProjectOfType,
-  projectDirFromOpts,
-  projectTagValues
+  projectDirFromOpts
 } from '@cybertecpty/nx-utils';
 import type { ProjectConfiguration, Tree } from '@nx/devkit';
 import { getProjects } from '@nx/devkit';
@@ -38,7 +37,7 @@ export function findBackendHosts(tree: Tree, app?: string): string[] {
 export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): string[] {
   return [...getProjects(tree)]
     .filter(([, project]) => {
-      const owner = owningApp(project.tags ?? []);
+      const owner = getOwningApp(project.tags ?? []);
 
       return (
         isProjectOfType(project, 'api') &&
@@ -69,7 +68,7 @@ export function findTypesLib(
       isProjectOfType(project, 'types') &&
       hasProjectTag(tags, 'platform:frontend') &&
       hasProjectTag(tags, `domain:${domainPathToName(domain)}`) &&
-      owningApp(tags) === app &&
+      getOwningApp(tags) === app &&
       (project.targets?.['typesgen'] || project.root === root)
     ) {
       return { ...project, name };
@@ -77,11 +76,4 @@ export function findTypesLib(
   }
 
   return undefined;
-}
-
-/** The app that owns a lib, if one does: `app:any` marks a lib every app may use. */
-function owningApp(tags: string[]): string | undefined {
-  const app = projectTagValues(tags, 'app')[0];
-
-  return app === ANY_APP ? undefined : app;
 }

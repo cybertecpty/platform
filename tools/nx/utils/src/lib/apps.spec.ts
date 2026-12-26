@@ -1,6 +1,6 @@
 import { addProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertOwningApp } from './assert-owning-app';
+import { assertOwningApp, assertValidAppOption, getAppProjects, getOwningApp } from './apps';
 
 describe('assertOwningApp', () => {
   function createAppTreeFixture() {
@@ -143,4 +143,121 @@ describe('assertOwningApp', () => {
       'A `platform:backend` lib cannot belong to `cybertec-io`, a `platform:frontend` app.'
     );
   });
+});
+
+describe('assertValidAppOption', () => {
+  it('accepts a project with no `app`', () => {
+    expect(() =>
+      assertValidAppOption({ domain: 'billing', platform: 'frontend', type: 'ui' })
+    ).not.toThrow();
+  });
+
+  it('accepts a frontend lib of a product domain owned by an app', () => {
+    expect(() =>
+      assertValidAppOption({
+        app: 'cybertec-io',
+        domain: 'billing/checkout',
+        platform: 'frontend',
+        type: 'ui'
+      })
+    ).not.toThrow();
+  });
+
+  it('accepts `app` on an app project', () => {
+    expect(() =>
+      assertValidAppOption({
+        app: 'vault',
+        name: 'vault-admin',
+        platform: 'frontend',
+        type: 'app'
+      })
+    ).not.toThrow();
+  });
+
+  it('rejects `app` with a `domain` on an app project', () => {
+    expect(() =>
+      assertValidAppOption({
+        app: 'vault',
+        domain: 'billing',
+        name: 'vault',
+        platform: 'frontend',
+        type: 'app'
+      })
+    ).toThrow('takes no `--domain`');
+  });
+
+  it('rejects `app` on a tools project', () => {
+    expect(() =>
+      assertValidAppOption({ app: 'vault', group: 'git', platform: 'tools', type: 'utils' })
+    ).toThrow('`app` cannot be set for a `platform:tools` project.');
+  });
+
+  it.each<'app' | 'ui'>(['app', 'ui'])('rejects the reserved `app: any` on a %s project', type => {
+    expect(() => assertValidAppOption({ app: 'any', platform: 'frontend', type })).toThrow(
+      '`app` cannot be `any`'
+    );
+  });
+
+  it('rejects `app` with the `shared` domain', () => {
+    expect(() =>
+      assertValidAppOption({ app: 'vault', domain: 'shared', platform: 'frontend', type: 'ui' })
+    ).toThrow('`app` cannot be set for the `shared` domain');
+  });
+
+  it('rejects `app` with no domain, which defaults to `shared`', () => {
+    expect(() =>
+      assertValidAppOption({ app: 'vault', group: 'forms', platform: 'frontend', type: 'ui' })
+    ).toThrow('`app` cannot be set for the `shared` domain');
+  });
+
+  it('rejects a malformed app name', () => {
+    expect(() =>
+      assertValidAppOption({
+        app: 'Vault/Admin',
+        domain: 'billing',
+        platform: 'frontend',
+        type: 'ui'
+      })
+    ).toThrow('`app` segment "Vault/Admin" must be lowercase alphanumeric words');
+  });
+});
+
+describe('getAppProjects', () => {
+  function createAppTreeFixture() {
+    const tree = createTreeWithEmptyWorkspace();
+
+    for (const [name, root, type] of [
+      ['shop', 'apps/shop', 'app'],
+      ['shop-api', 'apps/shop/api', 'app'],
+      ['shop-billing-ui', 'apps/shop/billing/ui', 'ui'],
+      ['shop-admin', 'apps/shop-admin', 'app']
+    ]) {
+      addProjectConfiguration(tree, name, { root, tags: [`type:${type}`] });
+    }
+
+    return tree;
+  }
+
+  it('returns the app projects at and under the folder, without libs or sibling folders', () => {
+    const names = getAppProjects(createAppTreeFixture(), 'apps/shop').map(({ name }) => name);
+
+    expect(names.sort()).toEqual(['shop', 'shop-api']);
+  });
+
+  it('returns nothing for a folder without projects', () => {
+    expect(getAppProjects(createAppTreeFixture(), 'apps/missing')).toEqual([]);
+  });
+});
+
+describe('getOwningApp', () => {
+  it('returns the app named by the app tag', () => {
+    expect(getOwningApp(['type:ui', 'app:shop'])).toBe('shop');
+  });
+
+  it.each([{ tags: ['app:any'] }, { tags: ['type:ui'] }, { tags: [] }])(
+    'returns nothing for the tags $tags',
+    ({ tags }) => {
+      expect(getOwningApp(tags)).toBeUndefined();
+    }
+  );
 });

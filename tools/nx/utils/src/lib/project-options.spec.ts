@@ -1,101 +1,16 @@
+import { NxProjectOptions } from '@cybertecpty/nx-types';
 import { logger } from '@nx/devkit';
 import { MockInstance } from 'vitest';
 import {
-  assertValidAppOption,
   determineTopLevelProjectDir,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
-  NX_PROJECT_PLATFORMS,
-  projectDirFromOpts
+  projectDirFromOpts,
+  projectTagsFromOptions
 } from './project-options';
+import { formatProjectTags } from './project-tags';
 
 describe('project-options', () => {
-  describe('NX_PROJECT_PLATFORMS', () => {
-    it('lists every recognized platform, sorted', () => {
-      expect([...NX_PROJECT_PLATFORMS]).toEqual(['backend', 'frontend', 'shared', 'tools']);
-    });
-  });
-
-  describe('assertValidAppOption', () => {
-    it('accepts a project with no `app`', () => {
-      expect(() =>
-        assertValidAppOption({ domain: 'billing', platform: 'frontend', type: 'ui' })
-      ).not.toThrow();
-    });
-
-    it('accepts a frontend lib of a product domain owned by an app', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'cybertec-io',
-          domain: 'billing/checkout',
-          platform: 'frontend',
-          type: 'ui'
-        })
-      ).not.toThrow();
-    });
-
-    it('accepts `app` on an app project', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'vault',
-          name: 'vault-admin',
-          platform: 'frontend',
-          type: 'app'
-        })
-      ).not.toThrow();
-    });
-
-    it('rejects `app` with a `domain` on an app project', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'vault',
-          domain: 'billing',
-          name: 'vault',
-          platform: 'frontend',
-          type: 'app'
-        })
-      ).toThrow('takes no `--domain`');
-    });
-
-    it('rejects `app` on a tools project', () => {
-      expect(() =>
-        assertValidAppOption({ app: 'vault', group: 'git', platform: 'tools', type: 'utils' })
-      ).toThrow('`app` cannot be set for a `platform:tools` project.');
-    });
-
-    it.each<'app' | 'ui'>(['app', 'ui'])(
-      'rejects the reserved `app: any` on a %s project',
-      type => {
-        expect(() => assertValidAppOption({ app: 'any', platform: 'frontend', type })).toThrow(
-          '`app` cannot be `any`'
-        );
-      }
-    );
-
-    it('rejects `app` with the `shared` domain', () => {
-      expect(() =>
-        assertValidAppOption({ app: 'vault', domain: 'shared', platform: 'frontend', type: 'ui' })
-      ).toThrow('`app` cannot be set for the `shared` domain');
-    });
-
-    it('rejects `app` with no domain, which defaults to `shared`', () => {
-      expect(() =>
-        assertValidAppOption({ app: 'vault', group: 'forms', platform: 'frontend', type: 'ui' })
-      ).toThrow('`app` cannot be set for the `shared` domain');
-    });
-
-    it('rejects a malformed app name', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'Vault/Admin',
-          domain: 'billing',
-          platform: 'frontend',
-          type: 'ui'
-        })
-      ).toThrow('`app` segment "Vault/Admin" must be lowercase alphanumeric words');
-    });
-  });
-
   describe('determineTopLevelProjectDir', () => {
     it('returns apps/<app> for a lib owned by an app', () => {
       expect(
@@ -384,6 +299,174 @@ describe('project-options', () => {
       expect(() =>
         projectDirFromOpts({ domain: 'billing', group, platform: 'backend', type: 'services' })
       ).toThrow('`group` segment');
+    });
+  });
+
+  describe('projectTagsFromOptions', () => {
+    it('creates tags from project options, defaulting domain to shared for lib types', () => {
+      const options: NxProjectOptions = {
+        name: 'material',
+        type: 'ui',
+        platform: 'shared',
+        tags: 'custom:tag1,custom:tag2'
+      };
+
+      expect(formatProjectTags(projectTagsFromOptions(options))).toBe(
+        'custom:tag1,custom:tag2,domain:shared,platform:shared,type:ui'
+      );
+    });
+
+    it('tags the project with `platform:` and never with `scope:`', () => {
+      const tags = projectTagsFromOptions({ name: 'game', type: 'types', platform: 'backend' });
+
+      expect(tags).toContain('platform:backend');
+      expect(tags.some(tag => tag.startsWith('scope:'))).toBe(false);
+    });
+
+    it('includes the explicit domain tag when provided', () => {
+      const options: NxProjectOptions = {
+        name: 'game',
+        type: 'types',
+        platform: 'shared',
+        domain: 'atlas'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'app:any',
+        'domain:atlas',
+        'platform:shared',
+        'type:types'
+      ]);
+    });
+
+    it.each(['billing', 'billing/checkout'])(
+      'adds `app:any` for a lib of the product domain %s under `libs`',
+      domain => {
+        expect(
+          projectTagsFromOptions({ domain, name: 'x', platform: 'shared', type: 'types' })
+        ).toContain('app:any');
+      }
+    );
+
+    it.each<NxProjectOptions>([
+      { domain: 'shared', platform: 'shared', type: 'utils' },
+      { platform: 'shared', type: 'utils' },
+      { domain: 'billing', platform: 'tools', type: 'utils' },
+      { domain: 'billing', name: 'vault', platform: 'frontend', type: 'app' },
+      { app: 'vault', domain: 'billing', platform: 'frontend', type: 'ui' }
+    ])('does not add `app:any` for %o', options => {
+      expect(projectTagsFromOptions(options)).not.toContain('app:any');
+    });
+
+    it('adds `app:<app>` for a lib owned by an app', () => {
+      const options: NxProjectOptions = {
+        app: 'cybertec-io',
+        domain: 'billing',
+        name: 'billing-ui',
+        platform: 'frontend',
+        type: 'ui'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'app:cybertec-io',
+        'domain:billing',
+        'platform:frontend',
+        'type:ui'
+      ]);
+    });
+
+    it('adds `app:<app>` and no domain tag for an app project', () => {
+      expect(
+        projectTagsFromOptions({ app: 'vault', name: 'vault', platform: 'frontend', type: 'app' })
+      ).toEqual(['app:vault', 'platform:frontend', 'type:app']);
+    });
+
+    it('rejects `app` with the `shared` domain', () => {
+      expect(() =>
+        projectTagsFromOptions({ app: 'cybertec-io', name: 'x', platform: 'frontend', type: 'ui' })
+      ).toThrow('`app` cannot be set for the `shared` domain');
+    });
+
+    it('compounds a multi-segment (subdomain) domain into a single hyphenated domain tag', () => {
+      const options: NxProjectOptions = {
+        name: 'checkout',
+        type: 'services',
+        platform: 'backend',
+        domain: 'billing/checkout'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'app:any',
+        'domain:billing-checkout',
+        'platform:backend',
+        'type:services'
+      ]);
+    });
+
+    it('throws for a malformed multi-segment domain', () => {
+      const options: NxProjectOptions = {
+        name: 'checkout',
+        type: 'services',
+        platform: 'backend',
+        domain: 'billing//checkout'
+      };
+
+      expect(() => projectTagsFromOptions(options)).toThrow(
+        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
+      );
+    });
+
+    it('does not add a domain tag for app projects when domain is unspecified', () => {
+      const options: NxProjectOptions = { name: 'vault', type: 'app', platform: 'frontend' };
+
+      expect(projectTagsFromOptions(options)).toEqual(['platform:frontend', 'type:app']);
+    });
+
+    it('includes the explicit domain tag for app projects when provided', () => {
+      const options: NxProjectOptions = {
+        name: 'vault',
+        type: 'app',
+        platform: 'frontend',
+        domain: 'vault'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'domain:vault',
+        'platform:frontend',
+        'type:app'
+      ]);
+    });
+
+    it('does not add a domain tag for tools projects when domain is unspecified', () => {
+      const options: NxProjectOptions = { name: 'github', type: 'utils', platform: 'tools' };
+
+      expect(projectTagsFromOptions(options)).toEqual(['platform:tools', 'type:utils']);
+    });
+
+    it('omits the domain tag for tools projects even when a domain is provided', () => {
+      const options: NxProjectOptions = {
+        name: 'github',
+        type: 'plugin',
+        platform: 'tools',
+        domain: 'atlas'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual(['platform:tools', 'type:plugin']);
+    });
+
+    it('does not repeat a tag that the options also list explicitly', () => {
+      const options: NxProjectOptions = {
+        name: 'github',
+        type: 'utils',
+        platform: 'tools',
+        tags: 'platform:tools,custom:one'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'custom:one',
+        'platform:tools',
+        'type:utils'
+      ]);
     });
   });
 });
