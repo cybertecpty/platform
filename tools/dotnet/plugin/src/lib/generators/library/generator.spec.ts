@@ -296,12 +296,6 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
-    it.each(['app', 'ui', 'types', 'testing'])('rejects the type %s', async type => {
-      await expect(run({ type: type as DotnetLibGeneratorOptions['type'] })).rejects.toThrow(
-        '`type` must be one of'
-      );
-    });
-
     it('rejects a malformed domain', async () => {
       await expect(run({ domain: 'Gaming Collection' })).rejects.toThrow();
     });

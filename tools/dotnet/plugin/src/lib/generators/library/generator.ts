@@ -1,7 +1,6 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
   assertAppCanOwnLib,
-  assertProjectIsOfType,
   domainPathToName,
   projectDirFromOpts,
   projectNameFromOpts,
@@ -25,10 +24,7 @@ import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
 import { hostProgramSteps } from '../../utils/host-program-steps';
 import { addToSolution } from '../../utils/solution';
 import { typesLibGenerator } from '../types-lib/generator';
-import type { DotnetLibGeneratorOptions, DotnetLibType } from './schema';
-
-/** The `type:` values the `dotnet-lib` generator accepts; `schema.json` lists the same ones. */
-const DOTNET_LIB_TYPES: readonly DotnetLibType[] = ['api', 'infra', 'services', 'utils'];
+import type { DotnetLibGeneratorOptions } from './schema';
 
 /**
  * Scaffolds a backend .NET class library that follows ADRs 0004, 0009 and 0017: the
@@ -49,8 +45,6 @@ export async function dotnetLibGenerator(
   tree: Tree,
   options: DotnetLibGeneratorOptions
 ): Promise<GeneratorCallback> {
-  assertProjectIsOfType(options.type, DOTNET_LIB_TYPES);
-
   const projectOptions: NxProjectOptions<'backend', DotnetLibGeneratorOptions['type']> = {
     ...options,
     platform: 'backend'
