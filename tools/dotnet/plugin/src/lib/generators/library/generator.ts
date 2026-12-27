@@ -1,5 +1,6 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
+  addProjectImplicitDependencies,
   assertAppCanOwnLib,
   domainPathToName,
   projectDirFromOpts,
@@ -135,9 +136,9 @@ function connectToTypesLib(
   typesLib: string,
   apiLib: string
 ): GeneratorCallback {
-  const config = readProjectConfiguration(tree, typesLib);
+  let config = readProjectConfiguration(tree, typesLib);
 
-  config.implicitDependencies = [...new Set([...(config.implicitDependencies ?? []), apiLib])];
+  config = addProjectImplicitDependencies(config, apiLib);
   updateProjectConfiguration(tree, typesLib, config);
 
   const build = config.targets?.['typesgen']?.dependsOn?.find(

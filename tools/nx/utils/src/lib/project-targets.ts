@@ -109,6 +109,10 @@ export function addTypecheckTarget(
   updateProjectConfiguration(tree, projectName, projectConfig);
 }
 
+export function hasProjectTarget(project: ProjectConfiguration, target: string): boolean {
+  return !!project.targets?.[target];
+}
+
 /**
  * Removes the explicit `lint` target an upstream generator wrote, which is redundant when `nx.json`
  * registers `@nx/eslint/plugin`: the plugin infers `lint` from the project's ESLint config, and the

@@ -1,8 +1,9 @@
 import {
   doesProjectBelongToDomain,
   getOwningApp,
-  hasPlatformTag,
+  hasProjectTarget,
   isBackendProject,
+  isFrontendProject,
   isProjectOfType,
   projectDirFromOpts
 } from '@cybertecpty/nx-utils';
@@ -49,10 +50,10 @@ export function findTypesLib(
   for (const [name, project] of getProjects(tree)) {
     if (
       isProjectOfType(project, 'types') &&
-      hasPlatformTag(project, 'frontend') &&
+      isFrontendProject(project) &&
       doesProjectBelongToDomain(project, domain) &&
       getOwningApp(project) === app &&
-      (project.targets?.['typesgen'] || project.root === root)
+      (hasProjectTarget(project, 'typesgen') || project.root === root)
     ) {
       return { ...project, name };
     }
