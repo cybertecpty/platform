@@ -1,5 +1,13 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
+import type { ProjectConfiguration } from '@nx/devkit';
 import { splitValidatedPath } from './path-segments';
+import { hasProjectTag, projectTag } from './project-tags';
+
+export const DOMAIN_TAG_KEY = 'domain';
+
+export function doesProjectBelongToDomain(project: ProjectConfiguration, domain: string): boolean {
+  return hasProjectTag(project, domainTag(domainPathToName(domain)));
+}
 
 /**
  * Converts a domain path to a name by validating each `/`-separated
@@ -8,6 +16,10 @@ import { splitValidatedPath } from './path-segments';
  */
 export function domainPathToName(path: string): string {
   return splitDomainPath(path).join('-');
+}
+
+export function domainTag(domainName: string): string {
+  return projectTag(DOMAIN_TAG_KEY, domainName);
 }
 
 /**

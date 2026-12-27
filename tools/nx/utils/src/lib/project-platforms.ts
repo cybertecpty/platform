@@ -1,6 +1,6 @@
 import type { NxProjectPlatform } from '@cybertecpty/nx-types';
 import type { ProjectConfiguration } from '@nx/devkit';
-import { projectTagValues } from './project-tags';
+import { hasProjectTag, projectTag, projectTagValues } from './project-tags';
 
 /**
  * Maps every `NxProjectPlatform` member to `true`. Its only purpose is to be the
@@ -24,10 +24,27 @@ export const NX_PROJECT_PLATFORMS: readonly NxProjectPlatform[] = Object.keys(
   NX_PROJECT_PLATFORM_MAP
 ) as NxProjectPlatform[];
 
+export const PLATFORM_TAG_KEY = 'platform';
+
 /**
  * The values of a project's `platform:` tags, or an empty list when it has none. The values are
  * not checked against `NX_PROJECT_PLATFORMS`.
  */
 export function getProjectPlatforms(project: ProjectConfiguration): NxProjectPlatform[] {
-  return projectTagValues(project, 'platform') as NxProjectPlatform[];
+  return projectTagValues(project, PLATFORM_TAG_KEY) as NxProjectPlatform[];
+}
+
+export function hasPlatformTag(
+  project: ProjectConfiguration,
+  platform: NxProjectPlatform
+): boolean {
+  return hasProjectTag(project, platformTag(platform));
+}
+
+export function isBackendProject(project: ProjectConfiguration): boolean {
+  return hasPlatformTag(project, 'backend');
+}
+
+export function platformTag(platform: NxProjectPlatform): string {
+  return projectTag(PLATFORM_TAG_KEY, platform);
 }

@@ -3,7 +3,12 @@ import { getProjects, joinPathFragments, type ProjectConfiguration, type Tree } 
 import { assertValidPathSegment } from './path-segments';
 import { normalizeDomainPath } from './project-domains';
 import { getProjectPlatforms } from './project-platforms';
-import { projectTagValues, type ProjectConfigTagsProp } from './project-tags';
+import {
+  hasProjectTag,
+  projectTag,
+  projectTagValues,
+  type ProjectConfigTagsProp
+} from './project-tags';
 import { isProjectOfType } from './project-types';
 
 /**
@@ -11,6 +16,16 @@ import { isProjectOfType } from './project-types';
  * 2026-12-23 amendment). No app can be named it.
  */
 export const ANY_APP = 'any';
+
+export const APP_TAG_KEY = 'app';
+
+export function appRoot(app: string): string {
+  return joinPathFragments('apps', app);
+}
+
+export function appTag(app: string): string {
+  return projectTag(APP_TAG_KEY, app);
+}
 
 /**
  * Throws unless the app folder named by `options.app` (the app that owns a lib, ADR 0023) holds a
@@ -29,8 +44,7 @@ export function assertAppCanOwnLib(tree: Tree, options: NxProjectOptions): void 
 
   assertValidAppOption(options);
 
-  const appRoot = joinPathFragments('apps', app);
-  const appPlatforms = getAppProjects(tree, appRoot).flatMap(getProjectPlatforms);
+  const appPlatforms = getAppProjects(tree, app).flatMap(getProjectPlatforms);
 
   if (appPlatforms.length === 0) {
     throw new Error(
@@ -85,23 +99,40 @@ export function assertValidAppOption(options: NxProjectOptions): void {
 }
 
 /**
- * The `type:app` projects at or under an app's folder. Libs the app owns are left out.
- *
- * @param appRoot - The app's folder, such as `apps/gamers-source`.
+ * Determines whether a project belongs to one particular app.
+ * Returns false if the project belongs either to another app,
+ * to no app, or to any app.
  */
-export function getAppProjects(tree: Tree, appRoot: string): ProjectConfiguration[] {
-  return [...getProjects(tree).values()].filter(
-    project =>
-      (project.root === appRoot || project.root.startsWith(`${appRoot}/`)) &&
-      isProjectOfType(project, 'app')
+export function doesProjectBelongToApp(project: ProjectConfiguration, app: string): boolean {
+  return hasProjectTag(project, appTag(app));
+}
+
+/**
+ * The `type:app` projects in the workspace: every one, or only those at or under `apps/<app>`.
+ */
+export function getAppProjects(tree: Tree, app?: string): ProjectConfiguration[] {
+  const appProjects = [...getProjects(tree).values()].filter(project =>
+    isProjectOfType(project, 'app')
+  );
+
+  if (!app) {
+    return appProjects;
+  }
+
+  const root = appRoot(app);
+
+  return appProjects.filter(
+    project => project.root === root || project.root.startsWith(`${root}/`)
   );
 }
 
-/** The app that owns a lib, if one does: `app:any` marks a lib every app may use. */
+/** The app that owns a project, if one does. Returns undefined if a project
+ * isn't owned by an app or can be owned by any app.
+ */
 export function getOwningApp(
   projectOrTags: ProjectConfigTagsProp | readonly string[]
 ): string | undefined {
-  const app = projectTagValues(projectOrTags, 'app')[0];
+  const app = projectTagValues(projectOrTags, APP_TAG_KEY)[0];
 
   return app === ANY_APP ? undefined : app;
 }

@@ -59,22 +59,22 @@ export async function dotnetLibGenerator(
   assertAppCanOwnLib(tree, projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
-  const root = projectDirFromOpts(projectOptions);
+  const projectRoot = projectDirFromOpts(projectOptions);
   const tags = projectTagsFromOptions(projectOptions);
   const assemblyName = names(name).className;
 
-  addProjectConfiguration(tree, name, { name, root, tags: [...tags] });
-
-  generateFiles(tree, joinPathFragments(__dirname, 'files', 'common'), root, {
-    assemblyName,
-    aspNetCore: options.type === 'api',
-    tmpl: ''
-  });
+  addProjectConfiguration(tree, name, { name, root: projectRoot, tags: [...tags] });
 
   const isApi = options.type === 'api';
 
+  generateFiles(tree, joinPathFragments(__dirname, 'files', 'common'), projectRoot, {
+    assemblyName,
+    aspNetCore: isApi,
+    tmpl: ''
+  });
+
   if (isApi) {
-    generateFiles(tree, joinPathFragments(__dirname, 'files', 'api'), root, {
+    generateFiles(tree, joinPathFragments(__dirname, 'files', 'api'), projectRoot, {
       assemblyName,
       className: `${assemblyName.replace(/Api$/, '')}Endpoints`,
       domainName: domainPathToName(options.domain),
@@ -88,7 +88,7 @@ export async function dotnetLibGenerator(
     await formatFiles(tree);
   }
 
-  const solutionTask = () => addToSolution(root, assemblyName);
+  const solutionTask = () => addToSolution(projectRoot, assemblyName);
 
   return contractTask ? runTasksInSerial(solutionTask, contractTask) : solutionTask;
 }

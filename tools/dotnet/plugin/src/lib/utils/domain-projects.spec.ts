@@ -1,7 +1,7 @@
 import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration } from '@nx/devkit';
-import { findBackendHosts, findDomainApiLibs, findTypesLib } from './domain-projects';
+import { findDomainApiLibs, findTypesLib } from './domain-projects';
 
 describe('domain-projects', () => {
   let tree: Tree;
@@ -11,22 +11,6 @@ describe('domain-projects', () => {
 
   beforeEach(() => {
     tree = createWorkspaceTreeFixture();
-  });
-
-  describe('findBackendHosts', () => {
-    beforeEach(() => {
-      add('shop-api', 'apps/shop/api', ['type:app', 'platform:backend', 'app:shop']);
-      add('blog-api', 'apps/blog/api', ['type:app', 'platform:backend', 'app:blog']);
-      add('shop-core', 'apps/shop/core', ['type:app', 'platform:frontend', 'app:shop']);
-    });
-
-    it('lists every backend app without `app`', () => {
-      expect(findBackendHosts(tree)).toEqual(['blog-api', 'shop-api']);
-    });
-
-    it("lists only the app's backend projects with `app`", () => {
-      expect(findBackendHosts(tree, 'shop')).toEqual(['shop-api']);
-    });
   });
 
   describe('findDomainApiLibs', () => {
@@ -60,6 +44,16 @@ describe('domain-projects', () => {
         'billing-tax-api'
       ]);
       expect(findDomainApiLibs(tree, { domain: 'billing' })).toEqual(['billing-api']);
+    });
+
+    it('matches a subdomain path to its hyphenated tag', () => {
+      add('billing-tax-api', 'libs/billing/tax/api', [
+        'type:api',
+        'platform:backend',
+        'domain:billing-tax'
+      ]);
+
+      expect(findDomainApiLibs(tree, { domain: 'billing/tax' })).toEqual(['billing-tax-api']);
     });
   });
 

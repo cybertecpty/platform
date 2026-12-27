@@ -1,4 +1,34 @@
-import { domainPathToName, normalizeDomainPath, splitDomainPath } from './project-domains';
+import {
+  doesProjectBelongToDomain,
+  domainPathToName,
+  domainTag,
+  normalizeDomainPath,
+  splitDomainPath
+} from './project-domains';
+
+describe('doesProjectBelongToDomain', () => {
+  const project = { root: 'libs/x', tags: ['domain:billing-checkout'] };
+
+  it('matches a subdomain path to its hyphenated tag', () => {
+    expect(doesProjectBelongToDomain(project, 'billing/checkout')).toBe(true);
+  });
+
+  it('returns false for another domain', () => {
+    expect(doesProjectBelongToDomain(project, 'billing')).toBe(false);
+  });
+
+  it('throws for a malformed domain', () => {
+    expect(() => doesProjectBelongToDomain(project, 'Billing')).toThrow(
+      '`domain` segment "Billing"'
+    );
+  });
+});
+
+describe('domainTag', () => {
+  it('returns the `domain:` tag', () => {
+    expect(domainTag('billing')).toBe('domain:billing');
+  });
+});
 
 describe('domainPathToName', () => {
   it('leaves a domain with no subdomains unchanged', () => {

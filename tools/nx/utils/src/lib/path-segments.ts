@@ -12,7 +12,10 @@ export const PATH_SEGMENT_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
  * malformed input a leading/trailing/doubled `/` in `domain` or `group`, or a
  * multi-segment generator `directory` would otherwise pass through silently.
  */
-export function assertValidPathSegment(value: string, optionName: string): void {
+export function assertValidPathSegment(
+  value: string,
+  optionName: 'app' | 'directory' | 'domain' | 'group'
+): void {
   if (!PATH_SEGMENT_PATTERN.test(value)) {
     throw new Error(
       `\`${optionName}\` segment "${value}" must be lowercase alphanumeric words joined by single hyphens.`

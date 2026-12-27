@@ -1,6 +1,14 @@
 import { addProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertAppCanOwnLib, assertValidAppOption, getAppProjects, getOwningApp } from './apps';
+import {
+  appRoot,
+  appTag,
+  assertAppCanOwnLib,
+  assertValidAppOption,
+  doesProjectBelongToApp,
+  getAppProjects,
+  getOwningApp
+} from './apps';
 
 describe('assertAppCanOwnLib', () => {
   function createAppTreeFixture() {
@@ -222,7 +230,30 @@ describe('assertValidAppOption', () => {
   });
 });
 
-describe('getAppProjects', () => {
+describe('appRoot', () => {
+  it("returns the app's folder under `apps`", () => {
+    expect(appRoot('shop')).toBe('apps/shop');
+  });
+});
+
+describe('appTag', () => {
+  it('returns the `app:` tag', () => {
+    expect(appTag('shop')).toBe('app:shop');
+  });
+});
+
+describe('doesProjectBelongToApp', () => {
+  it.each([
+    { tags: ['app:shop'], expected: true },
+    { tags: ['app:blog'], expected: false },
+    { tags: ['app:any'], expected: false },
+    { tags: undefined, expected: false }
+  ])('returns $expected for the tags $tags', ({ tags, expected }) => {
+    expect(doesProjectBelongToApp({ root: 'libs/x', tags }, 'shop')).toBe(expected);
+  });
+});
+
+describe('app project lookups', () => {
   function createAppTreeFixture() {
     const tree = createTreeWithEmptyWorkspace();
 
@@ -238,14 +269,20 @@ describe('getAppProjects', () => {
     return tree;
   }
 
+  it('returns every app project in the workspace, without libs', () => {
+    const names = getAppProjects(createAppTreeFixture()).map(({ name }) => name);
+
+    expect(names.sort()).toEqual(['shop', 'shop-admin', 'shop-api']);
+  });
+
   it('returns the app projects at and under the folder, without libs or sibling folders', () => {
-    const names = getAppProjects(createAppTreeFixture(), 'apps/shop').map(({ name }) => name);
+    const names = getAppProjects(createAppTreeFixture(), 'shop').map(({ name }) => name);
 
     expect(names.sort()).toEqual(['shop', 'shop-api']);
   });
 
   it('returns nothing for a folder without projects', () => {
-    expect(getAppProjects(createAppTreeFixture(), 'apps/missing')).toEqual([]);
+    expect(getAppProjects(createAppTreeFixture(), 'missing')).toEqual([]);
   });
 });
 

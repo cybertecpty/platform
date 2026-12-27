@@ -1,7 +1,8 @@
 import {
-  domainPathToName,
+  doesProjectBelongToDomain,
   getOwningApp,
-  hasProjectTag,
+  hasPlatformTag,
+  isBackendProject,
   isProjectOfType,
   projectDirFromOpts
 } from '@cybertecpty/nx-utils';
@@ -16,22 +17,6 @@ export interface DomainOwner {
 }
 
 /**
- * The names of the backend app projects that can host a domain's endpoints: every one, or only
- * the given app's.
- */
-export function findBackendHosts(tree: Tree, app?: string): string[] {
-  return [...getProjects(tree)]
-    .filter(
-      ([, project]) =>
-        isProjectOfType(project, 'app') &&
-        hasProjectTag(project, 'platform:backend') &&
-        (!app || hasProjectTag(project, `app:${app}`))
-    )
-    .map(([name]) => name)
-    .sort();
-}
-
-/**
  * The names of the domain's backend `type:api` libs that are shared or owned by `app`.
  */
 export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): string[] {
@@ -41,8 +26,8 @@ export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): str
 
       return (
         isProjectOfType(project, 'api') &&
-        hasProjectTag(project, 'platform:backend') &&
-        hasProjectTag(project, `domain:${domainPathToName(domain)}`) &&
+        isBackendProject(project) &&
+        doesProjectBelongToDomain(project, domain) &&
         (!owner || owner === app)
       );
     })
@@ -64,8 +49,8 @@ export function findTypesLib(
   for (const [name, project] of getProjects(tree)) {
     if (
       isProjectOfType(project, 'types') &&
-      hasProjectTag(project, 'platform:frontend') &&
-      hasProjectTag(project, `domain:${domainPathToName(domain)}`) &&
+      hasPlatformTag(project, 'frontend') &&
+      doesProjectBelongToDomain(project, domain) &&
       getOwningApp(project) === app &&
       (project.targets?.['typesgen'] || project.root === root)
     ) {

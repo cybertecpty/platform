@@ -1,4 +1,35 @@
-import { getProjectPlatforms, NX_PROJECT_PLATFORMS } from './project-platforms';
+import {
+  getProjectPlatforms,
+  hasPlatformTag,
+  isBackendProject,
+  NX_PROJECT_PLATFORMS,
+  platformTag
+} from './project-platforms';
+
+describe('platformTag', () => {
+  it('returns the `platform:` tag', () => {
+    expect(platformTag('backend')).toBe('platform:backend');
+  });
+});
+
+describe('hasPlatformTag', () => {
+  const project = { root: 'libs/x', tags: ['platform:frontend'] };
+
+  it("matches the project's platform only", () => {
+    expect(hasPlatformTag(project, 'frontend')).toBe(true);
+    expect(hasPlatformTag(project, 'backend')).toBe(false);
+  });
+});
+
+describe('isBackendProject', () => {
+  it.each([
+    { tags: ['platform:backend'], expected: true },
+    { tags: ['platform:frontend'], expected: false },
+    { tags: undefined, expected: false }
+  ])('returns $expected for the tags $tags', ({ tags, expected }) => {
+    expect(isBackendProject({ root: 'libs/x', tags })).toBe(expected);
+  });
+});
 
 describe('NX_PROJECT_PLATFORMS', () => {
   it('lists every recognized platform, sorted', () => {

@@ -4,10 +4,16 @@ import type {
   NxProjectType
 } from '@cybertecpty/nx-types';
 import { joinPathFragments, logger } from '@nx/devkit';
-import { ANY_APP, assertValidAppOption } from './apps';
+import { ANY_APP, appTag, assertValidAppOption } from './apps';
 import { splitGroupPath } from './path-segments';
-import { domainPathToName, normalizeDomainPath, splitDomainPath } from './project-domains';
+import {
+  domainPathToName,
+  domainTag,
+  normalizeDomainPath,
+  splitDomainPath
+} from './project-domains';
 import { projectNameFromOpts } from './project-names';
+import { platformTag } from './project-platforms';
 import {
   formatProjectTags,
   parseProjectTags,
@@ -157,9 +163,9 @@ export function projectTagsFromOptions(options: NxProjectOptions): string[] {
 
   return parseProjectTags([
     ...(tags ? tags.split(PROJECT_TAGS_SEPARATOR) : []),
-    ...(appTagValue ? [projectTag('app', appTagValue)] : []),
-    projectTag('platform', platform),
+    ...(appTagValue ? [appTag(appTagValue)] : []),
+    platformTag(platform),
     projectTag('type', type),
-    ...(domainPath ? [projectTag('domain', domainPathToName(domainPath))] : [])
+    ...(domainPath ? [domainTag(domainPathToName(domainPath))] : [])
   ]);
 }

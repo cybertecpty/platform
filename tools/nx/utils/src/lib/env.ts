@@ -15,6 +15,15 @@ export function dryRunEnabled(): boolean {
 }
 
 /**
+ * Whether the current Nx invocation is interactive, meaning it can prompt for input.
+ */
+export function isInteractive(): boolean {
+  return (
+    process.env['NX_INTERACTIVE'] === 'true' && process.stdout.isTTY && process.env['CI'] !== 'true'
+  );
+}
+
+/**
  * Whether Nx verbose logging is enabled.
  *
  * Nx sets `NX_VERBOSE_LOGGING` to `"true"` whenever a command runs with
