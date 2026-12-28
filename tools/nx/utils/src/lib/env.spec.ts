@@ -24,6 +24,15 @@ describe('isInteractive', () => {
       expect(isInteractive()).toBe(expected);
     }
   );
+
+  it('returns false when stdout does not say whether it is a TTY', () => {
+    vi.stubEnv('NX_INTERACTIVE', 'true');
+    vi.stubEnv('CI', 'false');
+    // Node leaves `isTTY` undefined on a pipe, though its type says `boolean`.
+    process.stdout.isTTY = undefined as unknown as boolean;
+
+    expect(isInteractive()).toBe(false);
+  });
 });
 
 describe('env', () => {
