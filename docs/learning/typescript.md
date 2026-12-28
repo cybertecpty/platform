@@ -167,6 +167,45 @@ an annotation.
 
 </details>
 
+### A `boolean` type that yields `undefined`
+
+`a && b` returns one of its operands, not a new `boolean`. TypeScript trusts the declared types of
+those operands, so if one is declared `boolean` but is missing at run time, the whole expression can
+be `undefined` while the compiler still calls it `boolean`. Compare with `=== true` when the result
+must really be a `boolean`.
+
+A common case is Node's `process.stdout.isTTY`: it is typed as always present, but it is
+`undefined` when output is piped or redirected.
+
+```ts
+declare const terminal: { isColor: boolean }; // the property is absent in some environments
+
+function useColor(wanted: boolean): boolean {
+  return wanted && terminal.isColor; // can return undefined
+}
+
+function useColorStrict(wanted: boolean): boolean {
+  return wanted && terminal.isColor === true; // always true or false
+}
+```
+
+**Check yourself**
+
+<details>
+<summary>What does <code>useColor(false)</code> return when <code>isColor</code> is absent?</summary>
+
+`false`. `&&` stops at the first falsy operand and returns it.
+
+</details>
+
+<details>
+<summary>Why is there no compile error in <code>useColor</code>?</summary>
+
+The compiler checks the declared type, `boolean`, and cannot know the property is missing at run
+time.
+
+</details>
+
 ## Functions and `this`
 
 ### Arrow function class fields

@@ -267,6 +267,9 @@ template itself as it is.
 gh pr create --repo cybertecpty/platform --base develop --head {branch} --title "{title}" --body-file {scratchpad}/pr-body-{branch-slug}.md --reviewer djmcgrath101
 ```
 
+A stacked PR, one built on a branch that has not merged yet, takes that branch as `--base` in place of
+`develop`.
+
 Capture the PR number from the `/pull/{n}` URL, then check the body is yours:
 `gh pr view {n} --json body --jq .body`. If it is not, fix it with `gh pr edit {n} --body-file …`
 before arming auto-merge. A `Closes #{issue}` the body lacks does not fire on merge. Write
@@ -281,7 +284,10 @@ a duplicate PR. Only if no URL printed, drop the flag and re-run; do not block t
 
 ### 8. Arm auto-merge
 
-Branch protection is live (`docs/agents/conventions.md` §2), so this is safe:
+Only for a PR into `develop`. A feature branch has no required review or check, so do not arm
+auto-merge on a stacked PR into one.
+
+Branch protection on `develop` is live (`docs/agents/conventions.md` §2), so this is safe:
 
 ```bash
 gh pr merge {n} --repo cybertecpty/platform --auto --squash
