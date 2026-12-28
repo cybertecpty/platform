@@ -7,16 +7,8 @@ import {
   projectNameFromOpts
 } from '@cybertecpty/nx-utils';
 import type { GeneratorCallback, Tree } from '@nx/devkit';
-import {
-  formatFiles,
-  generateFiles,
-  getProjects,
-  joinPathFragments,
-  logger,
-  readProjectConfiguration
-} from '@nx/devkit';
+import { formatFiles, generateFiles, getProjects, joinPathFragments, logger } from '@nx/devkit';
 import { chooseHost } from '../../utils/choose-host';
-import { addProjectReference, findProjectCsproj } from '../../utils/csproj';
 import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
 import { hostProgramSteps } from '../../utils/host-program-steps';
 import { dtoTypesGenerator } from '../dto-types/generator';
@@ -29,8 +21,8 @@ import type { TypesLibGeneratorOptions } from './schema';
  * `dto-types` target shares are in `targetDefaults` in `nx.json`.
  *
  * With no host to name, it writes nothing and prints the command to run once there is one.
- * Otherwise the returned callback references the api libs from the host and prints what is left
- * to do in the host's `Program.cs`.
+ * Otherwise the returned callback prints what is left to do in the host's `Program.cs`. It does
+ * not reference the api libs from the host: `dotnet-lib` does that.
  *
  * @throws when the domain already has a types lib or no `api` lib, another project has the types
  * lib's name, `host` is not a backend app, or `app` is not an app in this workspace.
@@ -80,8 +72,6 @@ export async function typesLibGenerator(
 
   const root = projectDirFromOpts(projectOptions);
   const importPath = `${getWorkspaceScope(tree)}/${name}`;
-  const hostRoot = readProjectConfiguration(tree, host).root;
-  const hostCsproj = findProjectCsproj(tree, hostRoot);
 
   const installTask = await jsLibGenerator(tree, {
     ...projectOptions,
@@ -108,17 +98,10 @@ export async function typesLibGenerator(
     await formatFiles(tree);
   }
 
-  const references = apiLibs.map(lib =>
-    findProjectCsproj(tree, readProjectConfiguration(tree, lib).root)
-  );
   const steps = hostProgramSteps(tree, { host, apiLibs, registerDocument: true });
 
   return async () => {
     await installTask();
-
-    for (const reference of references) {
-      await addProjectReference(hostCsproj, reference);
-    }
 
     logger.info(steps);
   };

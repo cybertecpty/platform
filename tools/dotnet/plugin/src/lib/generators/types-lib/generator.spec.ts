@@ -123,21 +123,12 @@ describe('typesLibGenerator', () => {
     expect(tree.exists(`${root}/vitest.config.mts`)).toBe(false);
   });
 
-  it('references the api libs from the host and prints the `Program.cs` steps', async () => {
+  it('prints the `Program.cs` steps and leaves the host references alone', async () => {
     const callback = await run();
 
     await callback();
 
-    expect(runCommand).toHaveBeenCalledWith(
-      expect.objectContaining({
-        args: [
-          'add',
-          'apps/shop/api/ShopApi.csproj',
-          'reference',
-          'apps/shop/billing/api/BillingApi.csproj'
-        ]
-      })
-    );
+    expect(runCommand).not.toHaveBeenCalled();
     expect(info).toHaveBeenCalledWith(expect.stringContaining('AddOpenApi'));
   });
 

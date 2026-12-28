@@ -189,8 +189,22 @@ describe('dotnetLibGenerator', () => {
       expect(source).toContain('MapGamingCollectionEndpoints(this IEndpointRouteBuilder');
     });
 
-    it('creates the types lib of a domain that has none, passing the host on', async () => {
-      await run({ host: 'shop-api' });
+    it('references a new api lib from the host and creates the types lib of its domain', async () => {
+      addHost();
+
+      const callback = await run({ host: 'shop-api' });
+      await callback();
+
+      expect(runCommand).toHaveBeenCalledWith(
+        expect.objectContaining({
+          args: [
+            'add',
+            'apps/shop/api/ShopApi.csproj',
+            'reference',
+            'libs/gaming-collection/api/GamingCollectionApi.csproj'
+          ]
+        })
+      );
 
       expect(typesLibGenerator).toHaveBeenCalledWith(tree, {
         app: undefined,
@@ -213,9 +227,42 @@ describe('dotnetLibGenerator', () => {
         tags: ['platform:backend', 'type:app', 'app:cli']
       });
 
+      tree.write('apps/cli/api/CliApi.csproj', '<Project />');
+
       await run({ app: 'cli' });
 
       expect(typesLibGenerator).toHaveBeenCalledWith(tree, expect.objectContaining({ app: 'cli' }));
+    });
+
+    it('says how to finish when there is no host to choose', async () => {
+      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+
+      const callback = await run();
+      await callback();
+
+      expect(typesLibGenerator).not.toHaveBeenCalled();
+      expect(runCommand).not.toHaveBeenCalledWith(
+        expect.objectContaining({ args: expect.arrayContaining(['reference']) })
+      );
+      expect(info).toHaveBeenCalledWith(
+        expect.stringContaining('types-lib --domain=gaming-collection --host={project}')
+      );
+    });
+
+    it('references the api lib from the host even when the types lib is skipped', async () => {
+      addHost();
+      addProjectConfiguration(tree, 'gaming-collection-types', {
+        root: 'apps/blog/gaming-collection/types',
+        tags: ['app:blog', 'domain:gaming-collection', 'platform:shared', 'type:types']
+      });
+      vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+
+      const callback = await run({ host: 'shop-api' });
+      await callback();
+
+      expect(runCommand).toHaveBeenCalledWith(
+        expect.objectContaining({ args: expect.arrayContaining(['reference']) })
+      );
     });
 
     it('skips the types lib, saying why, when its name is taken', async () => {
