@@ -234,8 +234,8 @@ moves the generated types into `type:types`.
   is rejected. Adding .NET capability goes through the plugin and `dotnet new`, not
   hand-written targets.
 - **No Nx Enterprise**, therefore no Nx Conformance rules anywhere in the workspace.
-- **Generated server-contract types live in `type:types` libs** — `platform:frontend`,
-  derived, never hand-edited (2026-11-13 amendment).
+- **Generated server-contract types live in `type:types` libs** — `platform:shared`,
+  derived, never hand-edited (2026-11-13 and 2026-12-28 amendments).
 - **Test runners: xUnit (+ coverlet) for .NET, Jest for Angular and TypeScript libs**, Vitest
   for Astro sites. 80% coverage floor on both, CI-gated.
 - **Warnings are errors** for .NET builds, and `dotnet format --verify-no-changes` gates
@@ -668,3 +668,16 @@ That also keeps stale types off `develop`. Choosing not to commit gives up:
 The `gaming-collection` `api` and `types` libs are in `apps/gamers-source/gaming-collection/`, not
 `libs/gaming-collection/`, because only Gamer's Source uses them. Earlier sections keep the old
 paths for the record.
+
+## Amendment (2026-12-28): generated types libs are `platform:shared`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `types-lib` generator and `gaming-collection-types`
+
+A generated types lib is tagged `platform:shared`, not `platform:frontend`. It holds only types,
+so any platform can import it. This replaces the `platform:frontend` tag in the earlier sections
+and in ADR 0004's description of the generated client lib.
+
+As for every `platform:shared` lib, its `tsconfig.lib.json` loads no `node` types. An app with no
+frontend project can now own one.

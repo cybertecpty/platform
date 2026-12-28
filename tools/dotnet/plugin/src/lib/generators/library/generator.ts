@@ -1,6 +1,7 @@
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
-  assertOwningApp,
+  addProjectImplicitDependencies,
+  assertAppCanOwnLib,
   domainPathToName,
   projectDirFromOpts,
   projectNameFromOpts,
@@ -19,12 +20,10 @@ import {
   runTasksInSerial,
   updateProjectConfiguration
 } from '@nx/devkit';
-import { addProjectReference } from '../../utils/add-project-reference';
-import { addToSolution } from '../../utils/add-to-solution';
-import { assertDotnetLibOptions } from '../../utils/assert-dotnet-lib-options';
+import { addProjectReference, findProjectCsproj } from '../../utils/csproj';
 import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
-import { findCsproj } from '../../utils/find-csproj';
 import { hostProgramSteps } from '../../utils/host-program-steps';
+import { addToSolution } from '../../utils/solution';
 import { typesLibGenerator } from '../types-lib/generator';
 import type { DotnetLibGeneratorOptions } from './schema';
 
@@ -40,39 +39,37 @@ import type { DotnetLibGeneratorOptions } from './schema';
  * domain's types lib: a new one from `types-lib` when there is none, or else the new library is
  * added to the existing one and referenced from its host.
  *
- * @throws when `type` is not a backend library type, `domain` is missing or malformed, `app` does
+ * @throws when `domain` is malformed, `app` does
  * not name a backend app of the workspace, or the project already exists (`addProjectConfiguration` refuses a second project at the same root).
  */
 export async function dotnetLibGenerator(
   tree: Tree,
   options: DotnetLibGeneratorOptions
 ): Promise<GeneratorCallback> {
-  assertDotnetLibOptions(options);
-
   const projectOptions: NxProjectOptions<'backend', DotnetLibGeneratorOptions['type']> = {
     ...options,
     platform: 'backend'
   };
 
-  assertOwningApp(tree, projectOptions);
+  assertAppCanOwnLib(tree, projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
-  const root = projectDirFromOpts(projectOptions);
+  const projectRoot = projectDirFromOpts(projectOptions);
   const tags = projectTagsFromOptions(projectOptions);
   const assemblyName = names(name).className;
 
-  addProjectConfiguration(tree, name, { name, root, tags: [...tags] });
-
-  generateFiles(tree, joinPathFragments(__dirname, 'files'), root, {
-    assemblyName,
-    aspNetCore: options.type === 'api',
-    tmpl: ''
-  });
+  addProjectConfiguration(tree, name, { name, root: projectRoot, tags: [...tags] });
 
   const isApi = options.type === 'api';
 
+  generateFiles(tree, joinPathFragments(__dirname, 'files', 'common'), projectRoot, {
+    assemblyName,
+    aspNetCore: isApi,
+    tmpl: ''
+  });
+
   if (isApi) {
-    generateFiles(tree, joinPathFragments(__dirname, 'files-api'), root, {
+    generateFiles(tree, joinPathFragments(__dirname, 'files', 'api'), projectRoot, {
       assemblyName,
       className: `${assemblyName.replace(/Api$/, '')}Endpoints`,
       domainName: domainPathToName(options.domain),
@@ -86,7 +83,7 @@ export async function dotnetLibGenerator(
     await formatFiles(tree);
   }
 
-  const solutionTask = () => addToSolution(root, assemblyName);
+  const solutionTask = () => addToSolution(projectRoot, assemblyName);
 
   return contractTask ? runTasksInSerial(solutionTask, contractTask) : solutionTask;
 }
@@ -107,22 +104,12 @@ async function addToContract(
     return connectToTypesLib(tree, { app, domain, host }, typesLib.name, apiLib);
   }
 
-  const typesLibName = projectNameFromOpts({ domain, platform: 'frontend', type: 'types' });
+  const typesLibName = projectNameFromOpts({ domain, platform: 'shared', type: 'types' });
 
   if (getProjects(tree).has(typesLibName)) {
     return () => {
       logger.info(`No types lib was created: a project named ${typesLibName} already exists.`);
     };
-  }
-
-  if (app) {
-    try {
-      assertOwningApp(tree, { app, domain, platform: 'frontend', type: 'types' });
-    } catch (error) {
-      return () => {
-        logger.info(`No types lib was created: ${(error as Error).message}`);
-      };
-    }
   }
 
   return typesLibGenerator(tree, { app, domain, host, skipFormat });
@@ -139,9 +126,9 @@ function connectToTypesLib(
   typesLib: string,
   apiLib: string
 ): GeneratorCallback {
-  const config = readProjectConfiguration(tree, typesLib);
+  let config = readProjectConfiguration(tree, typesLib);
 
-  config.implicitDependencies = [...new Set([...(config.implicitDependencies ?? []), apiLib])];
+  config = addProjectImplicitDependencies(config, apiLib);
   updateProjectConfiguration(tree, typesLib, config);
 
   const build = config.targets?.['typesgen']?.dependsOn?.find(
@@ -159,8 +146,8 @@ function connectToTypesLib(
   }
 
   const host = build.slice(0, -':build'.length);
-  const hostCsproj = findCsproj(tree, readProjectConfiguration(tree, host).root);
-  const csproj = findCsproj(tree, readProjectConfiguration(tree, apiLib).root);
+  const hostCsproj = findProjectCsproj(tree, readProjectConfiguration(tree, host).root);
+  const csproj = findProjectCsproj(tree, readProjectConfiguration(tree, apiLib).root);
   const steps = hostProgramSteps(tree, { host, apiLibs: [apiLib], registerDocument: false });
 
   return async () => {

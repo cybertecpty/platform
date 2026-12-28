@@ -167,7 +167,7 @@ describe('dotnetLibGenerator', () => {
     const addTypesLib = (targets?: Record<string, object>) =>
       addProjectConfiguration(tree, 'gaming-collection-types', {
         root: 'libs/gaming-collection/types',
-        tags: ['domain:gaming-collection', 'platform:frontend', 'type:types'],
+        tags: ['domain:gaming-collection', 'platform:shared', 'type:types'],
         implicitDependencies: ['gaming-collection-api'],
         targets
       });
@@ -207,25 +207,21 @@ describe('dotnetLibGenerator', () => {
       expect(tree.exists('libs/gaming-collection/services/Endpoints')).toBe(false);
     });
 
-    it('skips the types lib, saying why, for an app with no frontend project', async () => {
+    it('creates the types lib for an app with no frontend project', async () => {
       addProjectConfiguration(tree, 'cli-api', {
         root: 'apps/cli/api',
         tags: ['platform:backend', 'type:app', 'app:cli']
       });
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 
-      const callback = await run({ app: 'cli' });
-      await callback();
+      await run({ app: 'cli' });
 
-      expect(typesLibGenerator).not.toHaveBeenCalled();
-      expect(tree.exists('apps/cli/gaming-collection/api/project.json')).toBe(true);
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('No types lib was created'));
+      expect(typesLibGenerator).toHaveBeenCalledWith(tree, expect.objectContaining({ app: 'cli' }));
     });
 
     it('skips the types lib, saying why, when its name is taken', async () => {
       addProjectConfiguration(tree, 'gaming-collection-types', {
         root: 'apps/shop/gaming-collection/types',
-        tags: ['app:shop', 'domain:gaming-collection', 'platform:frontend', 'type:types']
+        tags: ['app:shop', 'domain:gaming-collection', 'platform:shared', 'type:types']
       });
       const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 
@@ -296,20 +292,6 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
-    it.each(['app', 'ui', 'types', 'testing'])('rejects the type %s', async type => {
-      await expect(run({ type: type as DotnetLibGeneratorOptions['type'] })).rejects.toThrow(
-        '`type` must be one of'
-      );
-    });
-
-    it('rejects a missing domain before writing anything', async () => {
-      const changes = tree.listChanges().length;
-
-      await expect(run({ domain: undefined })).rejects.toThrow('`domain` must be provided');
-
-      expect(tree.listChanges()).toHaveLength(changes);
-    });
-
     it('rejects a malformed domain', async () => {
       await expect(run({ domain: 'Gaming Collection' })).rejects.toThrow();
     });

@@ -4,7 +4,7 @@
 - Date: 2026-11-28
 - Deciders: djmcgrath
 - Implemented by: issue #405: an `app` option in `projectDirFromOpts` and `projectTagsFromOptions`
-  and `assertOwningApp` (`tools/nx/utils`), the `--app` option of `ng-lib` (`tools/angular/plugin`)
+  and `assertAppCanOwnLib` (`tools/nx/utils`), the `--app` option of `ng-lib` (`tools/angular/plugin`)
   and `ts-lib` (`tools/js/plugin`), and the app-owned import blocks in `eslint.config.mjs`
   (`appOwnedLibAliases`, `appOwnedImportBlocks`)
 - Amends: ADR 0004, ADR 0009 and ADR 0010; each carries a 2026-11-28 amendment pointing here
@@ -137,7 +137,7 @@ The original text is kept for the record.
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: issue #480: `assertOwningApp` (`tools/nx/utils`), and the `--app` descriptions of
+- Implemented by: issue #480: `assertAppCanOwnLib` (`tools/nx/utils`), and the `--app` descriptions of
   `ng-lib`, `ts-lib` and `dotnet-lib`
 
 An app's folder holds an Angular `core` project and a .NET `api` project with different names
@@ -145,7 +145,7 @@ An app's folder holds an Angular `core` project and a .NET `api` project with di
 either platform in the folder: the frontend name refused a backend library, and the backend name put
 the library outside the folder, tagged `app:gamers-source-api`. Three options were weighed:
 
-1. `assertOwningApp` accepts a backend library under a frontend app whose folder holds an `api`
+1. `assertAppCanOwnLib` accepts a backend library under a frontend app whose folder holds an `api`
    project. Rejected: `--app` would still be a project name, with a special case for one pairing.
 2. **`--app` names the app folder rather than a project.** **(chosen)**
 3. Rename or re-tag the backend project. Rejected: it renames a project to suit a flag, and the

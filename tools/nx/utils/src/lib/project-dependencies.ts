@@ -1,5 +1,25 @@
-import { joinPathFragments, readJson, type ProjectGraph, type Tree } from '@nx/devkit';
+import {
+  joinPathFragments,
+  readJson,
+  type ProjectConfiguration,
+  type ProjectGraph,
+  type Tree
+} from '@nx/devkit';
 import type { PackageJson } from 'type-fest';
+
+/**
+ * Returns a copy of `project` with `dependencies` added to its `implicitDependencies`, without
+ * duplicates.
+ */
+export function addProjectImplicitDependencies(
+  project: ProjectConfiguration,
+  ...dependencies: string[]
+): ProjectConfiguration {
+  return {
+    ...project,
+    implicitDependencies: [...new Set([...(project.implicitDependencies ?? []), ...dependencies])]
+  };
+}
 
 /**
  * Lists the workspace projects `project` depends on, directly or transitively, in the order the

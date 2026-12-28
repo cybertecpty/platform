@@ -1,21 +1,18 @@
-import { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
-  createProjectTag,
   formatProjectTags,
-  getProjectType,
+  getProjectTags,
   groupProjectTags,
   hasProjectTag,
-  isProjectOfType,
   isValidProjectTag,
   parseProjectTags,
-  projectTagsFromOptions,
+  projectTag,
   projectTagValues
 } from './project-tags';
 
 describe('project-tags', () => {
-  describe('createProjectTag', () => {
+  describe('projectTag', () => {
     it('joins a key and a value with a colon', () => {
-      expect(createProjectTag('type', 'api')).toBe('type:api');
+      expect(projectTag('type', 'api')).toBe('type:api');
     });
   });
 
@@ -84,174 +81,6 @@ describe('project-tags', () => {
     });
   });
 
-  describe('projectTagsFromOptions', () => {
-    it('creates tags from project options, defaulting domain to shared for lib types', () => {
-      const options: NxProjectOptions = {
-        name: 'material',
-        type: 'ui',
-        platform: 'shared',
-        tags: 'custom:tag1,custom:tag2'
-      };
-
-      expect(formatProjectTags(projectTagsFromOptions(options))).toBe(
-        'custom:tag1,custom:tag2,domain:shared,platform:shared,type:ui'
-      );
-    });
-
-    it('tags the project with `platform:` and never with `scope:`', () => {
-      const tags = projectTagsFromOptions({ name: 'game', type: 'types', platform: 'backend' });
-
-      expect(tags).toContain('platform:backend');
-      expect(tags.some(tag => tag.startsWith('scope:'))).toBe(false);
-    });
-
-    it('includes the explicit domain tag when provided', () => {
-      const options: NxProjectOptions = {
-        name: 'game',
-        type: 'types',
-        platform: 'shared',
-        domain: 'atlas'
-      };
-
-      expect(projectTagsFromOptions(options)).toEqual([
-        'app:any',
-        'domain:atlas',
-        'platform:shared',
-        'type:types'
-      ]);
-    });
-
-    it.each(['billing', 'billing/checkout'])(
-      'adds `app:any` for a lib of the product domain %s under `libs`',
-      domain => {
-        expect(
-          projectTagsFromOptions({ domain, name: 'x', platform: 'shared', type: 'types' })
-        ).toContain('app:any');
-      }
-    );
-
-    it.each<NxProjectOptions>([
-      { domain: 'shared', platform: 'shared', type: 'utils' },
-      { platform: 'shared', type: 'utils' },
-      { domain: 'billing', platform: 'tools', type: 'utils' },
-      { domain: 'billing', name: 'vault', platform: 'frontend', type: 'app' },
-      { app: 'vault', domain: 'billing', platform: 'frontend', type: 'ui' }
-    ])('does not add `app:any` for %o', options => {
-      expect(projectTagsFromOptions(options)).not.toContain('app:any');
-    });
-
-    it('adds `app:<app>` for a lib owned by an app', () => {
-      const options: NxProjectOptions = {
-        app: 'cybertec-io',
-        domain: 'billing',
-        name: 'billing-ui',
-        platform: 'frontend',
-        type: 'ui'
-      };
-
-      expect(projectTagsFromOptions(options)).toEqual([
-        'app:cybertec-io',
-        'domain:billing',
-        'platform:frontend',
-        'type:ui'
-      ]);
-    });
-
-    it('adds `app:<app>` and no domain tag for an app project', () => {
-      expect(
-        projectTagsFromOptions({ app: 'vault', name: 'vault', platform: 'frontend', type: 'app' })
-      ).toEqual(['app:vault', 'platform:frontend', 'type:app']);
-    });
-
-    it('rejects `app` with the `shared` domain', () => {
-      expect(() =>
-        projectTagsFromOptions({ app: 'cybertec-io', name: 'x', platform: 'frontend', type: 'ui' })
-      ).toThrow('`app` cannot be set for the `shared` domain');
-    });
-
-    it('compounds a multi-segment (subdomain) domain into a single hyphenated domain tag', () => {
-      const options: NxProjectOptions = {
-        name: 'checkout',
-        type: 'services',
-        platform: 'backend',
-        domain: 'billing/checkout'
-      };
-
-      expect(projectTagsFromOptions(options)).toEqual([
-        'app:any',
-        'domain:billing-checkout',
-        'platform:backend',
-        'type:services'
-      ]);
-    });
-
-    it('throws for a malformed multi-segment domain', () => {
-      const options: NxProjectOptions = {
-        name: 'checkout',
-        type: 'services',
-        platform: 'backend',
-        domain: 'billing//checkout'
-      };
-
-      expect(() => projectTagsFromOptions(options)).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('does not add a domain tag for app projects when domain is unspecified', () => {
-      const options: NxProjectOptions = { name: 'vault', type: 'app', platform: 'frontend' };
-
-      expect(projectTagsFromOptions(options)).toEqual(['platform:frontend', 'type:app']);
-    });
-
-    it('includes the explicit domain tag for app projects when provided', () => {
-      const options: NxProjectOptions = {
-        name: 'vault',
-        type: 'app',
-        platform: 'frontend',
-        domain: 'vault'
-      };
-
-      expect(projectTagsFromOptions(options)).toEqual([
-        'domain:vault',
-        'platform:frontend',
-        'type:app'
-      ]);
-    });
-
-    it('does not add a domain tag for tools projects when domain is unspecified', () => {
-      const options: NxProjectOptions = { name: 'github', type: 'utils', platform: 'tools' };
-
-      expect(projectTagsFromOptions(options)).toEqual(['platform:tools', 'type:utils']);
-    });
-
-    it('omits the domain tag for tools projects even when a domain is provided', () => {
-      const options: NxProjectOptions = {
-        name: 'github',
-        type: 'plugin',
-        platform: 'tools',
-        domain: 'atlas'
-      };
-
-      expect(projectTagsFromOptions(options)).toEqual(['platform:tools', 'type:plugin']);
-    });
-
-    it('does not repeat a tag that the options also list explicitly', () => {
-      const options: NxProjectOptions = {
-        name: 'github',
-        type: 'utils',
-        platform: 'tools',
-        tags: 'platform:tools,custom:one'
-      };
-
-      expect(projectTagsFromOptions(options)).toEqual([
-        'custom:one',
-        'platform:tools',
-        'type:utils'
-      ]);
-    });
-  });
-
   describe('projectTagValues', () => {
     const tags = ['platform:backend', 'type:api', 'type:services'];
 
@@ -292,42 +121,6 @@ describe('project-tags', () => {
 
     it('returns an empty string for no tags', () => {
       expect(formatProjectTags([])).toBe('');
-    });
-  });
-
-  describe('getProjectType', () => {
-    it('returns the value of the type tag', () => {
-      expect(getProjectType({ tags: ['platform:frontend', 'type:feature'] })).toBe('feature');
-    });
-
-    it('returns the first type tag when there are several', () => {
-      expect(getProjectType({ tags: ['type:ui', 'type:core'] })).toBe('ui');
-    });
-
-    it('returns undefined when there is no type tag', () => {
-      expect(getProjectType({ tags: ['platform:frontend'] })).toBeUndefined();
-    });
-
-    it('returns undefined when the project has no tags', () => {
-      expect(getProjectType({})).toBeUndefined();
-    });
-  });
-
-  describe('isProjectOfType', () => {
-    it('is true for a project carrying the `type:{type}` tag', () => {
-      expect(isProjectOfType({ tags: ['platform:tools', 'type:plugin'] }, 'plugin')).toBe(true);
-    });
-
-    it('is false for a project of another type', () => {
-      expect(isProjectOfType({ tags: ['platform:tools', 'type:utils'] }, 'plugin')).toBe(false);
-    });
-
-    it('is false for a project without tags', () => {
-      expect(isProjectOfType({}, 'plugin')).toBe(false);
-    });
-
-    it('matches only the `type` key, not the same value under another key', () => {
-      expect(isProjectOfType({ tags: ['platform:plugin', 'domain:plugin'] }, 'plugin')).toBe(false);
     });
   });
 
@@ -422,6 +215,32 @@ describe('project-tags', () => {
 
     it('works on tags exactly as Nx stores them, including ones that are not key:value', () => {
       expect(hasProjectTag(['npm:private', 'legacy'], 'legacy')).toBe(true);
+    });
+  });
+
+  describe('getProjectTags', () => {
+    it('returns the tags it is given', () => {
+      expect(getProjectTags(['type:ui'])).toEqual(['type:ui']);
+    });
+
+    it("returns a project's tags", () => {
+      expect(getProjectTags({ tags: ['type:ui'] })).toEqual(['type:ui']);
+    });
+
+    it('returns nothing for a project without tags', () => {
+      expect(getProjectTags({})).toEqual([]);
+    });
+  });
+
+  describe('reading a project configuration', () => {
+    const project = { tags: ['platform:frontend', 'type:ui'] };
+
+    it('matches its tags in hasProjectTag', () => {
+      expect(hasProjectTag(project, 'type:ui')).toBe(true);
+    });
+
+    it('reads its tag values in projectTagValues', () => {
+      expect(projectTagValues(project, 'platform')).toEqual(['frontend']);
     });
   });
 });

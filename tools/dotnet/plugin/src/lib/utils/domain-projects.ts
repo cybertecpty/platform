@@ -1,10 +1,10 @@
 import {
-  ANY_APP,
-  domainPathToName,
-  hasProjectTag,
+  doesProjectBelongToDomain,
+  getOwningApp,
+  hasProjectTarget,
+  isBackendProject,
   isProjectOfType,
-  projectDirFromOpts,
-  projectTagValues
+  projectDirFromOpts
 } from '@cybertecpty/nx-utils';
 import type { ProjectConfiguration, Tree } from '@nx/devkit';
 import { getProjects } from '@nx/devkit';
@@ -17,33 +17,17 @@ export interface DomainOwner {
 }
 
 /**
- * The names of the backend app projects that can host a domain's endpoints: every one, or only
- * the given app's.
- */
-export function findBackendHosts(tree: Tree, app?: string): string[] {
-  return [...getProjects(tree)]
-    .filter(
-      ([, project]) =>
-        isProjectOfType(project, 'app') &&
-        hasProjectTag(project.tags ?? [], 'platform:backend') &&
-        (!app || hasProjectTag(project.tags ?? [], `app:${app}`))
-    )
-    .map(([name]) => name)
-    .sort();
-}
-
-/**
  * The names of the domain's backend `type:api` libs that are shared or owned by `app`.
  */
 export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): string[] {
   return [...getProjects(tree)]
     .filter(([, project]) => {
-      const owner = owningApp(project.tags ?? []);
+      const owner = getOwningApp(project);
 
       return (
         isProjectOfType(project, 'api') &&
-        hasProjectTag(project.tags ?? [], 'platform:backend') &&
-        hasProjectTag(project.tags ?? [], `domain:${domainPathToName(domain)}`) &&
+        isBackendProject(project) &&
+        doesProjectBelongToDomain(project, domain) &&
         (!owner || owner === app)
       );
     })
@@ -52,36 +36,27 @@ export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): str
 }
 
 /**
- * The domain's generated types lib: a frontend `type:types` lib of the same owner that has a
+ * The domain's generated types lib: a `type:types` lib of the same owner that has a
  * `typesgen` target or sits where the `types-lib` generator writes. A hand-written types lib
- * elsewhere does not count.
+ * elsewhere does not count, and nor does the workspace's own `types` lib, which sits where the
+ * `shared` domain's would.
  */
 export function findTypesLib(
   tree: Tree,
   { domain, app }: DomainOwner
 ): (ProjectConfiguration & { name: string }) | undefined {
-  const root = projectDirFromOpts({ app, domain, platform: 'frontend', type: 'types' });
+  const root = projectDirFromOpts({ app, domain, platform: 'shared', type: 'types' });
 
   for (const [name, project] of getProjects(tree)) {
-    const tags = project.tags ?? [];
-
     if (
       isProjectOfType(project, 'types') &&
-      hasProjectTag(tags, 'platform:frontend') &&
-      hasProjectTag(tags, `domain:${domainPathToName(domain)}`) &&
-      owningApp(tags) === app &&
-      (project.targets?.['typesgen'] || project.root === root)
+      doesProjectBelongToDomain(project, domain) &&
+      getOwningApp(project) === app &&
+      (hasProjectTarget(project, 'typesgen') || (domain !== 'shared' && project.root === root))
     ) {
       return { ...project, name };
     }
   }
 
   return undefined;
-}
-
-/** The app that owns a lib, if one does: `app:any` marks a lib every app may use. */
-function owningApp(tags: string[]): string | undefined {
-  const app = projectTagValues(tags, 'app')[0];
-
-  return app === ANY_APP ? undefined : app;
 }

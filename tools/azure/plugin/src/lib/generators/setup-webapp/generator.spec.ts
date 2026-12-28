@@ -33,7 +33,7 @@ describe('setupWebappGenerator', () => {
     addProjectConfiguration(tree, 'web', { root: 'libs/web', tags: ['type:utils'] });
 
     await expect(setupWebappGenerator(tree, options)).rejects.toThrow(
-      'Project web is not an application.'
+      'Project "web" must be of type app, but has type "utils".'
     );
   });
 

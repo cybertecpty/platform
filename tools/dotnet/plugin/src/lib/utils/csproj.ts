@@ -1,5 +1,5 @@
 import { runCommand } from '@cybertecpty/nx-utils';
-import { workspaceRoot } from '@nx/devkit';
+import { joinPathFragments, type Tree, workspaceRoot } from '@nx/devkit';
 
 /**
  * Adds a `ProjectReference` to `csprojPath` in `hostCsprojPath` with `dotnet add reference`,
@@ -23,4 +23,27 @@ export async function addProjectReference(
       `${csprojPath} could not be referenced from ${hostCsprojPath}. Add it with \`dotnet add ${hostCsprojPath} reference ${csprojPath}\`.`
     );
   }
+}
+
+/**
+ * The workspace-relative path of the `.csproj` named for `assemblyName` in `projectRoot`. The file
+ * need not exist.
+ */
+export function csprojPath(projectRoot: string, assemblyName: string): string {
+  return joinPathFragments(projectRoot, `${assemblyName}.csproj`);
+}
+
+/**
+ * The workspace-relative path of the `.csproj` directly inside `projectRoot`.
+ *
+ * @throws when there is none.
+ */
+export function findProjectCsproj(tree: Tree, projectRoot: string): string {
+  const file = tree.children(projectRoot).find(child => child.endsWith('.csproj'));
+
+  if (!file) {
+    throw new Error(`No .csproj in ${projectRoot}.`);
+  }
+
+  return joinPathFragments(projectRoot, file);
 }

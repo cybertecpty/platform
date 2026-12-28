@@ -53,8 +53,8 @@ describe('ngCompGenerator', () => {
   });
 
   it.each([
-    ['an app project', ['type:app'], 'type "app"'],
-    ['a project with no type', [], 'no type tag']
+    ['an app project', ['type:app'], 'has type "app"'],
+    ['a project with no type', [], 'has no type tag']
   ])('rejects %s and generates nothing', async (_label, tags, message) => {
     tree = createTreeWithEmptyWorkspace();
     addProject(tree, tags);

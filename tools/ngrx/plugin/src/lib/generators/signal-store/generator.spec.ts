@@ -231,12 +231,12 @@ describe('signalStoreGenerator', () => {
     expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
   });
 
-  it.each(['testing', 'types'])('rejects a %s project and writes nothing', async type => {
+  it.each(['api', 'testing', 'types'])('rejects a %s project and writes nothing', async type => {
     tree = createTreeWithEmptyWorkspace();
     addProject(tree, [`type:${type}`]);
 
     await expect(generate()).rejects.toThrow(
-      `Invalid project type for Signal Store or Signal Store Feature: "${type}". Project type cannot be any of: testing, types`
+      `must be of type app, core, data-access, feature, ui, utils, but has type "${type}".`
     );
     expect(tree.exists(`${STORE_DIR}/book-search-store.ts`)).toBe(false);
   });

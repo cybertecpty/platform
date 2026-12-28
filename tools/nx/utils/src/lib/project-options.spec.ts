@@ -1,156 +1,16 @@
+import { NxProjectOptions } from '@cybertecpty/nx-types';
 import { logger } from '@nx/devkit';
 import { MockInstance } from 'vitest';
 import {
-  assertValidAppOption,
-  assertValidPathSegment,
   determineTopLevelProjectDir,
-  domainPathToName,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
-  NX_PROJECT_PLATFORMS,
-  NX_PROJECT_TYPES,
-  PATH_SEGMENT_PATTERN,
   projectDirFromOpts,
-  projectNameFromOpts,
-  splitDomainPath,
-  splitGroupPath,
-  stripProjectTypeFromName
+  projectTagsFromOptions
 } from './project-options';
+import { formatProjectTags } from './project-tags';
 
 describe('project-options', () => {
-  describe('NX_PROJECT_PLATFORMS', () => {
-    it('lists every recognized platform, sorted', () => {
-      expect([...NX_PROJECT_PLATFORMS]).toEqual(['backend', 'frontend', 'shared', 'tools']);
-    });
-  });
-
-  describe('PATH_SEGMENT_PATTERN', () => {
-    it.each(['release', 'release-manifest', 'e2e', '1password'])('matches `%s`', value => {
-      expect(PATH_SEGMENT_PATTERN.test(value)).toBe(true);
-    });
-
-    it.each(['', 'Release', 'release/manifest', '-release', 'release-', 'release--manifest'])(
-      'does not match `%s`',
-      value => {
-        expect(PATH_SEGMENT_PATTERN.test(value)).toBe(false);
-      }
-    );
-  });
-
-  describe('assertValidPathSegment', () => {
-    it('accepts a lowercase single word', () => {
-      expect(() => assertValidPathSegment('release', 'directory')).not.toThrow();
-    });
-
-    it('accepts lowercase words joined by single hyphens', () => {
-      expect(() => assertValidPathSegment('release-manifest', 'directory')).not.toThrow();
-    });
-
-    it('throws for an empty string, naming the option', () => {
-      expect(() => assertValidPathSegment('', 'directory')).toThrow(
-        '`directory` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for an uppercase segment', () => {
-      expect(() => assertValidPathSegment('Release', 'directory')).toThrow(
-        '`directory` segment "Release" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for a slash-separated value', () => {
-      expect(() => assertValidPathSegment('release/manifest', 'directory')).toThrow(
-        '`directory` segment "release/manifest" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for leading, trailing, or doubled hyphens', () => {
-      expect(() => assertValidPathSegment('-release', 'directory')).toThrow();
-      expect(() => assertValidPathSegment('release-', 'directory')).toThrow();
-      expect(() => assertValidPathSegment('release--manifest', 'directory')).toThrow();
-    });
-  });
-
-  describe('assertValidAppOption', () => {
-    it('accepts a project with no `app`', () => {
-      expect(() =>
-        assertValidAppOption({ domain: 'billing', platform: 'frontend', type: 'ui' })
-      ).not.toThrow();
-    });
-
-    it('accepts a frontend lib of a product domain owned by an app', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'cybertec-io',
-          domain: 'billing/checkout',
-          platform: 'frontend',
-          type: 'ui'
-        })
-      ).not.toThrow();
-    });
-
-    it('accepts `app` on an app project', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'vault',
-          name: 'vault-admin',
-          platform: 'frontend',
-          type: 'app'
-        })
-      ).not.toThrow();
-    });
-
-    it('rejects `app` with a `domain` on an app project', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'vault',
-          domain: 'billing',
-          name: 'vault',
-          platform: 'frontend',
-          type: 'app'
-        })
-      ).toThrow('takes no `--domain`');
-    });
-
-    it('rejects `app` on a tools project', () => {
-      expect(() =>
-        assertValidAppOption({ app: 'vault', group: 'git', platform: 'tools', type: 'utils' })
-      ).toThrow('`app` cannot be set for a `platform:tools` project.');
-    });
-
-    it.each<'app' | 'ui'>(['app', 'ui'])(
-      'rejects the reserved `app: any` on a %s project',
-      type => {
-        expect(() => assertValidAppOption({ app: 'any', platform: 'frontend', type })).toThrow(
-          '`app` cannot be `any`'
-        );
-      }
-    );
-
-    it('rejects `app` with the `shared` domain', () => {
-      expect(() =>
-        assertValidAppOption({ app: 'vault', domain: 'shared', platform: 'frontend', type: 'ui' })
-      ).toThrow('`app` cannot be set for the `shared` domain');
-    });
-
-    it('rejects `app` with no domain, which defaults to `shared`', () => {
-      expect(() =>
-        assertValidAppOption({ app: 'vault', group: 'forms', platform: 'frontend', type: 'ui' })
-      ).toThrow('`app` cannot be set for the `shared` domain');
-    });
-
-    it('rejects a malformed app name', () => {
-      expect(() =>
-        assertValidAppOption({
-          app: 'Vault/Admin',
-          domain: 'billing',
-          platform: 'frontend',
-          type: 'ui'
-        })
-      ).toThrow('`app` segment "Vault/Admin" must be lowercase alphanumeric words');
-    });
-  });
-
   describe('determineTopLevelProjectDir', () => {
     it('returns apps/<app> for a lib owned by an app', () => {
       expect(
@@ -185,44 +45,6 @@ describe('project-options', () => {
       expect(
         determineTopLevelProjectDir({ domain: 'billing', platform: 'backend', type: 'api' })
       ).toBe('libs');
-    });
-  });
-
-  describe('domainPathToName', () => {
-    it('leaves a domain with no subdomains unchanged', () => {
-      expect(domainPathToName('billing')).toBe('billing');
-    });
-
-    it('replaces subdomain slashes with hyphens', () => {
-      expect(domainPathToName('billing/checkout')).toBe('billing-checkout');
-    });
-
-    it('replaces every slash when there are multiple subdomains', () => {
-      expect(domainPathToName('billing/checkout/refunds')).toBe('billing-checkout-refunds');
-    });
-
-    it('throws for a leading slash', () => {
-      expect(() => domainPathToName('/billing')).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for a trailing slash', () => {
-      expect(() => domainPathToName('billing/')).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for a doubled slash', () => {
-      expect(() => domainPathToName('billing//checkout')).toThrow(
-        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-
-    it('throws for an uppercase segment', () => {
-      expect(() => domainPathToName('Billing')).toThrow(
-        '`domain` segment "Billing" must be lowercase alphanumeric words joined by single hyphens.'
-      );
     });
   });
 
@@ -480,204 +302,171 @@ describe('project-options', () => {
     });
   });
 
-  describe('projectNameFromOpts', () => {
-    it('throws when none of domain, group, or name are provided', () => {
-      expect(() => projectNameFromOpts({ platform: 'shared', type: 'utils' })).toThrow(
-        'At least one of `domain`, `group`, or `name` must be provided to derive a project name.'
+  describe('projectTagsFromOptions', () => {
+    it('creates tags from project options, defaulting domain to shared for lib types', () => {
+      const options: NxProjectOptions = {
+        name: 'material',
+        type: 'ui',
+        platform: 'shared',
+        tags: 'custom:tag1,custom:tag2'
+      };
+
+      expect(formatProjectTags(projectTagsFromOptions(options))).toBe(
+        'custom:tag1,custom:tag2,domain:shared,platform:shared,type:ui'
       );
     });
 
-    it('derives `<domain>-<type>` when only domain is provided', () => {
-      expect(
-        projectNameFromOpts({ domain: 'game-collector', platform: 'backend', type: 'api' })
-      ).toBe('game-collector-api');
+    it('tags the project with `platform:` and never with `scope:`', () => {
+      const tags = projectTagsFromOptions({ name: 'game', type: 'types', platform: 'backend' });
+
+      expect(tags).toContain('platform:backend');
+      expect(tags.some(tag => tag.startsWith('scope:'))).toBe(false);
     });
 
-    it('folds subdomains into the domain segment', () => {
-      expect(
-        projectNameFromOpts({
-          domain: 'billing/checkout',
-          platform: 'backend',
-          type: 'data-access'
-        })
-      ).toBe('billing-checkout-data-access');
+    it('includes the explicit domain tag when provided', () => {
+      const options: NxProjectOptions = {
+        name: 'game',
+        type: 'types',
+        platform: 'shared',
+        domain: 'atlas'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'app:any',
+        'domain:atlas',
+        'platform:shared',
+        'type:types'
+      ]);
     });
 
-    it('derives `<group>-<type>` when only group is provided (tools convention)', () => {
-      expect(projectNameFromOpts({ group: 'git', platform: 'tools', type: 'utils' })).toBe(
-        'git-utils'
-      );
-    });
-
-    it('derives `<domain>-<group>-<type>` when both domain and group are provided', () => {
-      expect(
-        projectNameFromOpts({
-          domain: 'game-collector',
-          group: 'admin',
-          platform: 'frontend',
-          type: 'ui'
-        })
-      ).toBe('game-collector-admin-ui');
-    });
-
-    it('drops the `shared` domain from the name when no group is provided', () => {
-      expect(projectNameFromOpts({ domain: 'shared', platform: 'shared', type: 'utils' })).toBe(
-        'utils'
-      );
-    });
-
-    it('drops the `shared` domain from the name once a group is provided', () => {
-      expect(
-        projectNameFromOpts({
-          domain: 'shared',
-          group: 'design-system',
-          platform: 'shared',
-          type: 'ui'
-        })
-      ).toBe('design-system-ui');
-    });
-
-    it('returns `name` verbatim, bypassing the derivation formula entirely', () => {
-      expect(
-        projectNameFromOpts({
-          domain: 'billing',
-          group: 'checkout',
-          name: 'legacy-checkout-lib',
-          platform: 'backend',
-          type: 'services'
-        })
-      ).toBe('legacy-checkout-lib');
-    });
-
-    it('accepts `name` alone with no domain or group', () => {
-      expect(projectNameFromOpts({ name: 'legacy-lib', platform: 'shared', type: 'utils' })).toBe(
-        'legacy-lib'
-      );
-    });
-
-    it('returns `name` exclusively for app projects', () => {
-      expect(
-        projectNameFromOpts({ name: 'game-collector', platform: 'frontend', type: 'app' })
-      ).toBe('game-collector');
-    });
-
-    it('ignores domain/group when deriving an app project name', () => {
-      expect(
-        projectNameFromOpts({
-          domain: 'game-collector',
-          group: 'admin',
-          name: 'game-collector-admin-app',
-          platform: 'frontend',
-          type: 'app'
-        })
-      ).toBe('game-collector-admin-app');
-    });
-
-    it('throws for an app project with no `name`, even when domain/group are provided', () => {
-      expect(() =>
-        projectNameFromOpts({
-          domain: 'game-collector',
-          group: 'admin',
-          platform: 'frontend',
-          type: 'app'
-        })
-      ).toThrow('`name` must be provided to derive a project name for app projects.');
-    });
-
-    it('joins the segments of a multi-segment group with hyphens', () => {
-      expect(
-        projectNameFromOpts({
-          domain: 'shared',
-          group: 'angular/logging',
-          platform: 'frontend',
-          type: 'utils'
-        })
-      ).toBe('angular-logging-utils');
-    });
-
-    it('derives the same name for `angular/logging` and `angular-logging` at different paths', () => {
-      const nested = {
-        domain: 'shared',
-        group: 'angular/logging',
-        platform: 'frontend',
-        type: 'utils'
-      } as const;
-      const hyphenated = { ...nested, group: 'angular-logging' };
-
-      expect(projectNameFromOpts(nested)).toBe(projectNameFromOpts(hyphenated));
-      expect(projectDirFromOpts(nested)).not.toBe(projectDirFromOpts(hyphenated));
-    });
-
-    it.each(['/foo', 'foo/', 'foo//bar', 'foo/Bar'])(
-      'throws for the malformed group "%s"',
-      group => {
-        expect(() =>
-          projectNameFromOpts({ domain: 'billing', group, platform: 'backend', type: 'services' })
-        ).toThrow('`group` segment');
+    it.each(['billing', 'billing/checkout'])(
+      'adds `app:any` for a lib of the product domain %s under `libs`',
+      domain => {
+        expect(
+          projectTagsFromOptions({ domain, name: 'x', platform: 'shared', type: 'types' })
+        ).toContain('app:any');
       }
     );
 
-    it('throws for an uppercase group', () => {
+    it.each<NxProjectOptions>([
+      { domain: 'shared', platform: 'shared', type: 'utils' },
+      { platform: 'shared', type: 'utils' },
+      { domain: 'billing', platform: 'tools', type: 'utils' },
+      { domain: 'billing', name: 'vault', platform: 'frontend', type: 'app' },
+      { app: 'vault', domain: 'billing', platform: 'frontend', type: 'ui' }
+    ])('does not add `app:any` for %o', options => {
+      expect(projectTagsFromOptions(options)).not.toContain('app:any');
+    });
+
+    it('adds `app:<app>` for a lib owned by an app', () => {
+      const options: NxProjectOptions = {
+        app: 'cybertec-io',
+        domain: 'billing',
+        name: 'billing-ui',
+        platform: 'frontend',
+        type: 'ui'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'app:cybertec-io',
+        'domain:billing',
+        'platform:frontend',
+        'type:ui'
+      ]);
+    });
+
+    it('adds `app:<app>` and no domain tag for an app project', () => {
+      expect(
+        projectTagsFromOptions({ app: 'vault', name: 'vault', platform: 'frontend', type: 'app' })
+      ).toEqual(['app:vault', 'platform:frontend', 'type:app']);
+    });
+
+    it('rejects `app` with the `shared` domain', () => {
       expect(() =>
-        projectNameFromOpts({
-          domain: 'billing',
-          group: 'Orchestration',
-          platform: 'backend',
-          type: 'services'
-        })
-      ).toThrow(
-        '`group` segment "Orchestration" must be lowercase alphanumeric words joined by single hyphens.'
+        projectTagsFromOptions({ app: 'cybertec-io', name: 'x', platform: 'frontend', type: 'ui' })
+      ).toThrow('`app` cannot be set for the `shared` domain');
+    });
+
+    it('compounds a multi-segment (subdomain) domain into a single hyphenated domain tag', () => {
+      const options: NxProjectOptions = {
+        name: 'checkout',
+        type: 'services',
+        platform: 'backend',
+        domain: 'billing/checkout'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'app:any',
+        'domain:billing-checkout',
+        'platform:backend',
+        'type:services'
+      ]);
+    });
+
+    it('throws for a malformed multi-segment domain', () => {
+      const options: NxProjectOptions = {
+        name: 'checkout',
+        type: 'services',
+        platform: 'backend',
+        domain: 'billing//checkout'
+      };
+
+      expect(() => projectTagsFromOptions(options)).toThrow(
+        '`domain` segment "" must be lowercase alphanumeric words joined by single hyphens.'
       );
     });
-  });
 
-  describe('splitDomainPath', () => {
-    it('returns a single-element array for a domain with no subdomains', () => {
-      expect(splitDomainPath('billing')).toEqual(['billing']);
+    it('does not add a domain tag for app projects when domain is unspecified', () => {
+      const options: NxProjectOptions = { name: 'vault', type: 'app', platform: 'frontend' };
+
+      expect(projectTagsFromOptions(options)).toEqual(['platform:frontend', 'type:app']);
     });
 
-    it('splits a multi-segment domain on slashes', () => {
-      expect(splitDomainPath('billing/checkout')).toEqual(['billing', 'checkout']);
+    it('includes the explicit domain tag for app projects when provided', () => {
+      const options: NxProjectOptions = {
+        name: 'vault',
+        type: 'app',
+        platform: 'frontend',
+        domain: 'vault'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual([
+        'domain:vault',
+        'platform:frontend',
+        'type:app'
+      ]);
     });
 
-    it('throws for a segment that fails path-segment validation', () => {
-      expect(() => splitDomainPath('billing/Checkout')).toThrow(
-        '`domain` segment "Checkout" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-  });
+    it('does not add a domain tag for tools projects when domain is unspecified', () => {
+      const options: NxProjectOptions = { name: 'github', type: 'utils', platform: 'tools' };
 
-  describe('splitGroupPath', () => {
-    it('returns a single-element array for a group with one segment', () => {
-      expect(splitGroupPath('logging')).toEqual(['logging']);
+      expect(projectTagsFromOptions(options)).toEqual(['platform:tools', 'type:utils']);
     });
 
-    it('splits a nested group on slashes', () => {
-      expect(splitGroupPath('angular/logging')).toEqual(['angular', 'logging']);
+    it('omits the domain tag for tools projects even when a domain is provided', () => {
+      const options: NxProjectOptions = {
+        name: 'github',
+        type: 'plugin',
+        platform: 'tools',
+        domain: 'atlas'
+      };
+
+      expect(projectTagsFromOptions(options)).toEqual(['platform:tools', 'type:plugin']);
     });
 
-    it('throws for a segment that fails path-segment validation', () => {
-      expect(() => splitGroupPath('angular/Logging')).toThrow(
-        '`group` segment "Logging" must be lowercase alphanumeric words joined by single hyphens.'
-      );
-    });
-  });
+    it('does not repeat a tag that the options also list explicitly', () => {
+      const options: NxProjectOptions = {
+        name: 'github',
+        type: 'utils',
+        platform: 'tools',
+        tags: 'platform:tools,custom:one'
+      };
 
-  describe('stripProjectTypeFromName', () => {
-    it('removes a recognized type suffix', () => {
-      expect(stripProjectTypeFromName('game-collector-api')).toBe('game-collector');
-    });
-
-    it('removes a multi-segment type suffix', () => {
-      expect(stripProjectTypeFromName('billing-checkout-data-access')).toBe('billing-checkout');
-    });
-
-    it('leaves a name with no recognized type suffix unchanged', () => {
-      expect(stripProjectTypeFromName('legacy-checkout-lib')).toBe('legacy-checkout-lib');
-    });
-
-    it.each(NX_PROJECT_TYPES)('removes every recognized type suffix, including %s', type => {
-      expect(stripProjectTypeFromName(`sample-${type}`)).toBe('sample');
+      expect(projectTagsFromOptions(options)).toEqual([
+        'custom:one',
+        'platform:tools',
+        'type:utils'
+      ]);
     });
   });
 });

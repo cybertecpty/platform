@@ -1,7 +1,7 @@
 import { listFilesRecursively } from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
 import { readProjectConfiguration } from '@nx/devkit';
-import { findCsproj } from './find-csproj';
+import { findProjectCsproj } from './csproj';
 
 /** The package that writes a host's OpenAPI documents at build time. */
 const DOCUMENT_PACKAGE = 'Microsoft.Extensions.ApiDescription.Server';
@@ -47,8 +47,8 @@ export function hostProgramSteps(
     ...steps.map(step => `  ${step}`)
   ];
 
-  if (!tree.read(findCsproj(tree, root), 'utf-8')?.includes(DOCUMENT_PACKAGE)) {
-    lines.push(`Add the ${DOCUMENT_PACKAGE} package to ${findCsproj(tree, root)}.`);
+  if (!tree.read(findProjectCsproj(tree, root), 'utf-8')?.includes(DOCUMENT_PACKAGE)) {
+    lines.push(`Add the ${DOCUMENT_PACKAGE} package to ${findProjectCsproj(tree, root)}.`);
   }
 
   return lines.join('\n');

@@ -121,11 +121,11 @@ describe('signalStoreFeatureGenerator', () => {
     );
   });
 
-  it.each(['testing', 'types'])('rejects a %s project and writes nothing', async type => {
+  it.each(['api', 'testing', 'types'])('rejects a %s project and writes nothing', async type => {
     tree = createTreeWithEmptyWorkspace();
     addProject(tree, [`type:${type}`]);
 
-    await expect(generate()).rejects.toThrow(`Project type cannot be any of: testing, types`);
+    await expect(generate()).rejects.toThrow(`has type "${type}"`);
     expect(tree.exists(`${FEATURE_DIR}/with-book-search.ts`)).toBe(false);
     expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
   });

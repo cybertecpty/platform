@@ -12,8 +12,8 @@ exporting `withBookSearch`) and holds:
 The spec builds a store from the feature and checks it exists. Both files go in the `lib` folder of
 the project's source root, under `--directory`.
 
-The generator fails for a project tagged `type:testing` or `type:types`; a `type:utils` project is
-fine. It also fails when the feature or its spec already exists, so a rerun cannot replace a feature
+The generator fails unless the project is tagged `type:app`, `type:core`, `type:data-access`,
+`type:feature`, `type:ui` or `type:utils`. It also fails when the feature or its spec already exists, so a rerun cannot replace a feature
 you have edited; delete the files first to regenerate. It does not add `@ngrx/signals` to the
 workspace; install it yourself.
 

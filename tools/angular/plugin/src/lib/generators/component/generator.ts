@@ -1,10 +1,8 @@
-import type { NxProjectLibType } from '@cybertecpty/nx-types';
 import {
   addProjectExport,
   assertFilesAbsent,
+  assertProjectIsOfType,
   assertValidName,
-  getProjectType,
-  isProjectOfType,
   projectSrcLibSubdirectory
 } from '@cybertecpty/nx-utils';
 import { componentGenerator as nxComponentGenerator } from '@nx/angular/generators';
@@ -16,6 +14,8 @@ import {
   type Tree
 } from '@nx/devkit';
 import type { NgCompGeneratorOptions, NormalizedNgCompGeneratorOptions } from './schema';
+
+const COMPONENT_PROJECT_TYPES = ['core', 'feature', 'ui'] as const;
 
 /**
  * Creates an Angular component in a `core`, `feature` or `ui` library by running the `@nx/angular`
@@ -35,7 +35,7 @@ export async function ngCompGenerator(
 
   const projectConfig = readProjectConfiguration(tree, rawOptions.project);
 
-  assertValidProject(projectConfig);
+  assertProjectIsOfType(projectConfig, COMPONENT_PROJECT_TYPES);
 
   const directory = componentDirectory(projectConfig, rawOptions);
   const fileName = componentFileName(rawOptions);
@@ -77,23 +77,6 @@ function assertTemplateAndStyleAbsent(
   if (existing.length > 0) {
     throw new Error(
       `${existing.join(' and ')} already exist. Move them first, or choose a different \`name\` or location.`
-    );
-  }
-}
-
-/**
- * Ensures that the project is of a valid type for this generator. Throws an error if not.
- */
-function assertValidProject(projectConfig: ProjectConfiguration): void {
-  const validProjectTypes: NxProjectLibType[] = ['core', 'feature', 'ui'];
-
-  if (!validProjectTypes.some(type => isProjectOfType(projectConfig, type))) {
-    const projectType = getProjectType(projectConfig);
-
-    throw new Error(
-      `The project "${projectConfig.name}" is not a valid project type for this generator. Expected one of: ${validProjectTypes.join(
-        ', '
-      )}, but instead has ${projectType ? `type "${projectType}"` : 'no type tag'}.`
     );
   }
 }

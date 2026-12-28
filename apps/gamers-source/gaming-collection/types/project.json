@@ -3,7 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/gamers-source/gaming-collection/types/src",
   "projectType": "library",
-  "tags": ["app:gamers-source", "domain:gaming-collection", "platform:frontend", "type:types"],
+  "tags": ["app:gamers-source", "domain:gaming-collection", "platform:shared", "type:types"],
   "implicitDependencies": ["gaming-collection-api", "dotnet-api-utils"],
   "targets": {
     "typecheck": {},

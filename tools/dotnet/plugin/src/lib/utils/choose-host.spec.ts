@@ -3,9 +3,31 @@ import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration } from '@nx/devkit';
 import { prompt } from 'enquirer';
 import { vi } from 'vitest';
-import { chooseHost, NO_HOST } from './choose-host';
+import { chooseHost, findBackendHosts, NO_HOST } from './choose-host';
 
 vi.mock('enquirer', () => ({ prompt: vi.fn() }));
+
+describe('findBackendHosts', () => {
+  let tree: Tree;
+
+  const add = (name: string, root: string, tags: string[]) =>
+    addProjectConfiguration(tree, name, { root, tags });
+
+  beforeEach(() => {
+    tree = createWorkspaceTreeFixture();
+    add('shop-api', 'apps/shop/api', ['type:app', 'platform:backend', 'app:shop']);
+    add('blog-api', 'apps/blog/api', ['type:app', 'platform:backend', 'app:blog']);
+    add('shop-core', 'apps/shop/core', ['type:app', 'platform:frontend', 'app:shop']);
+  });
+
+  it('lists every backend app without `app`', () => {
+    expect(findBackendHosts(tree)).toEqual(['blog-api', 'shop-api']);
+  });
+
+  it("lists only the app's backend projects with `app`", () => {
+    expect(findBackendHosts(tree, 'shop')).toEqual(['shop-api']);
+  });
+});
 
 describe('chooseHost', () => {
   let tree: Tree;

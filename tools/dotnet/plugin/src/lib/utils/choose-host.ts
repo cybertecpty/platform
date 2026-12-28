@@ -1,6 +1,12 @@
+import {
+  doesProjectBelongToApp,
+  isBackendProject,
+  isInteractive,
+  isProjectOfType
+} from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
+import { getProjects } from '@nx/devkit';
 import { prompt } from 'enquirer';
-import { findBackendHosts } from './domain-projects';
 
 /** The prompt choice for a domain that no backend app serves yet. */
 export const NO_HOST = 'none yet';
@@ -19,11 +25,7 @@ export async function chooseHost(
   const hosts = findBackendHosts(tree, app);
 
   if (host) {
-    if (!hosts.includes(host)) {
-      throw new Error(
-        `\`host\` "${host}" is not a backend \`type:app\` project${app ? ` of \`${app}\`` : ''}.`
-      );
-    }
+    assertValidHost(hosts, host, app);
 
     return host;
   }
@@ -32,22 +34,49 @@ export async function chooseHost(
     return hosts[0];
   }
 
-  // The same test Nx applies before it prompts for schema options.
-  const interactive =
-    process.env['NX_INTERACTIVE'] === 'true' &&
-    process.stdout.isTTY &&
-    process.env['CI'] !== 'true';
-
-  if (hosts.length === 0 || !interactive) {
+  if (hosts.length === 0 || !isInteractive()) {
     return undefined;
   }
 
-  const answer = await prompt<{ host: string }>({
+  const answer = await promptForHost(hosts);
+
+  return answer.host === NO_HOST ? undefined : answer.host;
+}
+
+/**
+ * The names of the backend app projects that can host a domain's endpoints: every one, or only
+ * the given app's.
+ */
+export function findBackendHosts(tree: Tree, app?: string): string[] {
+  return [...getProjects(tree)]
+    .filter(
+      ([, project]) =>
+        isProjectOfType(project, 'app') &&
+        isBackendProject(project) &&
+        (!app || doesProjectBelongToApp(project, app))
+    )
+    .map(([name]) => name)
+    .sort();
+}
+
+/**
+ * Asserts that `host` is a backend app project (of `app`, if given). Throws when not.
+ *
+ * @throws when `host` is not a backend app project (of `app`, if given).
+ */
+function assertValidHost(hosts: string[], host: string, app: string | undefined): void {
+  if (!hosts.includes(host)) {
+    throw new Error(
+      `\`host\` "${host}" is not a backend \`type:app\` project${app ? ` of \`${app}\`` : ''}.`
+    );
+  }
+}
+
+async function promptForHost(hosts: string[]): Promise<{ host: string }> {
+  return prompt<{ host: string }>({
     type: 'select',
     name: 'host',
     message: "Which app hosts this domain's endpoints?",
     choices: [...hosts, NO_HOST]
   });
-
-  return answer.host === NO_HOST ? undefined : answer.host;
 }

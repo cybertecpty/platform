@@ -19,7 +19,7 @@ export interface SignalStoreFeatureGeneratorOptions {
    */
   readonly name: string;
   /**
-   * The name of the project in which to place the Signal Store Feature.  Valid for any Angular project type except testing and types.
+   * The name of the project in which to place the Signal Store Feature.  Valid for app, core, data-access, feature, ui and utils projects.
    */
   readonly project: string;
   /**

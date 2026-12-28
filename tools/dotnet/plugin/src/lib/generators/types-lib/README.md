@@ -4,7 +4,7 @@ Creates a domain's generated types lib (ADR 0017): a `type:types` lib whose Type
 
 ## What it does
 
-- Creates `{domain}-types` with `ts-lib` (`platform:frontend`, `type:types`, `domain:{domain}`, plus `app:{app}` with `--app`) at `libs/{domain}/types`, or `apps/{app}/{domain}/types`, without upstream's sample source and test setup.
+- Creates `{domain}-types` with `ts-lib` (`platform:shared`, `type:types`, `domain:{domain}`, plus `app:{app}` with `--app`) at `libs/{domain}/types`, or `apps/{app}/{domain}/types`, without upstream's sample source and test setup.
 - Exports `src/lib/generated/{domain}.ts` from the entry point and writes a README.
 - Adds the domain's `api` libs and `dotnet-api-utils` as implicit dependencies.
 - Writes the `typesgen` target naming the host. The settings every such target shares are in `targetDefaults` in `nx.json`.

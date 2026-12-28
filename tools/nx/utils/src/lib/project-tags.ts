@@ -1,13 +1,8 @@
-import type { NxProjectOptions, NxProjectType } from '@cybertecpty/nx-types';
 import { wildcardToRegExp } from '@cybertecpty/utils';
 import type { ProjectConfiguration } from '@nx/devkit';
-import {
-  ANY_APP,
-  assertValidAppOption,
-  determineTopLevelProjectDir,
-  domainPathToName,
-  normalizeDomainPath
-} from './project-options';
+
+/** The part of a project's configuration that the tag helpers read. */
+export type ProjectConfigTagsProp = Pick<ProjectConfiguration, 'tags'>;
 
 /**
  * The separator between a tag's key and its value, as in `platform:backend`.
@@ -20,26 +15,17 @@ export const PROJECT_TAG_SEPARATOR = ':';
 export const PROJECT_TAGS_SEPARATOR = ',';
 
 /**
- * Joins a key and a value into a tag, such as `type` and `api` into `type:api`.
- */
-export function createProjectTag(key: string, value: string): string {
-  return `${key}${PROJECT_TAG_SEPARATOR}${value}`;
-}
-
-/**
  * Formats tags as the comma-separated string Nx generators accept for `tags`.
  */
 export function formatProjectTags(tags: readonly string[]): string {
   return tags.join(PROJECT_TAGS_SEPARATOR);
 }
 
-/**
- * Returns the first `type` tag of a project, or `undefined` if none. A project with no tags is of no type.
- */
-export function getProjectType(
-  projectConfig: Pick<ProjectConfiguration, 'tags'>
-): NxProjectType | undefined {
-  return projectTagValues(projectConfig.tags ?? [], 'type')[0] as NxProjectType | undefined;
+/** The tags of a project, or the given tags themselves. A project without tags has none. */
+export function getProjectTags(
+  projectOrTags: ProjectConfigTagsProp | readonly string[]
+): readonly string[] {
+  return 'length' in projectOrTags ? projectOrTags : (projectOrTags.tags ?? []);
 }
 
 /**
@@ -63,8 +49,6 @@ export function groupProjectTags(tags: readonly string[]): Record<string, string
   return record;
 }
 
-const TAG_REGEXP_CACHE = new Map<string, RegExp>();
-
 /**
  * Whether `tags` contain a tag matching `pattern`. The pattern is one of:
  * - `*`, which matches any project, even one with no tags;
@@ -73,7 +57,12 @@ const TAG_REGEXP_CACHE = new Map<string, RegExp>();
  * - a tag containing `*`, such as `type:*`, where `*` stands for any characters;
  * - an exact tag, such as `type:api`.
  */
-export function hasProjectTag(tags: readonly string[], pattern: string): boolean {
+export function hasProjectTag(
+  projectOrTags: ProjectConfigTagsProp | readonly string[],
+  pattern: string
+): boolean {
+  const tags = getProjectTags(projectOrTags);
+
   if (pattern === '*') {
     return true;
   }
@@ -89,16 +78,6 @@ export function hasProjectTag(tags: readonly string[], pattern: string): boolean
   }
 
   return tags.includes(pattern);
-}
-
-/**
- * Whether `project` carries the `type:{type}` tag. A project with no tags is of no type.
- */
-export function isProjectOfType(
-  project: Pick<ProjectConfiguration, 'tags'>,
-  type: NxProjectType
-): boolean {
-  return hasProjectTag(project.tags ?? [], createProjectTag('type', type));
 }
 
 /**
@@ -122,35 +101,26 @@ export function parseProjectTags(input: string | readonly string[]): string[] {
 }
 
 /**
- * Derives a project's tags from its generator options: the explicit `tags`, plus `platform`,
- * `type` and, when the project has one, `domain` (a subdomain path is joined with hyphens) and
- * `app` (the app that owns the lib, ADR 0023). A product-domain lib under `libs/` gets `app:any`.
+ * Joins a key and a value into a tag, such as `type` and `api` into `type:api`.
  */
-export function projectTagsFromOptions(options: NxProjectOptions): string[] {
-  const { app, platform, tags, type } = options;
-  assertValidAppOption(options);
-  const domainPath = normalizeDomainPath(options);
-  const isProductDomainLib =
-    determineTopLevelProjectDir(options) === 'libs' && domainPath !== 'shared';
-  const appTagValue = isProductDomainLib ? ANY_APP : app;
-
-  return parseProjectTags([
-    ...(tags ? tags.split(PROJECT_TAGS_SEPARATOR) : []),
-    ...(appTagValue ? [createProjectTag('app', appTagValue)] : []),
-    createProjectTag('platform', platform),
-    createProjectTag('type', type),
-    ...(domainPath ? [createProjectTag('domain', domainPathToName(domainPath))] : [])
-  ]);
+export function projectTag(key: string, value: string): string {
+  return `${key}${PROJECT_TAG_SEPARATOR}${value}`;
 }
 
 /**
  * The values of every tag with the given key, such as `['api', 'app']` for `type`.
  */
-export function projectTagValues(tags: readonly string[], key: string): string[] {
-  const prefix = createProjectTag(key, '');
+export function projectTagValues(
+  projectOrTags: ProjectConfigTagsProp | readonly string[],
+  key: string
+): string[] {
+  const tags = getProjectTags(projectOrTags);
+  const prefix = projectTag(key, '');
 
   return tags.filter(tag => tag.startsWith(prefix)).map(tag => tag.slice(prefix.length));
 }
+
+const TAG_REGEXP_CACHE = new Map<string, RegExp>();
 
 /**
  * The regular expression of a `/regex/` tag pattern, compiled once per pattern.

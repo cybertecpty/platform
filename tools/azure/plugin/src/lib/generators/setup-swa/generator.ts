@@ -1,4 +1,4 @@
-import { addProjectTarget, isProjectOfType } from '@cybertecpty/nx-utils';
+import { addProjectTarget, assertProjectIsOfType } from '@cybertecpty/nx-utils';
 import {
   formatFiles,
   readProjectConfiguration,
@@ -21,9 +21,7 @@ export async function setupSwaGenerator(
 ): Promise<void> {
   const projectConfig = readProjectConfiguration(tree, options.project);
 
-  if (!isProjectOfType(projectConfig, 'app')) {
-    throw new Error(`Project ${options.project} is not an application.`);
-  }
+  assertProjectIsOfType(projectConfig, ['app']);
 
   addProjectTarget(projectConfig, 'deploy', {
     executor: '@cybertecpty/azure-plugin:swa-deploy',
