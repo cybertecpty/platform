@@ -104,7 +104,7 @@ async function addToContract(
     return connectToTypesLib(tree, { app, domain, host }, typesLib.name, apiLib);
   }
 
-  const typesLibName = projectNameFromOpts({ domain, platform: 'frontend', type: 'types' });
+  const typesLibName = projectNameFromOpts({ domain, platform: 'shared', type: 'types' });
 
   if (getProjects(tree).has(typesLibName)) {
     return () => {

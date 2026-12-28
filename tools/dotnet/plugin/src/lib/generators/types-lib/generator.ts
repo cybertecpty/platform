@@ -27,7 +27,7 @@ import type { TypesLibGeneratorOptions } from './schema';
 const API_UTILS_PROJECT = 'dotnet-api-utils';
 
 /**
- * Scaffolds a domain's generated types lib (ADR 0017): a frontend `type:types` lib with a
+ * Scaffolds a domain's generated types lib (ADR 0017): a shared `type:types` lib with a
  * `typesgen` target that reads the host app's OpenAPI document, implicit dependencies on the
  * domain's api libs, and an entry point exporting the generated types. The settings every
  * `typesgen` target shares are in `targetDefaults` in `nx.json`.
@@ -37,14 +37,14 @@ const API_UTILS_PROJECT = 'dotnet-api-utils';
  * to do in the host's `Program.cs`.
  *
  * @throws when the domain already has a types lib or no `api` lib, another project has the types
- * lib's name, `host` is not a backend app, or `app` has no frontend app project.
+ * lib's name, `host` is not a backend app, or `app` is not an app in this workspace.
  */
 export async function typesLibGenerator(
   tree: Tree,
   options: TypesLibGeneratorOptions
 ): Promise<GeneratorCallback> {
   const { app, domain } = options;
-  const projectOptions = { app, domain, platform: 'frontend', type: 'types' } as const;
+  const projectOptions = { app, domain, platform: 'shared', type: 'types' } as const;
   const domainName = domainPathToName(domain);
 
   assertAppCanOwnLib(tree, projectOptions);

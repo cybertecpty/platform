@@ -55,7 +55,7 @@ describe('typesLibGenerator', () => {
     vi.restoreAllMocks();
   });
 
-  it('creates the lib with `ts-lib` as a frontend types lib of the app', async () => {
+  it('creates the lib with `ts-lib` as a shared types lib of the app', async () => {
     await run();
 
     expect(jsLibGenerator).toHaveBeenCalledWith(
@@ -63,7 +63,7 @@ describe('typesLibGenerator', () => {
       expect.objectContaining({
         app: 'shop',
         domain: 'billing',
-        platform: 'frontend',
+        platform: 'shared',
         type: 'types',
         importPath: '@acme/billing-types'
       })
@@ -147,17 +147,13 @@ describe('typesLibGenerator', () => {
   });
 
   it('refuses a second types lib for the domain', async () => {
-    add('billing-types', root, ['type:types', 'platform:frontend', 'domain:billing', 'app:shop']);
+    add('billing-types', root, ['type:types', 'platform:shared', 'domain:billing', 'app:shop']);
 
     await expect(run()).rejects.toThrow('already has a types lib');
   });
 
   it('refuses a name another project has', async () => {
-    add('billing-types', 'libs/billing/types', [
-      'type:types',
-      'platform:frontend',
-      'domain:billing'
-    ]);
+    add('billing-types', 'libs/billing/types', ['type:types', 'platform:shared', 'domain:billing']);
 
     await expect(run()).rejects.toThrow('A project named billing-types already exists');
   });
@@ -166,9 +162,7 @@ describe('typesLibGenerator', () => {
     await expect(run({ domain: 'biling' })).rejects.toThrow('has no `api` lib');
   });
 
-  it('rejects an app with no frontend project', async () => {
-    add('cli-api', 'apps/cli/api', ['type:app', 'platform:backend', 'app:cli']);
-
-    await expect(run({ app: 'cli' })).rejects.toThrow('cannot belong to');
+  it('rejects an app that is not in the workspace', async () => {
+    await expect(run({ app: 'cli' })).rejects.toThrow('is not a project in this workspace');
   });
 });

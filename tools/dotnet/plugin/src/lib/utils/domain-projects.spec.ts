@@ -58,7 +58,7 @@ describe('domain-projects', () => {
   });
 
   describe('findTypesLib', () => {
-    const tags = ['type:types', 'platform:frontend', 'domain:billing'];
+    const tags = ['type:types', 'platform:shared', 'domain:billing'];
 
     it('finds a lib with a `typesgen` target wherever it sits', () => {
       add('contracts', 'libs/elsewhere', tags, { typesgen: {} });

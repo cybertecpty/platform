@@ -167,7 +167,7 @@ describe('dotnetLibGenerator', () => {
     const addTypesLib = (targets?: Record<string, object>) =>
       addProjectConfiguration(tree, 'gaming-collection-types', {
         root: 'libs/gaming-collection/types',
-        tags: ['domain:gaming-collection', 'platform:frontend', 'type:types'],
+        tags: ['domain:gaming-collection', 'platform:shared', 'type:types'],
         implicitDependencies: ['gaming-collection-api'],
         targets
       });
@@ -225,7 +225,7 @@ describe('dotnetLibGenerator', () => {
     it('skips the types lib, saying why, when its name is taken', async () => {
       addProjectConfiguration(tree, 'gaming-collection-types', {
         root: 'apps/shop/gaming-collection/types',
-        tags: ['app:shop', 'domain:gaming-collection', 'platform:frontend', 'type:types']
+        tags: ['app:shop', 'domain:gaming-collection', 'platform:shared', 'type:types']
       });
       const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 

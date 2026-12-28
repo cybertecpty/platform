@@ -3,7 +3,6 @@ import {
   getOwningApp,
   hasProjectTarget,
   isBackendProject,
-  isFrontendProject,
   isProjectOfType,
   projectDirFromOpts
 } from '@cybertecpty/nx-utils';
@@ -37,7 +36,7 @@ export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): str
 }
 
 /**
- * The domain's generated types lib: a frontend `type:types` lib of the same owner that has a
+ * The domain's generated types lib: a `type:types` lib of the same owner that has a
  * `typesgen` target or sits where the `types-lib` generator writes. A hand-written types lib
  * elsewhere does not count.
  */
@@ -45,12 +44,11 @@ export function findTypesLib(
   tree: Tree,
   { domain, app }: DomainOwner
 ): (ProjectConfiguration & { name: string }) | undefined {
-  const root = projectDirFromOpts({ app, domain, platform: 'frontend', type: 'types' });
+  const root = projectDirFromOpts({ app, domain, platform: 'shared', type: 'types' });
 
   for (const [name, project] of getProjects(tree)) {
     if (
       isProjectOfType(project, 'types') &&
-      isFrontendProject(project) &&
       doesProjectBelongToDomain(project, domain) &&
       getOwningApp(project) === app &&
       (hasProjectTarget(project, 'typesgen') || project.root === root)
