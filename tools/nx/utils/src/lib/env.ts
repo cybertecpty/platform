@@ -19,7 +19,10 @@ export function dryRunEnabled(): boolean {
  */
 export function isInteractive(): boolean {
   return (
-    process.env['NX_INTERACTIVE'] === 'true' && process.stdout.isTTY && process.env['CI'] !== 'true'
+    process.env['NX_INTERACTIVE'] === 'true' &&
+    // Node leaves `isTTY` undefined on a pipe, though its type says `boolean`.
+    process.stdout.isTTY === true &&
+    process.env['CI'] !== 'true'
   );
 }
 

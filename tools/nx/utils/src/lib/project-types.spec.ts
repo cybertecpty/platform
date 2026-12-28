@@ -20,6 +20,12 @@ describe('assertProjectIsOfType', () => {
     ).not.toThrow();
   });
 
+  it('accepts a project when a later type tag is one of the valid types', () => {
+    expect(() =>
+      assertProjectIsOfType({ root: 'libs/a', tags: ['type:utils', 'type:ui'] }, ['ui'])
+    ).not.toThrow();
+  });
+
   it('rejects a type that is not one of the valid types', () => {
     expect(() => assertProjectIsOfType('app', ['core', 'ui'])).toThrow(
       '`type` must be one of core, ui; received "app".'

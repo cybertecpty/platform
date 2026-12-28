@@ -2,7 +2,6 @@ import {
   getProjectPlatforms,
   hasPlatformTag,
   isBackendProject,
-  isFrontendProject,
   NX_PROJECT_PLATFORMS,
   platformTag
 } from './project-platforms';
@@ -29,16 +28,6 @@ describe('isBackendProject', () => {
     { tags: undefined, expected: false }
   ])('returns $expected for the tags $tags', ({ tags, expected }) => {
     expect(isBackendProject({ root: 'libs/x', tags })).toBe(expected);
-  });
-});
-
-describe('isFrontendProject', () => {
-  it.each([
-    { tags: ['platform:frontend'], expected: true },
-    { tags: ['platform:backend'], expected: false },
-    { tags: undefined, expected: false }
-  ])('returns $expected for the tags $tags', ({ tags, expected }) => {
-    expect(isFrontendProject({ root: 'libs/x', tags })).toBe(expected);
   });
 });
 

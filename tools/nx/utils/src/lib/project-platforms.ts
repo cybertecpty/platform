@@ -45,10 +45,6 @@ export function isBackendProject(project: ProjectConfiguration): boolean {
   return hasPlatformTag(project, 'backend');
 }
 
-export function isFrontendProject(project: ProjectConfiguration): boolean {
-  return hasPlatformTag(project, 'frontend');
-}
-
 export function platformTag(platform: NxProjectPlatform): string {
   return projectTag(PLATFORM_TAG_KEY, platform);
 }

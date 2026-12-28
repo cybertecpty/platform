@@ -48,11 +48,16 @@ export function assertProjectIsOfType(
   projectOrType: NxProjectType | ProjectConfiguration,
   validTypes = NX_PROJECT_TYPES
 ): void {
-  const type = normalizeProjectType(projectOrType);
+  const isValid =
+    typeof projectOrType === 'string'
+      ? validTypes.includes(projectOrType)
+      : isProjectOfAnyType(projectOrType, validTypes);
 
-  if (type && validTypes.includes(type)) {
+  if (isValid) {
     return;
   }
+
+  const type = normalizeProjectType(projectOrType);
 
   const expected = validTypes.join(', ');
 
