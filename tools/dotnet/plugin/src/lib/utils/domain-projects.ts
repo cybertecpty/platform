@@ -38,7 +38,8 @@ export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): str
 /**
  * The domain's generated types lib: a `type:types` lib of the same owner that has a
  * `typesgen` target or sits where the `types-lib` generator writes. A hand-written types lib
- * elsewhere does not count.
+ * elsewhere does not count, and nor does the workspace's own `types` lib, which sits where the
+ * `shared` domain's would.
  */
 export function findTypesLib(
   tree: Tree,
@@ -51,7 +52,7 @@ export function findTypesLib(
       isProjectOfType(project, 'types') &&
       doesProjectBelongToDomain(project, domain) &&
       getOwningApp(project) === app &&
-      (hasProjectTarget(project, 'typesgen') || project.root === root)
+      (hasProjectTarget(project, 'typesgen') || (domain !== 'shared' && project.root === root))
     ) {
       return { ...project, name };
     }

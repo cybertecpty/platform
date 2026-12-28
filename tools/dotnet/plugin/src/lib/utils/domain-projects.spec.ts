@@ -72,6 +72,12 @@ describe('domain-projects', () => {
       expect(findTypesLib(tree, { domain: 'billing' })?.name).toBe('billing-types');
     });
 
+    it("ignores the workspace's own types lib for the `shared` domain", () => {
+      add('types', 'libs/shared/types', ['type:types', 'platform:shared', 'domain:shared']);
+
+      expect(findTypesLib(tree, { domain: 'shared' })).toBeUndefined();
+    });
+
     it('counts a lib any app may use as belonging to none', () => {
       add('billing-types', 'libs/billing/types', [...tags, 'app:any']);
 

@@ -39,7 +39,7 @@ import type { DotnetLibGeneratorOptions } from './schema';
  * domain's types lib: a new one from `types-lib` when there is none, or else the new library is
  * added to the existing one and referenced from its host.
  *
- * @throws when `type` is not a backend library type, `domain` is malformed, `app` does
+ * @throws when `domain` is malformed, `app` does
  * not name a backend app of the workspace, or the project already exists (`addProjectConfiguration` refuses a second project at the same root).
  */
 export async function dotnetLibGenerator(
@@ -110,16 +110,6 @@ async function addToContract(
     return () => {
       logger.info(`No types lib was created: a project named ${typesLibName} already exists.`);
     };
-  }
-
-  if (app) {
-    try {
-      assertAppCanOwnLib(tree, { app, domain, platform: 'frontend', type: 'types' });
-    } catch (error) {
-      return () => {
-        logger.info(`No types lib was created: ${(error as Error).message}`);
-      };
-    }
   }
 
   return typesLibGenerator(tree, { app, domain, host, skipFormat });

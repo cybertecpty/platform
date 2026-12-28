@@ -207,19 +207,15 @@ describe('dotnetLibGenerator', () => {
       expect(tree.exists('libs/gaming-collection/services/Endpoints')).toBe(false);
     });
 
-    it('skips the types lib, saying why, for an app with no frontend project', async () => {
+    it('creates the types lib for an app with no frontend project', async () => {
       addProjectConfiguration(tree, 'cli-api', {
         root: 'apps/cli/api',
         tags: ['platform:backend', 'type:app', 'app:cli']
       });
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 
-      const callback = await run({ app: 'cli' });
-      await callback();
+      await run({ app: 'cli' });
 
-      expect(typesLibGenerator).not.toHaveBeenCalled();
-      expect(tree.exists('apps/cli/gaming-collection/api/project.json')).toBe(true);
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('No types lib was created'));
+      expect(typesLibGenerator).toHaveBeenCalledWith(tree, expect.objectContaining({ app: 'cli' }));
     });
 
     it('skips the types lib, saying why, when its name is taken', async () => {
