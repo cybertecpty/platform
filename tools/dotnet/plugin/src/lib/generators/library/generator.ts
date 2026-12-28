@@ -117,7 +117,7 @@ async function addToContract(
 
 /**
  * Adds a domain's further `api` lib to the types lib's implicit dependencies and references it
- * from the host that lib's `typesgen` target builds. A types lib with no such target has no known
+ * from the host that lib's `dto-types` target builds. A types lib with no such target has no known
  * host, so only the host's steps are printed.
  */
 function connectToTypesLib(
@@ -131,7 +131,7 @@ function connectToTypesLib(
   config = addProjectImplicitDependencies(config, apiLib);
   updateProjectConfiguration(tree, typesLib, config);
 
-  const build = config.targets?.['typesgen']?.dependsOn?.find(
+  const build = config.targets?.['dto-types']?.dependsOn?.find(
     dependency => typeof dependency === 'string' && dependency.endsWith(':build')
   );
 
@@ -140,7 +140,7 @@ function connectToTypesLib(
 
     return () => {
       logger.info(
-        `${typesLib} has no \`typesgen\` target. In its host app, reference ${libs}, register the \`${domainPathToName(domain)}\` OpenAPI document and map the endpoints.`
+        `${typesLib} has no \`dto-types\` target. In its host app, reference ${libs}, register the \`${domainPathToName(domain)}\` OpenAPI document and map the endpoints.`
       );
     };
   }

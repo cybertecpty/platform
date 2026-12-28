@@ -26,6 +26,19 @@ export const NX_PROJECT_PLATFORMS: readonly NxProjectPlatform[] = Object.keys(
 
 export const PLATFORM_TAG_KEY = 'platform';
 
+export function assertProjectIsOfPlatform(
+  project: ProjectConfiguration,
+  platform: NxProjectPlatform
+): void {
+  if (!hasPlatformTag(project, platform)) {
+    const projectPlatform = getProjectPlatforms(project)[0];
+
+    throw new Error(
+      `Expected project "${project.name}" to be tagged with platform "${platform}", but instead is tagged with platform "${projectPlatform}"`
+    );
+  }
+}
+
 /**
  * The values of a project's `platform:` tags, or an empty list when it has none. The values are
  * not checked against `NX_PROJECT_PLATFORMS`.

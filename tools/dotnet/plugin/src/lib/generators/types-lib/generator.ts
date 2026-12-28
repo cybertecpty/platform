@@ -1,6 +1,5 @@
 import { jsLibGenerator } from '@cybertecpty/js-plugin';
 import {
-  addProjectTarget,
   assertAppCanOwnLib,
   domainPathToName,
   getWorkspaceScope,
@@ -14,23 +13,20 @@ import {
   getProjects,
   joinPathFragments,
   logger,
-  readProjectConfiguration,
-  updateProjectConfiguration
+  readProjectConfiguration
 } from '@nx/devkit';
 import { chooseHost } from '../../utils/choose-host';
 import { addProjectReference, findProjectCsproj } from '../../utils/csproj';
 import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
 import { hostProgramSteps } from '../../utils/host-program-steps';
+import { dtoTypesGenerator } from '../dto-types/generator';
 import type { TypesLibGeneratorOptions } from './schema';
-
-/** The shared backend lib whose error shapes every domain's document carries. */
-const API_UTILS_PROJECT = 'dotnet-api-utils';
 
 /**
  * Scaffolds a domain's generated types lib (ADR 0017): a shared `type:types` lib with a
- * `typesgen` target that reads the host app's OpenAPI document, implicit dependencies on the
+ * `dto-types` target that reads the host app's OpenAPI document, implicit dependencies on the
  * domain's api libs, and an entry point exporting the generated types. The settings every
- * `typesgen` target shares are in `targetDefaults` in `nx.json`.
+ * `dto-types` target shares are in `targetDefaults` in `nx.json`.
  *
  * With no host to name, it writes nothing and prints the command to run once there is one.
  * Otherwise the returned callback references the api libs from the host and prints what is left
@@ -86,7 +82,6 @@ export async function typesLibGenerator(
   const importPath = `${getWorkspaceScope(tree)}/${name}`;
   const hostRoot = readProjectConfiguration(tree, host).root;
   const hostCsproj = findProjectCsproj(tree, hostRoot);
-  const document = `${hostCsproj.slice(hostRoot.length + 1, -'.csproj'.length)}_${domainName}.json`;
 
   const installTask = await jsLibGenerator(tree, {
     ...projectOptions,
@@ -107,26 +102,7 @@ export async function typesLibGenerator(
     tmpl: ''
   });
 
-  const config = readProjectConfiguration(tree, name);
-
-  config.implicitDependencies = [
-    ...apiLibs,
-    ...(getProjects(tree).has(API_UTILS_PROJECT) ? [API_UTILS_PROJECT] : [])
-  ];
-
-  addProjectTarget(config, 'typesgen', {
-    dependsOn: [`${host}:build`],
-    inputs: [
-      '...',
-      { dependentTasksOutputFiles: `**/${document}` },
-      `{workspaceRoot}/${hostRoot}/**/*.cs`,
-      `{workspaceRoot}/${hostRoot}/*.csproj`
-    ],
-    options: {
-      command: `openapi-typescript ${hostRoot}/obj/${document} --output {projectRoot}/src/lib/generated/${domainName}.ts --redocly redocly.yaml`
-    }
-  });
-  updateProjectConfiguration(tree, name, config);
+  await dtoTypesGenerator(tree, { project: name, host, skipFormat: true });
 
   if (!options.skipFormat) {
     await formatFiles(tree);

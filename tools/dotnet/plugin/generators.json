@@ -1,5 +1,10 @@
 {
   "generators": {
+    "dto-types": {
+      "factory": "./src/lib/generators/dto-types/generator",
+      "schema": "./src/lib/generators/dto-types/schema.json",
+      "description": "Configures an existing types lib project with a dto-types target, which generates the DTO types from the host app's OpenAPI document (ADR 0017)."
+    },
     "dotnet-lib": {
       "factory": "./src/lib/generators/library/generator",
       "schema": "./src/lib/generators/library/schema.json",
@@ -8,7 +13,7 @@
     "types-lib": {
       "factory": "./src/lib/generators/types-lib/generator",
       "schema": "./src/lib/generators/types-lib/schema.json",
-      "description": "Create a domain's type:types lib, with a typesgen target that generates its types from the host app's OpenAPI document (ADR 0017)."
+      "description": "Create a domain's type:types lib, with a dto-types target that generates its types from the host app's OpenAPI document (ADR 0017)."
     }
   }
 }

@@ -4,6 +4,7 @@ import {
   appRoot,
   appTag,
   assertAppCanOwnLib,
+  assertProjectIsBackendApp,
   assertValidAppOption,
   doesProjectBelongToApp,
   getAppProjects,
@@ -297,4 +298,22 @@ describe('getOwningApp', () => {
       expect(getOwningApp(tags)).toBeUndefined();
     }
   );
+});
+
+describe('assertProjectIsBackendApp', () => {
+  const project = (tags: string[]) => ({ name: 'shop-api', root: 'apps/shop/api', tags });
+
+  it('accepts a backend app', () => {
+    expect(() =>
+      assertProjectIsBackendApp(project(['type:app', 'platform:backend']))
+    ).not.toThrow();
+  });
+
+  it.each([
+    ['a backend library', ['type:api', 'platform:backend']],
+    ['a frontend app', ['type:app', 'platform:frontend']],
+    ['an untagged project', []]
+  ])('rejects %s', (_case, tags) => {
+    expect(() => assertProjectIsBackendApp(project(tags))).toThrow();
+  });
 });

@@ -7,7 +7,7 @@
   "implicitDependencies": ["gaming-collection-api", "dotnet-api-utils"],
   "targets": {
     "typecheck": {},
-    "typesgen": {
+    "dto-types": {
       "dependsOn": ["gamers-source-api:build"],
       "inputs": [
         "...",

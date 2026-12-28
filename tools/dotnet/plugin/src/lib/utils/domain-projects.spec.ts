@@ -14,7 +14,7 @@ describe('domain-projects', () => {
   });
 
   describe('findDomainApiLibs', () => {
-    it('lists the backend api libs of the domain that the app may use', () => {
+    it('lists the api libs of the domain that the app may use', () => {
       add('billing-api', 'libs/billing/api', [
         'type:api',
         'platform:backend',
@@ -60,8 +60,8 @@ describe('domain-projects', () => {
   describe('findTypesLib', () => {
     const tags = ['type:types', 'platform:shared', 'domain:billing'];
 
-    it('finds a lib with a `typesgen` target wherever it sits', () => {
-      add('contracts', 'libs/elsewhere', tags, { typesgen: {} });
+    it('finds a lib with a `dto-types` target wherever it sits', () => {
+      add('contracts', 'libs/elsewhere', tags, { 'dto-types': {} });
 
       expect(findTypesLib(tree, { domain: 'billing' })?.name).toBe('contracts');
     });
@@ -91,7 +91,7 @@ describe('domain-projects', () => {
     });
 
     it("ignores another app's types lib", () => {
-      add('billing-types', 'apps/blog/billing/types', [...tags, 'app:blog'], { typesgen: {} });
+      add('billing-types', 'apps/blog/billing/types', [...tags, 'app:blog'], { 'dto-types': {} });
 
       expect(findTypesLib(tree, { domain: 'billing', app: 'shop' })).toBeUndefined();
     });

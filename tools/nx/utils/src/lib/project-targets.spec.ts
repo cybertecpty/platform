@@ -30,7 +30,7 @@ describe('project-targets', () => {
 
     it('matches a target the project has', () => {
       expect(hasProjectTarget(project, 'build')).toBe(true);
-      expect(hasProjectTarget(project, 'typesgen')).toBe(false);
+      expect(hasProjectTarget(project, 'dto-types')).toBe(false);
     });
 
     it('returns false for a project with no targets', () => {

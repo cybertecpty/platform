@@ -2,7 +2,6 @@ import {
   doesProjectBelongToDomain,
   getOwningApp,
   hasProjectTarget,
-  isBackendProject,
   isProjectOfType,
   projectDirFromOpts
 } from '@cybertecpty/nx-utils';
@@ -17,7 +16,7 @@ export interface DomainOwner {
 }
 
 /**
- * The names of the domain's backend `type:api` libs that are shared or owned by `app`.
+ * The names of the domain's `type:api` libs that are shared or owned by `app`.
  */
 export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): string[] {
   return [...getProjects(tree)]
@@ -26,7 +25,6 @@ export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): str
 
       return (
         isProjectOfType(project, 'api') &&
-        isBackendProject(project) &&
         doesProjectBelongToDomain(project, domain) &&
         (!owner || owner === app)
       );
@@ -37,7 +35,7 @@ export function findDomainApiLibs(tree: Tree, { domain, app }: DomainOwner): str
 
 /**
  * The domain's generated types lib: a `type:types` lib of the same owner that has a
- * `typesgen` target or sits where the `types-lib` generator writes. A hand-written types lib
+ * `dto-types` target or sits where the `types-lib` generator writes. A hand-written types lib
  * elsewhere does not count, and nor does the workspace's own `types` lib, which sits where the
  * `shared` domain's would.
  */
@@ -52,7 +50,7 @@ export function findTypesLib(
       isProjectOfType(project, 'types') &&
       doesProjectBelongToDomain(project, domain) &&
       getOwningApp(project) === app &&
-      (hasProjectTarget(project, 'typesgen') || (domain !== 'shared' && project.root === root))
+      (hasProjectTarget(project, 'dto-types') || (domain !== 'shared' && project.root === root))
     ) {
       return { ...project, name };
     }

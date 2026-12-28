@@ -1,7 +1,13 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
-import { addProjectConfiguration, logger, readProjectConfiguration, writeJson } from '@nx/devkit';
+import {
+  addProjectConfiguration,
+  logger,
+  readProjectConfiguration,
+  updateProjectConfiguration,
+  writeJson
+} from '@nx/devkit';
 import { vi } from 'vitest';
 import { typesLibGenerator } from './generator';
 import type { TypesLibGeneratorOptions } from './schema';
@@ -39,13 +45,21 @@ describe('typesLibGenerator', () => {
     tree.write('apps/shop/billing/api/BillingApi.csproj', '<Project />');
 
     const fake = createFakeLibraryGenerator();
-    jsLibGenerator.mockReset().mockImplementation((host: Tree, options: { app?: string }) => {
+    jsLibGenerator.mockReset().mockImplementation(async (host: Tree, options: { app?: string }) => {
       const directory = options.app ? root : 'libs/billing/types';
       host.write(`${directory}/src/lib/billing-types.ts`, '');
       host.write(`${directory}/src/lib/billing-types.spec.ts`, '');
       host.write(`${directory}/vitest.config.mts`, '');
 
-      return fake(host, { name: 'billing-types', directory });
+      const task = await fake(host, { name: 'billing-types', directory });
+
+      // The tags `ts-lib` writes, which `dto-types` reads the type and domain from.
+      updateProjectConfiguration(host, 'billing-types', {
+        ...readProjectConfiguration(host, 'billing-types'),
+        tags: ['type:types', 'platform:shared', 'domain:billing']
+      });
+
+      return task;
     });
     runCommand = vi.spyOn(nxUtils, 'runCommand').mockResolvedValue({ success: true });
     info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
@@ -70,10 +84,10 @@ describe('typesLibGenerator', () => {
     );
   });
 
-  it("writes a `typesgen` target that reads the host's document", async () => {
+  it("writes a `dto-types` target that reads the host's document", async () => {
     await run();
 
-    expect(readProjectConfiguration(tree, 'billing-types').targets?.['typesgen']).toEqual({
+    expect(readProjectConfiguration(tree, 'billing-types').targets?.['dto-types']).toEqual({
       dependsOn: ['shop-api:build'],
       inputs: [
         '...',

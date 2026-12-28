@@ -623,7 +623,7 @@ amendments.
 
 ### Decision
 
-- **The generated types are not committed.** A cached Nx target, `typesgen`, builds the API and
+- **The generated types are not committed.** A cached Nx target, `dto-types`, builds the API and
   writes `src/lib/generated/`, which git, Prettier and ESLint ignore. Frontend tasks depend on it.
 - **Each domain with a contract has its own `type:types` lib**, starting with
   `libs/gaming-collection/types`, fed by an OpenAPI document that holds only that domain's endpoints.
@@ -639,10 +639,11 @@ amendments.
 
 - **It depends implicitly on the backend libs, not on the API app.** An implicit dependency is a graph
   edge that the boundary rule follows, and a `type:testing` lib may not reach a `type:app` project
-  even indirectly. The app's C# files are inputs of `typesgen` instead.
-- **The `typesgen` target is written out in the lib's `project.json`, not inferred.** A plugin for
+  even indirectly. The app's C# files are inputs of `dto-types` instead.
+- **The `dto-types` target is written out in the lib's `project.json`, not inferred.** A plugin for
   it (#519) needed an opt-in file and had to find the host app by parsing project files, although an
-  app-owned lib's path already names its app. A generator is to write the target instead (#520).
+  app-owned lib's path already names its app. The `dto-types` generator writes the target instead
+  (#520), and `types-lib` runs it.
 - **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
   gitignored files are not otherwise part of a task's hash.
 - The "existing `type:types` lib" of ADR 0004's 2026-11-13 amendment is replaced too.

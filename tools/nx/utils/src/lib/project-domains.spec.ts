@@ -1,7 +1,12 @@
+import { addProjectConfiguration } from '@nx/devkit';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   doesProjectBelongToDomain,
   domainPathToName,
   domainTag,
+  findDomainProjectsOfType,
+  findProjectsBelongingToDomain,
+  getProjectDomain,
   normalizeDomainPath,
   splitDomainPath
 } from './project-domains';
@@ -103,5 +108,64 @@ describe('normalizeDomainPath', () => {
 
   it('leaves an app without a domain', () => {
     expect(normalizeDomainPath({ platform: 'frontend', type: 'app' })).toBeUndefined();
+  });
+});
+
+describe('finding the projects of a domain', () => {
+  function createDomainTreeFixture() {
+    const tree = createTreeWithEmptyWorkspace();
+    const add = (name: string, tags: string[]) =>
+      addProjectConfiguration(tree, name, { root: `libs/${name}`, tags });
+
+    add('billing-api', ['type:api', 'domain:billing']);
+    add('billing-ui', ['type:ui', 'domain:billing']);
+    add('billing-checkout-api', ['type:api', 'domain:billing-checkout']);
+    add('shared-utils', ['type:utils']);
+
+    return tree;
+  }
+
+  const names = (projects: { name?: string }[]) => projects.map(({ name }) => name).sort();
+
+  it('lists every project of the domain', () => {
+    const projects = findProjectsBelongingToDomain(createDomainTreeFixture(), 'billing');
+
+    expect(names(projects)).toEqual(['billing-api', 'billing-ui']);
+  });
+
+  it('matches a subdomain path', () => {
+    const projects = findProjectsBelongingToDomain(createDomainTreeFixture(), 'billing/checkout');
+
+    expect(names(projects)).toEqual(['billing-checkout-api']);
+  });
+
+  it('keeps only the projects of the given type', () => {
+    const projects = findDomainProjectsOfType(createDomainTreeFixture(), 'billing', 'api');
+
+    expect(names(projects)).toEqual(['billing-api']);
+  });
+
+  it('lists nothing for a domain with no projects', () => {
+    expect(findDomainProjectsOfType(createDomainTreeFixture(), 'catalog', 'api')).toEqual([]);
+  });
+});
+
+describe('getProjectDomain', () => {
+  const tagged = { name: 'billing-api', root: 'libs/x', tags: ['type:api', 'domain:billing'] };
+  const untagged = { name: 'shared-utils', root: 'libs/x', tags: ['type:utils'] };
+
+  it("returns the value of the project's domain tag", () => {
+    expect(getProjectDomain(tagged)).toBe('billing');
+    expect(getProjectDomain(tagged, { assert: true })).toBe('billing');
+  });
+
+  it('returns nothing for a project with no domain', () => {
+    expect(getProjectDomain(untagged)).toBeUndefined();
+  });
+
+  it('throws for a project with no domain when asked to assert one', () => {
+    expect(() => getProjectDomain(untagged, { assert: true })).toThrow(
+      'Expected project "shared-utils" to be assigned to a domain'
+    );
   });
 });

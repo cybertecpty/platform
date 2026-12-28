@@ -2,14 +2,14 @@ import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import { getProjects, joinPathFragments, type ProjectConfiguration, type Tree } from '@nx/devkit';
 import { assertValidPathSegment } from './path-segments';
 import { normalizeDomainPath } from './project-domains';
-import { getProjectPlatforms } from './project-platforms';
+import { assertProjectIsOfPlatform, getProjectPlatforms } from './project-platforms';
 import {
   hasProjectTag,
   projectTag,
   projectTagValues,
   type ProjectConfigTagsProp
 } from './project-tags';
-import { isProjectOfType } from './project-types';
+import { assertProjectIsOfType, isProjectOfType } from './project-types';
 
 /**
  * The `app:` value of a product-domain lib under `libs/`, which any app may use (ADR 0004,
@@ -29,7 +29,7 @@ export function appTag(app: string): string {
 
 /**
  * Throws unless the app folder named by `options.app` (the app that owns a lib, ADR 0023) holds a
- * `type:app` project on a platform the lib can serve: the lib's own, or the lib is `platform:shared`.
+ * `type:app` project on a platform the lib can serve: the lib's own platform, or the lib is `platform:shared`.
  * `app` is the folder `apps/<app>`, not a project name, so an app with an Angular `core` and a .NET
  * `api` project accepts libs of either platform. A no-op without `options.app`.
  *
@@ -57,6 +57,11 @@ export function assertAppCanOwnLib(tree: Tree, options: NxProjectOptions): void 
       `A \`platform:${platform}\` lib cannot belong to \`${app}\`, a \`platform:${[...new Set(appPlatforms)].join('`/`platform:')}\` app.`
     );
   }
+}
+
+export function assertProjectIsBackendApp(project: ProjectConfiguration): void {
+  assertProjectIsOfType(project, ['app']);
+  assertProjectIsOfPlatform(project, 'backend');
 }
 
 /**

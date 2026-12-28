@@ -1,4 +1,5 @@
 import {
+  assertProjectIsOfPlatform,
   getProjectPlatforms,
   hasPlatformTag,
   isBackendProject,
@@ -56,4 +57,18 @@ describe('getProjectPlatforms', () => {
       expect(getProjectPlatforms({ root: 'libs/x', tags })).toEqual([]);
     }
   );
+});
+
+describe('assertProjectIsOfPlatform', () => {
+  const project = { name: 'billing-ui', root: 'libs/x', tags: ['platform:frontend'] };
+
+  it("accepts the project's platform", () => {
+    expect(() => assertProjectIsOfPlatform(project, 'frontend')).not.toThrow();
+  });
+
+  it('names the project and the platform it was expected to have', () => {
+    expect(() => assertProjectIsOfPlatform(project, 'backend')).toThrow(
+      'Expected project "billing-ui" to be tagged with platform "backend"'
+    );
+  });
 });

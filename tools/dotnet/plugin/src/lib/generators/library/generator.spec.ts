@@ -234,7 +234,7 @@ describe('dotnetLibGenerator', () => {
 
     it('says when `--host` is not the host the types lib already has', async () => {
       addHost();
-      addTypesLib({ typesgen: { dependsOn: ['shop-api:build'] } });
+      addTypesLib({ 'dto-types': { dependsOn: ['shop-api:build'] } });
       const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 
       const callback = await run({ group: 'wishlist', host: 'other-api' });
@@ -245,7 +245,7 @@ describe('dotnetLibGenerator', () => {
 
     it('connects a further api lib to the existing types lib and its host', async () => {
       addHost();
-      addTypesLib({ typesgen: { dependsOn: ['shop-api:build'] } });
+      addTypesLib({ 'dto-types': { dependsOn: ['shop-api:build'] } });
       const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 
       const callback = await run({ group: 'wishlist' });
@@ -271,14 +271,14 @@ describe('dotnetLibGenerator', () => {
       expect(info).not.toHaveBeenCalledWith(expect.stringContaining('AddOpenApi'));
     });
 
-    it('prints the host steps for a types lib with no `typesgen` target', async () => {
+    it('prints the host steps for a types lib with no `dto-types` target', async () => {
       addTypesLib();
       const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 
       const callback = await run({ group: 'wishlist' });
       await callback();
 
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('has no `typesgen` target'));
+      expect(info).toHaveBeenCalledWith(expect.stringContaining('has no `dto-types` target'));
     });
   });
 

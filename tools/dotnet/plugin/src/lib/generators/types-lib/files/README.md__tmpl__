@@ -1,6 +1,11 @@
 # <%= name %>
 
-TypeScript types for the `<%= domainName %>` part of the backend API (ADR 0017).
+TypeScript types for the `<%= domainName %>` domain. It holds types only, with no runtime code.
+
+## Generated API types
+
+The types in `src/lib/generated/` come from the `<%= domainName %>` OpenAPI document of `<%= host %>`
+(ADR 0017). They are not committed or hand-edited: change the C# and regenerate.
 
 ```ts
 import type { components } from '<%- importPath %>';
@@ -8,12 +13,9 @@ import type { components } from '<%- importPath %>';
 type Schemas = components['schemas'];
 ```
 
-The types in `src/lib/generated/` come from the `<%= domainName %>` OpenAPI document of `<%= host %>`.
-They are not committed or hand-edited: change the C# and regenerate.
-
 ```bash
-pnpm exec nx typesgen <%= name %>
+pnpm exec nx dto-types <%= name %>
 ```
 
-Frontend tasks that depend on this lib run it automatically. A running `serve` does not pick up a
+Tasks that depend on this lib run it automatically. A running `serve` does not pick up a
 later C# change.

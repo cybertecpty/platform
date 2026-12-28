@@ -3,7 +3,7 @@
   "cli": "nx",
   "$id": "TypesLibGenerator",
   "title": "Create a Generated Types Library",
-  "description": "Create a `type:types` lib for a domain whose TypeScript types `typesgen` generates from the host app's OpenAPI document (ADR 0017).",
+  "description": "Create a `type:types` lib for a domain whose TypeScript types `dto-types` generates from the host app's OpenAPI document (ADR 0017).",
   "type": "object",
   "examples": [
     {

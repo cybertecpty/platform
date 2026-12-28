@@ -1,7 +1,8 @@
-import type { NxProjectOptions } from '@cybertecpty/nx-types';
-import type { ProjectConfiguration } from '@nx/devkit';
+import type { NxProjectOptions, NxProjectType } from '@cybertecpty/nx-types';
+import { getProjects, type ProjectConfiguration, type Tree } from '@nx/devkit';
 import { splitValidatedPath } from './path-segments';
-import { hasProjectTag, projectTag } from './project-tags';
+import { hasProjectTag, projectTag, projectTagValues } from './project-tags';
+import { isProjectOfType } from './project-types';
 
 export const DOMAIN_TAG_KEY = 'domain';
 
@@ -20,6 +21,44 @@ export function domainPathToName(path: string): string {
 
 export function domainTag(domainName: string): string {
   return projectTag(DOMAIN_TAG_KEY, domainName);
+}
+
+export function findDomainProjectsOfType(
+  tree: Tree,
+  domain: string,
+  type: NxProjectType
+): ProjectConfiguration[] {
+  return findProjectsBelongingToDomain(tree, domain).filter(project =>
+    isProjectOfType(project, type)
+  );
+}
+
+export function findProjectsBelongingToDomain(tree: Tree, domain: string): ProjectConfiguration[] {
+  return [...getProjects(tree)].reduce<ProjectConfiguration[]>(
+    (projects, [, project]) =>
+      doesProjectBelongToDomain(project, domain) ? [...projects, project] : projects,
+    []
+  );
+}
+
+export function getProjectDomain(project: ProjectConfiguration): string | undefined;
+export function getProjectDomain(
+  project: ProjectConfiguration,
+  options: { assert: boolean }
+): string;
+export function getProjectDomain(
+  project: ProjectConfiguration,
+  options?: { assert: boolean }
+): string | undefined {
+  const domain = projectTagValues(project, 'domain')[0];
+
+  if (!domain && options?.assert) {
+    throw new Error(
+      `Expected project "${project.name}" to be assigned to a domain, but found none.`
+    );
+  }
+
+  return domain;
 }
 
 /**
