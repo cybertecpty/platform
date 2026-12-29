@@ -34,6 +34,9 @@ import type { JsLibGeneratorOptions } from './schema';
  * `libs`, and is tagged `app:<app>`. The app must exist, be a `type:app` project and share the
  * lib's platform (or the lib is `platform:shared`).
  *
+ * A `type:types` lib starts with no code of its own: upstream's sample source and spec and the
+ * Vitest config are removed and `src/index.ts` exports nothing. It keeps its `typecheck` target.
+ *
  * Backend library types (`api`, `services`, `infra`) are rejected: the backend is .NET
  * (ADR 0017), and those libraries are created with `dotnet new`, not this generator.
  *
@@ -123,6 +126,10 @@ export async function jsLibGenerator(
     removeTsConfigTypes(tree, tsConfigLibPath, ['node']);
   }
 
+  if (options.type === 'types') {
+    removeSampleAndTestScaffold(tree, root, name);
+  }
+
   if (!options.skipFormat) {
     await formatFiles(tree);
   }
@@ -163,6 +170,14 @@ function assertNotFrontendFrameworkLib(
       `A \`platform:frontend\` \`${type}\` library is an Angular library — use \`nx g @cybertecpty/angular-plugin:ng-lib\` instead.`
     );
   }
+}
+
+/** Empties a new types lib: no sample code to delete later, and no tests to run. */
+function removeSampleAndTestScaffold(tree: Tree, root: string, name: string): void {
+  tree.delete(joinPathFragments(root, 'src/lib', `${name}.ts`));
+  tree.delete(joinPathFragments(root, 'src/lib', `${name}.spec.ts`));
+  tree.delete(joinPathFragments(root, 'vitest.config.mts'));
+  tree.write(joinPathFragments(root, 'src/index.ts'), 'export {};\n');
 }
 
 export default jsLibGenerator;
