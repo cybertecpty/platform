@@ -417,6 +417,46 @@ The folder as a plain path. `import.meta.url` is a `file://` URL that needs conv
 
 </details>
 
+### Flattening a path into one key
+
+When you join the parts of a path into a single string, such as a map key or a label, pick a separator
+that no part can contain. Otherwise two different paths can give the same key, and nothing reports it:
+their entries are merged or overwrite each other.
+
+```ts
+const hyphenKey = (parts: string[]) => parts.join('-');
+
+hyphenKey(['home', 'office']); // 'home-office'
+hyphenKey(['home-office']); // 'home-office', the same key
+
+const slashKey = (parts: string[]) => parts.join('/');
+
+slashKey(['home', 'office']); // 'home/office'
+slashKey(['home-office']); // 'home-office'
+```
+
+- **The separator is only safe if the parts are checked.** Reject a part that contains it, where the
+  value enters.
+- **Display names can differ from keys.** A hyphenated name may still be wanted for a file name; keep
+  it apart from the key you compare.
+
+**Check yourself**
+
+<details>
+<summary>Why can <code>parts.join('-')</code> give two different paths the same key?</summary>
+
+A part may itself contain a hyphen, so the string no longer shows where one part ends and the next
+begins.
+
+</details>
+
+<details>
+<summary>What makes <code>/</code> a safe separator here?</summary>
+
+No part is allowed to contain it. The safety comes from that rule, not from the character.
+
+</details>
+
 ## Linting
 
 ### A new `files` glob in ESLint flat config brings in a new file type
