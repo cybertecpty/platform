@@ -2,6 +2,7 @@ import { jsLibGenerator } from '@cybertecpty/js-plugin';
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
   assertAppCanOwnLib,
+  assertGroupOnlyInSharedDomain,
   assertSubdomainHasConstraint,
   domainPathToName,
   getOwningApp,
@@ -56,6 +57,7 @@ export async function dotnetLibGenerator(
   };
 
   assertAppCanOwnLib(tree, projectOptions);
+  assertGroupOnlyInSharedDomain(projectOptions);
   assertSubdomainHasConstraint(options.domain);
 
   const name = projectNameFromOpts(projectOptions);

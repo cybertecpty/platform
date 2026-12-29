@@ -683,7 +683,7 @@ For the family rule:
 ### Decision
 
 - **`--group` is accepted only in the `shared` domain** (and by `tools/` projects, which have no
-  domain). `projectDirFromOpts` rejects it elsewhere and suggests `--domain=<domain>/<group>`. This
+  domain). `ts-lib`, `ng-lib` and `dotnet-lib` reject it elsewhere (`assertGroupOnlyInSharedDomain`) and suggest `--domain=<domain>/<group>`. This
   replaces the base ADR's group guidance for product domains, including "supply `--group` on the
   very first lib" and the grouped product-domain examples.
 - **A domain family is listed in `DEP_CONSTRAINTS`** with

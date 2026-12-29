@@ -2,6 +2,7 @@ import { NxProjectOptions } from '@cybertecpty/nx-types';
 import { logger } from '@nx/devkit';
 import { MockInstance } from 'vitest';
 import {
+  assertGroupOnlyInSharedDomain,
   determineTopLevelProjectDir,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
@@ -301,21 +302,27 @@ describe('project-options', () => {
     });
   });
 
-  describe('a group outside the `shared` domain', () => {
+  describe('assertGroupOnlyInSharedDomain', () => {
     it.each([
       ['billing', 'cart', '--domain=billing/cart'],
       ['billing/checkout', 'format/currency', '--domain=billing/checkout/format/currency'],
       ['shared/angular', 'logging', '--domain=shared --group=angular/logging']
-    ])('is rejected for %s, suggesting a subdomain', (domain, group, suggestion) => {
+    ])('rejects a group in %s, suggesting what to use', (domain, group, suggestion) => {
       expect(() =>
-        projectDirFromOpts({ domain, group, platform: 'shared', type: 'utils' })
+        assertGroupOnlyInSharedDomain({ domain, group, platform: 'shared', type: 'utils' })
       ).toThrow(`\`--group\` is only allowed in the \`shared\` domain. Use \`${suggestion}\``);
     });
 
-    it('is allowed when the domain is omitted, which means `shared`', () => {
-      expect(projectDirFromOpts({ group: 'git', platform: 'shared', type: 'utils' })).toBe(
-        'libs/git/utils'
-      );
+    it.each<[string, NxProjectOptions]>([
+      [
+        'the `shared` domain',
+        { domain: 'shared', group: 'git', platform: 'shared', type: 'utils' }
+      ],
+      ['an omitted domain', { group: 'git', platform: 'shared', type: 'utils' }],
+      ['a `tools` project', { group: 'nx', platform: 'tools', type: 'plugin' }],
+      ['no group', { domain: 'billing', platform: 'shared', type: 'utils' }]
+    ])('allows %s', (_case, options) => {
+      expect(() => assertGroupOnlyInSharedDomain(options)).not.toThrow();
     });
   });
 

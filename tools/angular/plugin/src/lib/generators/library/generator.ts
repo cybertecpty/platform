@@ -2,6 +2,7 @@ import {
   addTsConfigTypes,
   addTypecheckTarget,
   assertAppCanOwnLib,
+  assertGroupOnlyInSharedDomain,
   assertSubdomainHasConstraint,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
@@ -51,6 +52,8 @@ export async function ngLibGenerator(
   tree: Tree,
   rawOptions: NgLibGeneratorOptions
 ): Promise<GeneratorCallback> {
+  assertGroupOnlyInSharedDomain({ ...rawOptions, platform: 'frontend' });
+
   const options = normalizeOptions(tree, rawOptions);
   const { name, type, unitTestRunner } = options;
 
