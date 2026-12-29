@@ -15,7 +15,7 @@
     "project": {
       "type": "string",
       "description": "The name of the types lib project.",
-      "x-prompt": "Which types lib would you like to configure for automatic DTO types generator?"
+      "x-prompt": "Which types lib would you like to configure for automatic DTO types generation?"
     },
     "host": {
       "type": "string",
