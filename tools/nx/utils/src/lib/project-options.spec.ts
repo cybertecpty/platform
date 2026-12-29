@@ -411,7 +411,7 @@ describe('project-options', () => {
       ).toThrow('`app` cannot be set for the `shared` domain');
     });
 
-    it('compounds a multi-segment (subdomain) domain into a single hyphenated domain tag', () => {
+    it('compounds a multi-segment (subdomain) domain into one domain tag that keeps the `/`', () => {
       const options: NxProjectOptions = {
         name: 'checkout',
         type: 'services',
@@ -421,7 +421,7 @@ describe('project-options', () => {
 
       expect(projectTagsFromOptions(options)).toEqual([
         'app:any',
-        'domain:billing-checkout',
+        'domain:billing/checkout',
         'platform:backend',
         'type:services'
       ]);

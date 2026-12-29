@@ -4,6 +4,7 @@ import {
   addProjectTarget,
   assertProjectIsBackendApp,
   assertProjectIsOfType,
+  domainPathToName,
   findDomainProjectsOfType,
   getProjectDomain
 } from '@cybertecpty/nx-utils';
@@ -40,11 +41,14 @@ export async function dtoTypesGenerator(
   assertProjectIsOfType(libConfig, ['types']);
   const libDomain = getProjectDomain(libConfig, { assert: true });
 
+  // The tag keeps a subdomain's `/`; the document and the generated file take the hyphenated name.
+  const domainName = domainPathToName(libDomain);
+
   const hostConfig = readProjectConfiguration(tree, host);
   assertProjectIsBackendApp(hostConfig);
 
   const hostRoot = hostConfig.root;
-  const hostDocument = projectOpenApiDocument(tree, hostConfig, libDomain);
+  const hostDocument = projectOpenApiDocument(tree, hostConfig, domainName);
 
   libConfig = addProjectImplicitDependencies(
     libConfig,
@@ -61,7 +65,7 @@ export async function dtoTypesGenerator(
       `{workspaceRoot}/${hostRoot}/*.csproj`
     ],
     options: {
-      command: `openapi-typescript ${hostRoot}/obj/${hostDocument} --output {projectRoot}/src/lib/generated/${libDomain}.ts --redocly redocly.yaml`
+      command: `openapi-typescript ${hostRoot}/obj/${hostDocument} --output {projectRoot}/src/lib/generated/${domainName}.ts --redocly redocly.yaml`
     }
   });
 
@@ -70,7 +74,7 @@ export async function dtoTypesGenerator(
   addBarrelExport(
     tree,
     joinPathFragments(libConfig.root, 'src/index.ts'),
-    `export type * from './lib/generated/${libDomain}';`
+    `export type * from './lib/generated/${domainName}';`
   );
 
   if (!rawOptions.skipFormat) {

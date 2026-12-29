@@ -39,7 +39,7 @@ pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib {type} --domain={domain} [--grou
 # libs/gaming-collection/api, project gaming-collection-api, assembly GamingCollectionApi
 pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib api --domain=gaming-collection
 
-# libs/billing/checkout/services, tagged app:any and domain:billing-checkout
+# libs/billing/checkout/services, tagged app:any and domain:billing/checkout
 pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout
 
 # apps/gamers-source/gaming-collection/services, tagged app:gamers-source

@@ -168,7 +168,8 @@ with `nx show project <project-name>` or the Nx graph when it isn't obvious from
 
 ### Subdomains: tag semantics
 
-_The glob row below is superseded by the 2026-12-29 amendment below._
+_The glob row below is superseded by the first 2026-12-29 amendment below, and the hyphenated tag
+form by the second._
 
 A subdomain **is** part of the `domain:` axis, not cosmetic grouping — that distinction
 is what separates it from `<group>`. It gets a compound, flattened tag:
@@ -234,6 +235,7 @@ a `domain:` tag, so they need no `workspaceDomains` entry.
 - Adds compound subdomain tags (`domain:<domain>-<subdomain>`) and family-scoped glob
   constraint rows as a supported shape of the `domain:` axis, alongside the existing
   flat `domain:<product>` form.
+  _Both the hyphenated tag form and the glob rows are superseded by the 2026-12-29 amendments below._
 
 ## Consequences
 
@@ -456,6 +458,7 @@ _The family-scoped rows below are superseded by the 2026-12-29 amendment below._
   equals the `domain:` value are the domain path, the remainder is `group`. Generators
   never need to parse a path for a project that does not exist yet — they take
   `--domain` / `--subdomain` explicitly.
+  _The hyphenated tag form this relies on is superseded by the second 2026-12-29 amendment below._
 - **Keep ADR 0004's "a new domain needs its own ADR" gate, and enforce it separately.**
   Generating constraints from tags means a mistyped tag (`domain:biling`) would silently
   become a new domain with its own row. A conformance check in the shape of `audit-drift`
@@ -700,6 +703,7 @@ For the family rule:
 - **`ts-lib`, `ng-lib` and `dotnet-lib` reject a subdomain that has no row.** Without one, nothing on
   the `domain:` axis restricts its libs, and lint passes. They also reject one whose tag is another
   domain's (`gaming/collection` beside `gaming-collection`).
+  _That second case cannot arise since the amendment below._
 - **`shared` has no subdomains.** No row suits one: the `domain:shared` row would still apply to the
   `shared` domain, and no other domain could import the subdomain. Use a group.
 
@@ -709,3 +713,29 @@ For the family rule:
 - Code that combines sibling subdomains sits in one app, so another app cannot reuse it.
 - A new subdomain needs a hand edit of `dep-constraints-const.mts` before it can be generated.
 - A subdomain added by hand, without a generator, is still unrestricted until its row exists.
+
+## Amendment (2026-12-29): a subdomain's tag keeps the `/`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #552
+
+A subdomain's tag joined its path with a hyphen, which domain names also use. `billing/checkout`
+and a domain named `billing-checkout` both got `domain:billing-checkout`, so they shared one
+boundary and nothing reported it.
+
+### Decision
+
+- **The `domain:` tag is the domain path as written**, such as `domain:billing/checkout`. A domain
+  without subdomains is tagged as before. `domainFamilyRows` writes the same form. No subdomain
+  existed, so no project was retagged.
+- **Names stay hyphenated:** project names, import paths, OpenAPI document names and generated types
+  file names. `dto-types` reads the tag and hyphenates it for the last two.
+
+### Consequences
+
+- The two spellings have separate boundary rows, and looking up one domain's projects no longer
+  finds the other's.
+- The hyphenated names can still be the same for two domains spelled alike.
+- A tag now tells a subdomain from a longer domain name. Family rows are still listed by hand, as
+  the amendment above decided.

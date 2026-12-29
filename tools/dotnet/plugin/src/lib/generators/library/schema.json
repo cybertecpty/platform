@@ -12,7 +12,7 @@
     },
     {
       "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout",
-      "description": "Generates `billing-checkout-services` at `libs/billing/checkout/services`, tagged `app:any` and `domain:billing-checkout`."
+      "description": "Generates `billing-checkout-services` at `libs/billing/checkout/services`, tagged `app:any` and `domain:billing/checkout`."
     },
     {
       "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=gaming-collection --app=gamers-source",

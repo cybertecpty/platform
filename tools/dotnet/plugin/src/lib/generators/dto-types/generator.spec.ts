@@ -109,6 +109,38 @@ describe('dtoTypesGenerator', () => {
     });
   });
 
+  describe("a subdomain's types lib", () => {
+    const project = 'billing-checkout-types';
+
+    beforeEach(() => {
+      add(project, 'libs/billing/checkout/types', ['type:types', 'domain:billing/checkout']);
+      addApiLib('billing-checkout-api', 'billing/checkout');
+      addApiLib('hyphenated-api', 'billing-checkout');
+    });
+
+    const subdomainLib = () => readProjectConfiguration(tree, project);
+
+    it('names the document, the generated file and its export with a hyphen', async () => {
+      await run({ project });
+
+      expect(subdomainLib().targets?.['dto-types'].options.command).toBe(
+        'openapi-typescript apps/shop/api/obj/ShopApi_billing-checkout.json --output {projectRoot}/src/lib/generated/billing-checkout.ts --redocly redocly.yaml'
+      );
+      expect(tree.read('libs/billing/checkout/types/src/index.ts', 'utf-8')).toContain(
+        "export type * from './lib/generated/billing-checkout';"
+      );
+    });
+
+    it("depends on the subdomain's api libs only", async () => {
+      await run({ project });
+
+      expect(subdomainLib().implicitDependencies).toEqual([
+        'billing-checkout-api',
+        'dotnet-api-utils'
+      ]);
+    });
+  });
+
   it('rejects a project that is not a types lib', async () => {
     await expect(run({ project: 'billing-api' })).rejects.toThrow();
   });

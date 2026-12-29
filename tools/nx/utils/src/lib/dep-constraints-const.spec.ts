@@ -89,7 +89,9 @@ describe('dep-constraints-const', () => {
   describe('a domain family', () => {
     const constraints = [
       ...DEP_CONSTRAINTS,
-      ...domainFamilyRows('billing', 'checkout', 'checkout/express', 'invoices')
+      ...domainFamilyRows('billing', 'checkout', 'checkout/express', 'invoices'),
+      // An unrelated domain, spelled like the `billing/checkout` subdomain.
+      ...domainFamilyRows('billing-checkout')
     ];
     const createLib = (domain: string) =>
       createProjectNodeFixture({
@@ -100,11 +102,11 @@ describe('dep-constraints-const', () => {
       checkDepConstraints(createLib(source), createLib(target), constraints);
 
     it.each([
-      ['billing-checkout', 'billing'],
-      ['billing-checkout-express', 'billing-checkout'],
-      ['billing-checkout-express', 'billing'],
-      ['billing-checkout', 'billing-checkout'],
-      ['billing-checkout', 'shared']
+      ['billing/checkout', 'billing'],
+      ['billing/checkout/express', 'billing/checkout'],
+      ['billing/checkout/express', 'billing'],
+      ['billing/checkout', 'billing/checkout'],
+      ['billing/checkout', 'shared']
     ])('lets %s depend on %s', (source, target) => {
       expect(check(source, target)).toEqual([]);
     });
@@ -117,11 +119,14 @@ describe('dep-constraints-const', () => {
 
     // `billing-reports` shares the prefix but is not listed, so it is a domain of its own.
     it.each([
-      ['billing', 'billing-checkout'],
-      ['billing-checkout', 'billing-checkout-express'],
-      ['billing-checkout', 'billing-invoices'],
-      ['billing-checkout', 'gaming-collection'],
-      ['billing-checkout', 'billing-reports']
+      ['billing', 'billing/checkout'],
+      ['billing/checkout', 'billing/checkout/express'],
+      ['billing/checkout', 'billing/invoices'],
+      ['billing/checkout', 'billing-checkout'],
+      ['billing-checkout', 'billing/checkout'],
+      ['billing-checkout', 'billing'],
+      ['billing/checkout', 'gaming-collection'],
+      ['billing/checkout', 'billing-reports']
     ])('stops %s depending on %s', (source, target) => {
       expect(check(source, target)).toEqual([
         expect.stringContaining(`tagged with "domain:${source}" can only`)

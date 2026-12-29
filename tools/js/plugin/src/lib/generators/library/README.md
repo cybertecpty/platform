@@ -90,7 +90,7 @@ pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=shared --platform=shared 
 # libs/shared/format/currency/utils, named format-currency-utils, tagged domain:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=shared --platform=shared --group=format/currency
 
-# libs/billing/checkout/types, tagged app:any, domain:billing-checkout, platform:shared
+# libs/billing/checkout/types, tagged app:any, domain:billing/checkout, platform:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib types --domain=billing/checkout --platform=shared
 
 # tools/nx/testing, named nx-testing, tagged platform:tools,type:testing — no --domain
