@@ -2,6 +2,7 @@ import { createProjectNodeFixture } from '@cybertecpty/nx-testing';
 import type { DependencyConstraint } from '@cybertecpty/nx-types';
 import type { ProjectGraphProjectNode } from '@nx/devkit';
 import {
+  assertSubdomainHasConstraint,
   checkBannedTagsViolations,
   checkDepConstraints,
   checkExpectedTagsViolations,
@@ -49,6 +50,28 @@ const prefixWithEdge = (
 ): string => `${source.name} -> ${target.name}: ${message}`;
 
 describe('dep-constraints', () => {
+  describe('assertSubdomainHasConstraint', () => {
+    const constraints: DependencyConstraint[] = [
+      { sourceTag: 'domain:billing-checkout', onlyDependOnLibsWithTags: ['domain:shared'] }
+    ];
+
+    it.each(['billing', 'billing/checkout'])('accepts %s', domain => {
+      expect(() => assertSubdomainHasConstraint(domain, constraints)).not.toThrow();
+    });
+
+    it('rejects a subdomain with no row, saying which row to add', () => {
+      expect(() => assertSubdomainHasConstraint('billing/invoices', constraints)).toThrow(
+        "`...domainFamilyRows('billing', 'invoices')`"
+      );
+    });
+
+    it('checks the workspace rows by default', () => {
+      expect(() => assertSubdomainHasConstraint('gaming-collection/wishlist')).toThrow(
+        'domain:gaming-collection-wishlist'
+      );
+    });
+  });
+
   describe('checkDepConstraints', () => {
     const constraints = [
       API_CONSTRAINT_FIXTURE,

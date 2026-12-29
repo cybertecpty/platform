@@ -1,4 +1,5 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
+import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import { libraryGenerator as nxAngularLibraryGenerator } from '@nx/angular/generators';
 import type { Tree } from '@nx/devkit';
@@ -139,6 +140,7 @@ describe('ngLibGenerator', () => {
 
   describe('project-option normalization', () => {
     it('derives the name, directory and tags from a subdomain', async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { type: 'ui', domain: 'billing/checkout' });
 
       expect(forwardedOptions()).toMatchObject({
@@ -146,6 +148,13 @@ describe('ngLibGenerator', () => {
         directory: 'libs/billing/checkout/ui',
         tags: 'app:any,domain:billing-checkout,platform:frontend,type:ui'
       });
+    });
+
+    it('rejects a subdomain with no boundary row before delegating', async () => {
+      await expect(run(tree, { type: 'ui', domain: 'billing/checkout' })).rejects.toThrow(
+        'has no `domain:billing-checkout` boundary row'
+      );
+      expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
     it('derives the name, directory and tags from a nested group', async () => {
@@ -169,7 +178,7 @@ describe('ngLibGenerator', () => {
     });
 
     it('keeps the workspace-only options away from `@nx/angular:library`', async () => {
-      await run(tree, { type: 'ui', group: 'checkout' });
+      await run(tree, { type: 'ui', domain: 'shared', group: 'checkout' });
 
       expect(forwardedOptions()).not.toHaveProperty('domain');
       expect(forwardedOptions()).not.toHaveProperty('group');
@@ -213,16 +222,16 @@ describe('ngLibGenerator', () => {
     });
 
     it('places the lib under `apps/<app>` and tags it `app:<app>`, keeping the derived name', async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, {
         type: 'feature',
         app: 'cybertec-io',
-        domain: 'billing/checkout',
-        group: 'cart'
+        domain: 'billing/checkout'
       });
 
       expect(forwardedOptions()).toMatchObject({
-        name: 'billing-checkout-cart-feature',
-        directory: 'apps/cybertec-io/billing/checkout/cart/feature',
+        name: 'billing-checkout-feature',
+        directory: 'apps/cybertec-io/billing/checkout/feature',
         tags: 'app:cybertec-io,domain:billing-checkout,platform:frontend,type:feature'
       });
     });
@@ -264,7 +273,8 @@ describe('ngLibGenerator', () => {
     });
 
     it('writes the lib files inside the app', async () => {
-      await run(tree, { type: 'utils', app: 'cybertec-io', group: 'format' });
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
+      await run(tree, { type: 'utils', app: 'cybertec-io', domain: 'billing/format' });
 
       expect(tree.exists('apps/cybertec-io/billing/format/utils/src/lib/billing-format.ts')).toBe(
         true
@@ -481,9 +491,9 @@ describe('ngLibGenerator', () => {
     });
 
     it('includes the group in the `utils` file names', async () => {
-      await run(tree, { type: 'utils', group: 'format' });
+      await run(tree, { type: 'utils', domain: 'shared', group: 'format' });
 
-      expect(tree.exists('libs/billing/format/utils/src/lib/billing-format.ts')).toBe(true);
+      expect(tree.exists('libs/shared/format/utils/src/lib/format.ts')).toBe(true);
     });
 
     it('uses a name the caller sets for the `utils` file names', async () => {
@@ -517,11 +527,11 @@ describe('ngLibGenerator', () => {
     });
 
     it('names the `utils` spec after the topic of the file', async () => {
-      await run(tree, { type: 'utils', group: 'format' });
+      await run(tree, { type: 'utils', domain: 'shared', group: 'format' });
 
-      expect(
-        tree.read('libs/billing/format/utils/src/lib/billing-format.spec.ts', 'utf-8')
-      ).toContain("describe('billingFormat'");
+      expect(tree.read('libs/shared/format/utils/src/lib/format.spec.ts', 'utf-8')).toContain(
+        "describe('format'"
+      );
     });
   });
 
@@ -679,11 +689,11 @@ describe('ngLibGenerator', () => {
     });
 
     it('includes the group in the routes file name', async () => {
-      await run(tree, { type: 'feature', group: 'checkout' });
+      await run(tree, { type: 'feature', domain: 'shared', group: 'checkout' });
 
-      expect(
-        tree.exists('libs/billing/checkout/feature/src/lib/billing-checkout-feature.routes.ts')
-      ).toBe(true);
+      expect(tree.exists('libs/shared/checkout/feature/src/lib/checkout-feature.routes.ts')).toBe(
+        true
+      );
     });
 
     it('names the routes file of a routed `core` library after it too', async () => {

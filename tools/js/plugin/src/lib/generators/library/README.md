@@ -56,39 +56,39 @@ pnpm nx g @cybertecpty/js-plugin:ts-lib <type> --domain=<domain> [options]
 
 ## Options
 
-| Option               | Type    | Required                | Default  | Notes                                                                                                  |
-| -------------------- | ------- | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| `type`               | string  | yes                     | —        | Positional 0. `testing` \| `types` \| `utils`. `api` \| `services` \| `infra` are rejected (ADR 0017). |
-| `domain`             | string  | yes, except for `tools` | —        | Product domain, optionally with `/`-separated subdomains (e.g. `billing/checkout`).                    |
-| `platform`           | string  | yes                     | —        | `frontend` \| `shared` \| `tools`. `frontend` is rejected for `utils` and `testing` (use `ng-lib`).    |
-| `app`                | string  | no                      | —        | Owning app (ADR 0023): places the library under `apps/<app>/...` and adds an `app:<app>` tag.          |
-| `group`              | string  | no                      | —        | Distinguishes this library from siblings of the same type within its domain. May nest with `/`.        |
-| `name`               | string  | no                      | derived  | Literal project-name override. Does not change where the project lives.                                |
-| `bundler`            | string  | no                      | `none`   | `swc` \| `tsc` \| `rollup` \| `vite` \| `esbuild` \| `none`. Forced to `none` for `testing`.           |
-| `linter`             | string  | no                      | `eslint` | `eslint` \| `none`.                                                                                    |
-| `unitTestRunner`     | string  | no                      | `vitest` | `vitest` \| `none` (ADR 0018 — Vitest only).                                                           |
-| `tags`               | string  | no                      | —        | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags.                           |
-| `publishable`        | boolean | no                      | `false`  |                                                                                                        |
-| `importPath`         | string  | no                      | —        | Required for a publishable library.                                                                    |
-| `useProjectJson`     | boolean | no                      | —        |                                                                                                        |
-| `enableTypedLinting` | boolean | no                      | `false`  | ADR 0006 — off by default for lint performance.                                                        |
-| `skipTsConfig`       | boolean | no                      | `false`  |                                                                                                        |
-| `skipPackageJson`    | boolean | no                      | `false`  |                                                                                                        |
-| `skipTypeCheck`      | boolean | no                      | `false`  |                                                                                                        |
-| `includeBabelRc`     | boolean | no                      | —        |                                                                                                        |
-| `testEnvironment`    | string  | no                      | `node`   | `jsdom` \| `node`.                                                                                     |
-| `strict`             | boolean | no                      | `true`   |                                                                                                        |
-| `minimal`            | boolean | no                      | `false`  | No `README.md` generated for the library itself.                                                       |
-| `skipFormat`         | boolean | no                      | `false`  |                                                                                                        |
+| Option               | Type    | Required                | Default  | Notes                                                                                                                                                                              |
+| -------------------- | ------- | ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`               | string  | yes                     | —        | Positional 0. `testing` \| `types` \| `utils`. `api` \| `services` \| `infra` are rejected (ADR 0017).                                                                             |
+| `domain`             | string  | yes, except for `tools` | —        | Product domain, optionally with `/`-separated subdomains (e.g. `billing/checkout`). A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`).            |
+| `platform`           | string  | yes                     | —        | `frontend` \| `shared` \| `tools`. `frontend` is rejected for `utils` and `testing` (use `ng-lib`).                                                                                |
+| `app`                | string  | no                      | —        | Owning app (ADR 0023): places the library under `apps/<app>/...` and adds an `app:<app>` tag.                                                                                      |
+| `group`              | string  | no                      | —        | Distinguishes this library from siblings of the same type. May nest with `/`. `shared` domain only; divide a product domain into subdomains instead (`--domain=billing/checkout`). |
+| `name`               | string  | no                      | derived  | Literal project-name override. Does not change where the project lives.                                                                                                            |
+| `bundler`            | string  | no                      | `none`   | `swc` \| `tsc` \| `rollup` \| `vite` \| `esbuild` \| `none`. Forced to `none` for `testing`.                                                                                       |
+| `linter`             | string  | no                      | `eslint` | `eslint` \| `none`.                                                                                                                                                                |
+| `unitTestRunner`     | string  | no                      | `vitest` | `vitest` \| `none` (ADR 0018 — Vitest only).                                                                                                                                       |
+| `tags`               | string  | no                      | —        | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags.                                                                                                       |
+| `publishable`        | boolean | no                      | `false`  |                                                                                                                                                                                    |
+| `importPath`         | string  | no                      | —        | Required for a publishable library.                                                                                                                                                |
+| `useProjectJson`     | boolean | no                      | —        |                                                                                                                                                                                    |
+| `enableTypedLinting` | boolean | no                      | `false`  | ADR 0006 — off by default for lint performance.                                                                                                                                    |
+| `skipTsConfig`       | boolean | no                      | `false`  |                                                                                                                                                                                    |
+| `skipPackageJson`    | boolean | no                      | `false`  |                                                                                                                                                                                    |
+| `skipTypeCheck`      | boolean | no                      | `false`  |                                                                                                                                                                                    |
+| `includeBabelRc`     | boolean | no                      | —        |                                                                                                                                                                                    |
+| `testEnvironment`    | string  | no                      | `node`   | `jsdom` \| `node`.                                                                                                                                                                 |
+| `strict`             | boolean | no                      | `true`   |                                                                                                                                                                                    |
+| `minimal`            | boolean | no                      | `false`  | No `README.md` generated for the library itself.                                                                                                                                   |
+| `skipFormat`         | boolean | no                      | `false`  |                                                                                                                                                                                    |
 
 ## Examples
 
 ```bash
-# libs/billing/orchestration/utils, tagged platform:shared
-pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=billing --platform=shared --group=orchestration
+# libs/shared/orchestration/utils, named orchestration-utils, tagged platform:shared
+pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=shared --platform=shared --group=orchestration
 
-# libs/billing/format/currency/utils, named billing-format-currency-utils, tagged app:any and domain:billing
-pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=billing --platform=shared --group=format/currency
+# libs/shared/format/currency/utils, named format-currency-utils, tagged domain:shared
+pnpm nx g @cybertecpty/js-plugin:ts-lib utils --domain=shared --platform=shared --group=format/currency
 
 # libs/billing/checkout/types, tagged app:any, domain:billing-checkout, platform:shared
 pnpm nx g @cybertecpty/js-plugin:ts-lib types --domain=billing/checkout --platform=shared

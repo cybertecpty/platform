@@ -4,7 +4,37 @@ import type {
   SingleSourceTagConstraint
 } from '@cybertecpty/nx-types';
 import type { ProjectGraphProjectNode } from '@nx/devkit';
+import { DEP_CONSTRAINTS } from './dep-constraints-const.mjs';
+import { domainPathToName, domainTag, splitDomainPath } from './project-domains';
 import { hasProjectTag } from './project-tags';
+
+/**
+ * Throws when `domain` names a subdomain that no constraint row has as its source tag. Nothing on
+ * the `domain:` axis would restrict its libs, which the boundary checks would not report. A domain
+ * without subdomains passes.
+ */
+export function assertSubdomainHasConstraint(
+  domain: string,
+  constraints: ReadonlyArray<DependencyConstraint> = DEP_CONSTRAINTS
+): void {
+  const [root, ...subdomains] = splitDomainPath(domain);
+
+  if (subdomains.length === 0) {
+    return;
+  }
+
+  const tag = domainTag(domainPathToName(domain));
+
+  if (constraints.some(row => isSingleSrcTagConstraint(row) && row.sourceTag === tag)) {
+    return;
+  }
+
+  const subdomain = subdomains.join('-');
+
+  throw new Error(
+    `The subdomain \`${domain}\` has no \`${tag}\` boundary row. Add \`...domainFamilyRows('${root}', '${subdomain}')\` to DEP_CONSTRAINTS in tools/nx/utils/src/lib/dep-constraints-const.mts, or add '${subdomain}' to the existing \`${root}\` call.`
+  );
+}
 
 /**
  * Reports each pattern in `bannedTags` that matches one of the target's tags.

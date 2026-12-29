@@ -110,12 +110,14 @@ export function normalizeProjectOptions<T extends NxProjectOptions>(
  * A lib owned by an app (`app`, ADR 0023) gets `apps/<app>/<domain>/...` instead
  * of `libs/<domain>/...`; the rest of the path is unchanged.
  *
- * @throws if `app` is not valid for these options (`assertValidAppOption`).
+ * @throws if `app` is not valid for these options (`assertValidAppOption`), or a library outside
+ * the `shared` domain has a `group` (ADR 0009 amendment, 2026-12-29).
  */
 export function projectDirFromOpts(opts: NxProjectOptions): string {
   const { domain, group, name, type } = opts;
 
   assertValidAppOption(opts);
+  assertGroupOnlyInSharedDomain(opts);
 
   const topLevelDir = determineTopLevelProjectDir(opts);
 
@@ -168,4 +170,22 @@ export function projectTagsFromOptions(options: NxProjectOptions): string[] {
     projectTag('type', type),
     ...(domainPath ? [domainTag(domainPathToName(domainPath))] : [])
   ]);
+}
+
+/**
+ * A group carries no tag, so in a product domain it would divide libs without isolating them:
+ * a subdomain does that (ADR 0009 amendment, 2026-12-29). `tools` and app projects have no domain
+ * to divide.
+ */
+function assertGroupOnlyInSharedDomain(options: NxProjectOptions): void {
+  const { group, type } = options;
+  const domainPath = normalizeDomainPath(options);
+
+  if (!group || type === 'app' || !domainPath || domainPath === 'shared') {
+    return;
+  }
+
+  throw new Error(
+    `\`--group\` is only allowed in the \`shared\` domain. Use \`--domain=${domainPath}/${group}\` to divide \`${domainPath}\` into a subdomain.`
+  );
 }

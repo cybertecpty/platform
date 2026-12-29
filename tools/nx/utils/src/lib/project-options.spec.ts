@@ -197,16 +197,15 @@ describe('project-options', () => {
       ).toBe('libs/shared/design-system/ui');
     });
 
-    it('places a lib owned by an app under apps/<app>/<domain>/<group>/<type>', () => {
+    it('places a lib owned by an app under apps/<app>/<domain>/<type>', () => {
       expect(
         projectDirFromOpts({
           app: 'cybertec-io',
           domain: 'billing/checkout',
-          group: 'cart',
           platform: 'frontend',
           type: 'feature'
         })
-      ).toBe('apps/cybertec-io/billing/checkout/cart/feature');
+      ).toBe('apps/cybertec-io/billing/checkout/feature');
     });
 
     it('keeps the directory when `name` overrides the name of a lib owned by an app', () => {
@@ -297,8 +296,26 @@ describe('project-options', () => {
 
     it.each(['/foo', 'foo/', 'foo//bar', 'foo/Bar'])('rejects the malformed group "%s"', group => {
       expect(() =>
-        projectDirFromOpts({ domain: 'billing', group, platform: 'backend', type: 'services' })
+        projectDirFromOpts({ domain: 'shared', group, platform: 'backend', type: 'services' })
       ).toThrow('`group` segment');
+    });
+  });
+
+  describe('a group outside the `shared` domain', () => {
+    it.each([
+      ['billing', 'cart', '--domain=billing/cart'],
+      ['billing/checkout', 'format/currency', '--domain=billing/checkout/format/currency'],
+      ['shared/angular', 'logging', '--domain=shared/angular/logging']
+    ])('is rejected for %s, suggesting a subdomain', (domain, group, suggestion) => {
+      expect(() =>
+        projectDirFromOpts({ domain, group, platform: 'shared', type: 'utils' })
+      ).toThrow(`\`--group\` is only allowed in the \`shared\` domain. Use \`${suggestion}\``);
+    });
+
+    it('is allowed when the domain is omitted, which means `shared`', () => {
+      expect(projectDirFromOpts({ group: 'git', platform: 'shared', type: 'utils' })).toBe(
+        'libs/git/utils'
+      );
     });
   });
 

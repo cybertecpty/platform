@@ -1,6 +1,6 @@
 import { createProjectNodeFixture } from '@cybertecpty/nx-testing';
 import { checkDepConstraints, isSingleSrcTagConstraint } from './dep-constraints';
-import { DEP_CONSTRAINTS } from './dep-constraints-const.mjs';
+import { DEP_CONSTRAINTS, domainFamilyRows } from './dep-constraints-const.mjs';
 
 const ANGULAR_HTTP_ENTRY_POINT = '@angular/common/http';
 
@@ -84,6 +84,33 @@ describe('dep-constraints-const', () => {
         expect.stringContaining('tagged with "app:any" can only depend')
       ]);
     });
+  });
+
+  describe('a domain family', () => {
+    const constraints = [...DEP_CONSTRAINTS, ...domainFamilyRows('billing', 'checkout')];
+    const createLib = (domain: string) =>
+      createProjectNodeFixture({
+        name: `${domain}-types`,
+        tags: ['app:any', `domain:${domain}`, 'platform:shared', 'type:types']
+      });
+
+    it.each([
+      ['billing', 'billing-checkout'],
+      ['billing-checkout', 'billing'],
+      ['billing-checkout', 'shared']
+    ])('lets %s depend on %s', (source, target) => {
+      expect(checkDepConstraints(createLib(source), createLib(target), constraints)).toEqual([]);
+    });
+
+    // `billing-reports` shares the prefix but is not listed, so it is a domain of its own.
+    it.each(['gaming-collection', 'billing-reports'])(
+      'stops a subdomain depending on the unrelated %s',
+      target => {
+        expect(
+          checkDepConstraints(createLib('billing-checkout'), createLib(target), constraints)
+        ).toEqual([expect.stringContaining('tagged with "domain:billing-checkout" can only')]);
+      }
+    );
   });
 
   describe('the Angular HTTP entry point ban', () => {

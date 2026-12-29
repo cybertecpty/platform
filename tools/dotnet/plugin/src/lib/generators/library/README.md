@@ -12,7 +12,7 @@ Creates a backend .NET class library that follows ADRs 0004, 0009 and 0017 witho
 - For an `api` library, references it from the host's `.csproj` with `dotnet add reference`. The host is the backend app that serves the endpoints: `--host`, or else the only one, or else the one you pick. Throws when there is none, or when a non-interactive run has several.
 - For an `api` library outside the `shared` domain, creates the domain's types lib with `ts-lib` if it has none, and runs [`dto-types`](../dto-types/README.md) on it. Throws when another app owns the types lib.
 - After the files are written, runs `dotnet sln Platform.slnx add` to list the project in the root solution, in a solution folder that mirrors its directory. This needs the .NET SDK pinned in `global.json` on the path.
-- The schema accepts only `api`, `infra`, `services` or `utils` as `type`. Throws, writing nothing, when `domain` is missing or malformed, when `app` is not an app folder under `apps/` that holds a backend `type:app` project, or when a project already exists at that directory.
+- The schema accepts only `api`, `infra`, `services` or `utils` as `type`. Throws, writing nothing, when `domain` is missing, malformed or a subdomain with no boundary row, when `group` is given outside the `shared` domain, when `app` is not an app folder under `apps/` that holds a backend `type:app` project, or when a project already exists at that directory.
 
 It does not create a test project or an ASP.NET Core app.
 
@@ -24,14 +24,14 @@ pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib {type} --domain={domain} [--grou
 
 ## Options
 
-| Option       | Type    | Required | Default | Notes                                                                                                            |
-| ------------ | ------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `type`       | string  | yes      | -       | Positional 0. `api` \| `infra` \| `services` \| `utils`.                                                         |
-| `domain`     | string  | yes      | -       | Product domain, optionally with `/`-separated subdomains.                                                        |
-| `group`      | string  | no       | -       | Distinguishes siblings of the same type in a domain. May nest by `/`.                                            |
-| `app`        | string  | no       | -       | The backend app that owns the library (ADR 0023): placed under `apps/{app}` and tagged `app:{app}`.              |
-| `host`       | string  | no       | -       | `api` only: the backend app that serves the endpoints: `--host`, or else the only one, or else the one you pick. |
-| `skipFormat` | boolean | no       | `false` | Skip formatting the generated files.                                                                             |
+| Option       | Type    | Required | Default | Notes                                                                                                                                         |
+| ------------ | ------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`       | string  | yes      | -       | Positional 0. `api` \| `infra` \| `services` \| `utils`.                                                                                      |
+| `domain`     | string  | yes      | -       | Product domain, optionally with `/`-separated subdomains. A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`). |
+| `group`      | string  | no       | -       | Distinguishes siblings of the same type. May nest by `/`. `shared` domain only.                                                               |
+| `app`        | string  | no       | -       | The backend app that owns the library (ADR 0023): placed under `apps/{app}` and tagged `app:{app}`.                                           |
+| `host`       | string  | no       | -       | `api` only: the backend app that serves the endpoints: `--host`, or else the only one, or else the one you pick.                              |
+| `skipFormat` | boolean | no       | `false` | Skip formatting the generated files.                                                                                                          |
 
 ## Examples
 
@@ -39,8 +39,8 @@ pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib {type} --domain={domain} [--grou
 # libs/gaming-collection/api, project gaming-collection-api, assembly GamingCollectionApi
 pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib api --domain=gaming-collection
 
-# libs/billing/checkout/pricing/services, tagged app:any and domain:billing-checkout
-pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout --group=pricing
+# libs/billing/checkout/services, tagged app:any and domain:billing-checkout
+pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout
 
 # apps/gamers-source/gaming-collection/services, tagged app:gamers-source
 pnpm nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=gaming-collection --app=gamers-source

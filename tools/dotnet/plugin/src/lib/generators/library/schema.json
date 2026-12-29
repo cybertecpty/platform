@@ -11,8 +11,8 @@
       "description": "Generates `gaming-collection-api` at `libs/gaming-collection/api`, with assembly and root namespace `GamingCollectionApi`."
     },
     {
-      "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout --group=pricing",
-      "description": "Generates `billing-checkout-pricing-services` at `libs/billing/checkout/pricing/services`, tagged `app:any` and `domain:billing-checkout`."
+      "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=billing/checkout",
+      "description": "Generates `billing-checkout-services` at `libs/billing/checkout/services`, tagged `app:any` and `domain:billing-checkout`."
     },
     {
       "command": "nx g @cybertecpty/dotnet-plugin:dotnet-lib services --domain=gaming-collection --app=gamers-source",
@@ -32,13 +32,13 @@
     },
     "domain": {
       "type": "string",
-      "description": "The product domain, with optional `/`-separated subdomains (e.g. `billing/checkout`). Becomes the `domain:` tag.",
+      "description": "The product domain, with optional `/`-separated subdomains (e.g. `billing/checkout`). Becomes the `domain:` tag. A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
       "x-priority": "important"
     },
     "group": {
       "type": "string",
-      "description": "An optional label, with optional `/`-separated nested labels, distinguishing this library from siblings of the same type within its domain (ADR 0009).",
+      "description": "An optional label, with optional `/`-separated nested labels, distinguishing this library from siblings of the same type (ADR 0009). Only for the `shared` domain only; divide a product domain into subdomains instead (`--domain=billing/checkout`).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
     "app": {
