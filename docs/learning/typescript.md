@@ -124,6 +124,34 @@ The predicate tells the compiler that a `true` result means the value has that t
 
 </details>
 
+A guard or assertion is only as true as what it checks. To require certain properties, loop over
+the required names, not over what the object happens to have:
+
+```ts
+function assertFilled<K extends string>(
+  value: Partial<Record<K, string>>,
+  keys: K[]
+): asserts value is Record<K, string> {
+  for (const key of keys) {
+    if (value[key] === undefined) {
+      throw new Error(`Missing ${key}`);
+    }
+  }
+}
+```
+
+A version that loops over `Object.entries(value)` never visits an absent property, so it passes
+while the caller is told the property is there.
+
+**Check yourself**
+
+<details>
+<summary>An assertion checks every entry of an object for <code>undefined</code>. What does it miss?</summary>
+
+Properties the object does not have at all. They produce no entry.
+
+</details>
+
 ### `satisfies` versus a type annotation
 
 Both check a value against a type, but they differ in what the variable's type becomes. A
