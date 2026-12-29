@@ -80,17 +80,22 @@ describe('dep-constraints', () => {
     });
 
     it('rejects a nested subdomain whose row leaves out a domain above it', () => {
-      const rows = domainFamilyRows('billing', 'checkout', 'checkout-express');
+      const rows: DependencyConstraint[] = [
+        {
+          sourceTag: 'domain:billing/checkout/express',
+          onlyDependOnLibsWithTags: ['domain:billing']
+        }
+      ];
 
       expect(() => assertSubdomainHasConstraint('billing/checkout/express', rows)).toThrow(
-        'The `domain:billing-checkout-express` row does not allow `domain:billing-checkout`'
+        'The `domain:billing/checkout/express` row does not allow `domain:billing/checkout`'
       );
     });
 
-    it("rejects a subdomain whose tag is another domain's", () => {
+    it('does not take the row of a domain spelled with a hyphen for a subdomain', () => {
       expect(() =>
         assertSubdomainHasConstraint('gaming/collection', domainFamilyRows('gaming-collection'))
-      ).toThrow('The `domain:gaming-collection` row does not allow `domain:gaming`');
+      ).toThrow('has no `domain:gaming/collection` boundary row');
     });
 
     it('points a `shared` subdomain to `--group`, since no row would suit it', () => {
@@ -101,7 +106,7 @@ describe('dep-constraints', () => {
 
     it('checks the workspace rows by default', () => {
       expect(() => assertSubdomainHasConstraint('gaming-collection/wishlist')).toThrow(
-        'domain:gaming-collection-wishlist'
+        'domain:gaming-collection/wishlist'
       );
     });
   });

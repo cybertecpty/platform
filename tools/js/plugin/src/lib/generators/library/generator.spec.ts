@@ -117,12 +117,12 @@ describe('jsLibGenerator', () => {
       });
     });
 
-    it('forwards the derived tags, compounding a multi-segment domain into one hyphenated tag', async () => {
+    it('forwards the derived tags, with a multi-segment domain as one tag that keeps the `/`', async () => {
       vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions().tags).toBe(
-        'app:any,domain:billing-checkout,platform:shared,type:types'
+        'app:any,domain:billing/checkout,platform:shared,type:types'
       );
     });
 
@@ -156,7 +156,7 @@ describe('jsLibGenerator', () => {
     it('rejects a subdomain with no boundary row before delegating', async () => {
       await expect(
         run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' })
-      ).rejects.toThrow('has no `domain:billing-checkout` boundary row');
+      ).rejects.toThrow('has no `domain:billing/checkout` boundary row');
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
@@ -199,7 +199,7 @@ describe('jsLibGenerator', () => {
       expect(forwardedOptions()).toMatchObject({
         name: 'billing-checkout-utils',
         directory: 'apps/cybertec-io/billing/checkout/utils',
-        tags: 'app:cybertec-io,domain:billing-checkout,platform:shared,type:utils'
+        tags: 'app:cybertec-io,domain:billing/checkout,platform:shared,type:utils'
       });
     });
 

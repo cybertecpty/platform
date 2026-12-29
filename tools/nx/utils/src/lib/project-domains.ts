@@ -7,20 +7,22 @@ import { isProjectOfType } from './project-types';
 export const DOMAIN_TAG_KEY = 'domain';
 
 export function doesProjectBelongToDomain(project: ProjectConfiguration, domain: string): boolean {
-  return hasProjectTag(project, domainTag(domainPathToName(domain)));
+  return hasProjectTag(project, domainTag(domain));
 }
 
 /**
  * Converts a domain path to a name by validating each `/`-separated
- * segment and joining them with hyphens. Also the form a `domain` tag takes
- * for a subdomain-bearing project (ADR 0009: `domain:<domain>-<subdomain>`).
+ * segment and joining them with hyphens.
  */
 export function domainPathToName(path: string): string {
   return splitDomainPath(path).join('-');
 }
 
-export function domainTag(domainName: string): string {
-  return projectTag(DOMAIN_TAG_KEY, domainName);
+/**
+ * The tag of a domain path, validating each segment. A subdomain keeps its `/` (ADR 0009).
+ */
+export function domainTag(domainPath: string): string {
+  return projectTag(DOMAIN_TAG_KEY, splitDomainPath(domainPath).join('/'));
 }
 
 export function findDomainProjectsOfType(

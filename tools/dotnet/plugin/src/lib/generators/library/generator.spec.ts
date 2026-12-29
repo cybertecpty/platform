@@ -88,7 +88,7 @@ describe('dotnetLibGenerator', () => {
       const project = readProjectConfiguration(tree, 'billing-checkout-infra');
 
       expect(project.root).toBe('libs/billing/checkout/infra');
-      expect(project.tags).toContain('domain:billing-checkout');
+      expect(project.tags).toContain('domain:billing/checkout');
     });
 
     it('names the .csproj in PascalCase beside the project.json', async () => {
@@ -370,7 +370,7 @@ describe('dotnetLibGenerator', () => {
       const changes = tree.listChanges().length;
 
       await expect(run({ domain: 'billing/checkout' })).rejects.toThrow(
-        'has no `domain:billing-checkout` boundary row'
+        'has no `domain:billing/checkout` boundary row'
       );
       expect(tree.listChanges()).toHaveLength(changes);
     });

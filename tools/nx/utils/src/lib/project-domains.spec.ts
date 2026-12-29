@@ -12,14 +12,18 @@ import {
 } from './project-domains';
 
 describe('doesProjectBelongToDomain', () => {
-  const project = { root: 'libs/x', tags: ['domain:billing-checkout'] };
+  const project = { root: 'libs/x', tags: ['domain:billing/checkout'] };
 
-  it('matches a subdomain path to its hyphenated tag', () => {
+  it('matches a subdomain path to its tag', () => {
     expect(doesProjectBelongToDomain(project, 'billing/checkout')).toBe(true);
   });
 
   it('returns false for another domain', () => {
     expect(doesProjectBelongToDomain(project, 'billing')).toBe(false);
+  });
+
+  it('returns false for the domain spelled with a hyphen', () => {
+    expect(doesProjectBelongToDomain(project, 'billing-checkout')).toBe(false);
   });
 
   it('throws for a malformed domain', () => {
@@ -32,6 +36,14 @@ describe('doesProjectBelongToDomain', () => {
 describe('domainTag', () => {
   it('returns the `domain:` tag', () => {
     expect(domainTag('billing')).toBe('domain:billing');
+  });
+
+  it("keeps the `/` of a subdomain's path", () => {
+    expect(domainTag('billing/checkout')).toBe('domain:billing/checkout');
+  });
+
+  it('throws for a malformed domain', () => {
+    expect(() => domainTag('billing//checkout')).toThrow('`domain` segment ""');
   });
 });
 
@@ -119,7 +131,8 @@ describe('finding the projects of a domain', () => {
 
     add('billing-api', ['type:api', 'domain:billing']);
     add('billing-ui', ['type:ui', 'domain:billing']);
-    add('billing-checkout-api', ['type:api', 'domain:billing-checkout']);
+    add('billing-checkout-api', ['type:api', 'domain:billing/checkout']);
+    add('hyphenated-api', ['type:api', 'domain:billing-checkout']);
     add('shared-utils', ['type:utils']);
 
     return tree;
@@ -137,6 +150,17 @@ describe('finding the projects of a domain', () => {
     const projects = findProjectsBelongingToDomain(createDomainTreeFixture(), 'billing/checkout');
 
     expect(names(projects)).toEqual(['billing-checkout-api']);
+  });
+
+  it('keeps a domain spelled with a hyphen apart from the subdomain', () => {
+    const tree = createDomainTreeFixture();
+
+    expect(names(findDomainProjectsOfType(tree, 'billing/checkout', 'api'))).toEqual([
+      'billing-checkout-api'
+    ]);
+    expect(names(findDomainProjectsOfType(tree, 'billing-checkout', 'api'))).toEqual([
+      'hyphenated-api'
+    ]);
   });
 
   it('keeps only the projects of the given type', () => {

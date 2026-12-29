@@ -244,7 +244,7 @@ export function domainFamilyRows(domain: string, ...subdomains: string[]): Depen
 
     const segments = [domain, ...(subdomain ? subdomain.split('/') : [])];
     // The domain's tag, then each level down to this member's own.
-    const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('-')}`);
+    const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('/')}`);
 
     return {
       sourceTag: lineage[lineage.length - 1],

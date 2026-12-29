@@ -6,12 +6,7 @@ import type {
 import { joinPathFragments, logger } from '@nx/devkit';
 import { ANY_APP, appTag, assertValidAppOption } from './apps';
 import { splitGroupPath } from './path-segments';
-import {
-  domainPathToName,
-  domainTag,
-  normalizeDomainPath,
-  splitDomainPath
-} from './project-domains';
+import { domainTag, normalizeDomainPath, splitDomainPath } from './project-domains';
 import { projectNameFromOpts } from './project-names';
 import { platformTag } from './project-platforms';
 import {
@@ -175,7 +170,7 @@ export function projectDirFromOpts(opts: NxProjectOptions): string {
 
 /**
  * Derives a project's tags from its generator options: the explicit `tags`, plus `platform`,
- * `type` and, when the project has one, `domain` (a subdomain path is joined with hyphens) and
+ * `type` and, when the project has one, `domain` (a subdomain keeps its `/`) and
  * `app` (the app that owns the lib, ADR 0023). A product-domain lib under `libs/` gets `app:any`.
  *
  * @throws if `app` is not valid for these options (`assertValidAppOption`).
@@ -193,6 +188,6 @@ export function projectTagsFromOptions(options: NxProjectOptions): string[] {
     ...(appTagValue ? [appTag(appTagValue)] : []),
     platformTag(platform),
     projectTag('type', type),
-    ...(domainPath ? [domainTag(domainPathToName(domainPath))] : [])
+    ...(domainPath ? [domainTag(domainPath)] : [])
   ]);
 }

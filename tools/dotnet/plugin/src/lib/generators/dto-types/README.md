@@ -4,7 +4,7 @@ Configures an existing `type:types` lib to generate its TypeScript DTO types fro
 
 ## What it does
 
-- Adds a `dto-types` target that builds the host, then writes `src/lib/generated/{domain}.ts` from the host's `{assembly}_{domain}.json` document. The domain comes from the lib's `domain:` tag. The settings every such target shares are in `targetDefaults` in `nx.json`.
+- Adds a `dto-types` target that builds the host, then writes `src/lib/generated/{domain}.ts` from the host's `{assembly}_{domain}.json` document. The domain comes from the lib's `domain:` tag, with a subdomain's `/` written as a hyphen in both names. The settings every such target shares are in `targetDefaults` in `nx.json`.
 - Adds the domain's `api` libs, whichever app owns them, and `dotnet-api-utils` if the workspace has it, as implicit dependencies. Existing ones are kept.
 
 - Exports the generated types from the lib's `src/index.ts`, creating the file if it is missing. Its other exports are kept.

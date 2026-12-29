@@ -146,13 +146,13 @@ describe('ngLibGenerator', () => {
       expect(forwardedOptions()).toMatchObject({
         name: 'billing-checkout-ui',
         directory: 'libs/billing/checkout/ui',
-        tags: 'app:any,domain:billing-checkout,platform:frontend,type:ui'
+        tags: 'app:any,domain:billing/checkout,platform:frontend,type:ui'
       });
     });
 
     it('rejects a subdomain with no boundary row before delegating', async () => {
       await expect(run(tree, { type: 'ui', domain: 'billing/checkout' })).rejects.toThrow(
-        'has no `domain:billing-checkout` boundary row'
+        'has no `domain:billing/checkout` boundary row'
       );
       expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
     });
@@ -239,7 +239,7 @@ describe('ngLibGenerator', () => {
       expect(forwardedOptions()).toMatchObject({
         name: 'billing-checkout-feature',
         directory: 'apps/cybertec-io/billing/checkout/feature',
-        tags: 'app:cybertec-io,domain:billing-checkout,platform:frontend,type:feature'
+        tags: 'app:cybertec-io,domain:billing/checkout,platform:frontend,type:feature'
       });
     });
 
