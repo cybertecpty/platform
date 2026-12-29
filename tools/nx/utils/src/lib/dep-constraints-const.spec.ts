@@ -87,30 +87,40 @@ describe('dep-constraints-const', () => {
   });
 
   describe('a domain family', () => {
-    const constraints = [...DEP_CONSTRAINTS, ...domainFamilyRows('billing', 'checkout')];
+    const constraints = [
+      ...DEP_CONSTRAINTS,
+      ...domainFamilyRows('billing', 'checkout', 'checkout/express', 'invoices')
+    ];
     const createLib = (domain: string) =>
       createProjectNodeFixture({
         name: `${domain}-types`,
         tags: ['app:any', `domain:${domain}`, 'platform:shared', 'type:types']
       });
+    const check = (source: string, target: string) =>
+      checkDepConstraints(createLib(source), createLib(target), constraints);
 
     it.each([
-      ['billing', 'billing-checkout'],
       ['billing-checkout', 'billing'],
+      ['billing-checkout-express', 'billing-checkout'],
+      ['billing-checkout-express', 'billing'],
+      ['billing-checkout', 'billing-checkout'],
       ['billing-checkout', 'shared']
     ])('lets %s depend on %s', (source, target) => {
-      expect(checkDepConstraints(createLib(source), createLib(target), constraints)).toEqual([]);
+      expect(check(source, target)).toEqual([]);
     });
 
     // `billing-reports` shares the prefix but is not listed, so it is a domain of its own.
-    it.each(['gaming-collection', 'billing-reports'])(
-      'stops a subdomain depending on the unrelated %s',
-      target => {
-        expect(
-          checkDepConstraints(createLib('billing-checkout'), createLib(target), constraints)
-        ).toEqual([expect.stringContaining('tagged with "domain:billing-checkout" can only')]);
-      }
-    );
+    it.each([
+      ['billing', 'billing-checkout'],
+      ['billing-checkout', 'billing-checkout-express'],
+      ['billing-checkout', 'billing-invoices'],
+      ['billing-checkout', 'gaming-collection'],
+      ['billing-checkout', 'billing-reports']
+    ])('stops %s depending on %s', (source, target) => {
+      expect(check(source, target)).toEqual([
+        expect.stringContaining(`tagged with "domain:${source}" can only`)
+      ]);
+    });
   });
 
   describe('the Angular HTTP entry point ban', () => {

@@ -45,8 +45,8 @@ export function assertSubdomainHasConstraint(
     );
   }
 
-  const subdomain = subdomains.join('-');
-  // A second call for a domain would repeat its rows, and every row for a tag has to pass.
+  const subdomain = subdomains.join('/');
+  // One call lists a domain's whole family.
   const fix = singleTagRows.some(constraint => constraint.sourceTag === rootTag)
     ? `Add '${subdomain}' to the existing \`domainFamilyRows('${root}', ...)\` call`
     : `Add \`...domainFamilyRows('${root}', '${subdomain}')\` to DEP_CONSTRAINTS`;

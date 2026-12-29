@@ -687,10 +687,14 @@ For the family rule:
   replaces the base ADR's group guidance for product domains, including "supply `--group` on the
   very first lib" and the grouped product-domain examples.
 - **A domain family is listed in `DEP_CONSTRAINTS`** with
-  `domainFamilyRows('billing', 'checkout', 'invoices')`, which gives each member a row allowing the
-  family and `domain:shared`. It replaces the glob row under "Subdomains: tag semantics", and the
+  `domainFamilyRows('billing', 'checkout', 'invoices')`, which gives each member a row. It replaces the glob row under "Subdomains: tag semantics", and the
   generated glob rows the 2026-10-14 amendment planned. Generating the rows from tags would have to
   tell a subdomain tag from a longer domain name, which the tag alone cannot do.
+- **Dependencies run from child to parent.** A member may depend on itself, the domains above it
+  and `domain:shared`, never on a child or a sibling. What siblings share moves up to their parent,
+  and a feature that combines siblings or unrelated domains belongs in the app, whose project has no
+  `domain:` tag. Rows allowing the whole family both ways were rejected: they would isolate a
+  family from outsiders but not its members from each other.
 - **`ts-lib`, `ng-lib` and `dotnet-lib` reject a subdomain that has no row.** Without one, nothing on
   the `domain:` axis restricts its libs, and lint passes. They also reject one whose tag is another
   domain's (`gaming/collection` beside `gaming-collection`).
@@ -700,5 +704,6 @@ For the family rule:
 ### Consequences
 
 - An app-owned lib (`--app`) is never grouped, since `--app` is rejected with the `shared` domain.
+- Code that combines sibling subdomains sits in one app, so another app cannot reuse it.
 - A new subdomain needs a hand edit of `dep-constraints-const.mts` before it can be generated.
 - A subdomain added by hand, without a generator, is still unrestricted until its row exists.

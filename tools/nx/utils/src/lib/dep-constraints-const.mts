@@ -221,21 +221,23 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
 ];
 
 /**
- * The `domain:` rows of a product domain and its subdomains: each may depend on any of them and on
- * `domain:shared`. Subdomains are listed, because a `domain:<domain>*` glob would also match an
- * unrelated domain with the same prefix (ADR 0009 amendment, 2026-12-29).
+ * The `domain:` rows of a product domain and its subdomains. Dependencies run from child to parent:
+ * each may depend on itself, the domains above it and `domain:shared`, never on a child or a
+ * sibling. Subdomains are listed, because a `domain:<domain>*` glob would also match an unrelated
+ * domain with the same prefix (ADR 0009 amendment, 2026-12-29).
  *
  * @param domain - The product domain, such as `billing`.
- * @param subdomains - Each subdomain without the domain's prefix, hyphenated if nested
- * (`checkout`, `checkout-express`).
+ * @param subdomains - Each subdomain's path below the domain (`checkout`, `checkout/express`).
  */
 export function domainFamilyRows(domain: string, ...subdomains: string[]): DependencyConstraint[] {
-  const family = [domain, ...subdomains.map(subdomain => `${domain}-${subdomain}`)].map(
-    name => `domain:${name}`
-  );
+  return ['', ...subdomains].map(subdomain => {
+    const segments = [domain, ...(subdomain ? subdomain.split('/') : [])];
+    // The domain's tag, then each level down to this member's own.
+    const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('-')}`);
 
-  return family.map(sourceTag => ({
-    sourceTag,
-    onlyDependOnLibsWithTags: [...family, 'domain:shared']
-  }));
+    return {
+      sourceTag: lineage[lineage.length - 1],
+      onlyDependOnLibsWithTags: [...lineage, 'domain:shared']
+    };
+  });
 }

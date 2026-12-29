@@ -58,7 +58,7 @@ describe('dep-constraints', () => {
       expect(() => assertSubdomainHasConstraint(domain, constraints)).not.toThrow();
     });
 
-    it('says to extend the call of a domain that has rows, since a second one would block it', () => {
+    it('says to extend the call of a domain that has rows', () => {
       expect(() => assertSubdomainHasConstraint('billing/invoices', constraints)).toThrow(
         "Add 'invoices' to the existing `domainFamilyRows('billing', ...)` call"
       );
