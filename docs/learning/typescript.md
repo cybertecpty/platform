@@ -39,6 +39,29 @@ on both `null` and `undefined`, use the nullish coalescing operator `??` after r
 
 </details>
 
+### Skipping elements in array destructuring
+
+Leave a hole in the pattern to skip an element. No variable is declared for it:
+
+```ts
+const [, total] = ['Order', 42]; // total === 42
+const names = Object.entries({ a: 1, b: 2 }).map(([name]) => name);
+const amounts = Object.entries({ a: 1, b: 2 }).map(([, amount]) => amount);
+```
+
+A placeholder such as `_` is an ordinary variable, so an unused-variable lint rule can report it
+unless it is configured to ignore that name. A hole gives the rule nothing to report. Trailing
+elements need no hole: stop the pattern at the last one you use.
+
+**Check yourself**
+
+<details>
+<summary>What is <code>c</code> after <code>const [, , c] = [1, 2, 3]</code>?</summary>
+
+`3`. Each comma with nothing before it skips one element.
+
+</details>
+
 ### Conditional spread
 
 To add a property to an object only when it has a value, spread a conditional:

@@ -647,6 +647,8 @@ path → tier table is in the `review-pr` skill.
   - The frontend's server contract is generated from the backend's OpenAPI document into
     `src/lib/generated/` of the domain's `type:types` lib by its `dto-types` target. The output is
     derived, gitignored and never hand-edited (ADR 0017, 2026-12-23 amendment). There is no `type:models`. ADR 0003's zod bans are unchanged.
+  - Give every API endpoint a group name. One without appears in every domain's OpenAPI document,
+    and so in every types lib, without the dependency that tells `nx affected` to check them.
   - `@nx/enforce-module-boundaries` only reads TypeScript imports, so ADR 0004's matrix is
     enforced between .NET projects by the `check-boundaries` target (ADR 0019).
 - **After merging `develop`, check `nx.json` for repeated keys.** Git merges two additions of the same
