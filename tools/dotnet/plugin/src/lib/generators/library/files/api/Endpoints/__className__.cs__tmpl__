@@ -1,0 +1,20 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+
+namespace <%= assemblyName %>;
+
+public static class <%= className %>
+{
+    /// <summary>The OpenAPI document that describes these endpoints.</summary>
+    public const string DocumentName = "<%= domainName %>";
+
+    public static IEndpointRouteBuilder Map<%= className %>(this IEndpointRouteBuilder routes)
+    {
+        ArgumentNullException.ThrowIfNull(routes);
+
+        // Map this library's endpoints on the group, so only its domain's document lists them.
+        routes.MapGroup(string.Empty).WithGroupName(DocumentName);
+
+        return routes;
+    }
+}

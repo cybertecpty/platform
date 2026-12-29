@@ -13,7 +13,7 @@ describe('setupSwaGenerator', () => {
     addProjectConfiguration(tree, 'lib', { root: 'libs/lib', tags: ['type:utils'] });
 
     await expect(setupSwaGenerator(tree, { project: 'lib' })).rejects.toThrow(
-      'Project lib is not an application.'
+      'Project "lib" must be of type app, but has type "utils".'
     );
   });
 

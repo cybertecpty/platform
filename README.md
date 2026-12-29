@@ -16,7 +16,7 @@ Install dependencies with `pnpm install`.
 In a fresh clone or worktree, then generate the API types:
 
 ```bash
-pnpm exec nx run-many -t typesgen
+pnpm exec nx run-many -t dto-types
 ```
 
 The generated files are not committed (ADR 0017). Without this step the editor flags their imports

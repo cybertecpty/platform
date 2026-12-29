@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "$id": "DtoTypesGenerator",
+  "title": "Configure a DTO Types Lib",
+  "description": "Configures an existing types lib with a dto-types target, which generates the types from the host app's OpenAPI document (ADR 0017).",
+  "type": "object",
+  "examples": [
+    {
+      "command": "nx g @cybertecpty/dotnet-plugin:dto-types --project=billing-types --host=shop-api",
+      "description": "Adds a `dto-types` target to the `billing-types` lib, typed from the app's backend project."
+    }
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The name of the types lib project.",
+      "x-prompt": "Which types lib would you like to configure for automatic DTO types generation?"
+    },
+    "host": {
+      "type": "string",
+      "description": "The backend app project that serves the domain's endpoints."
+    },
+    "skipFormat": {
+      "type": "boolean",
+      "description": "Skip formatting files.",
+      "default": false,
+      "x-priority": "internal"
+    }
+  },
+  "required": ["project", "host"]
+}

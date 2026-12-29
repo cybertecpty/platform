@@ -1,6 +1,7 @@
 import {
   addProjectExport,
   assertFilesAbsent,
+  assertProjectIsOfType,
   assertValidName,
   projectSrcLibSubdirectory
 } from '@cybertecpty/nx-utils';
@@ -13,7 +14,7 @@ import {
   type Tree
 } from '@nx/devkit';
 import { startCase } from 'lodash-es';
-import { assertValidProjectType } from '../../utils/assert-valid-project-type';
+import { SIGNAL_STORE_PROJECT_TYPES } from '../../utils/signal-store-libs';
 import type { NormalizedSignalStoreGeneratorOptions, SignalStoreGeneratorOptions } from './schema';
 
 /**
@@ -22,8 +23,8 @@ import type { NormalizedSignalStoreGeneratorOptions, SignalStoreGeneratorOptions
  *
  * It does not install `@ngrx/signals`; the workspace has to have it.
  *
- * @throws when `name` is not kebab-case starting with a letter, or when `project` is tagged
- * `type:testing` or `type:types`.
+ * @throws when `name` is not kebab-case starting with a letter, or when `project` is not of
+ * a type in `SIGNAL_STORE_PROJECT_TYPES`.
  */
 export async function signalStoreGenerator(
   tree: Tree,
@@ -35,7 +36,7 @@ export async function signalStoreGenerator(
 
   const projectConfig = readProjectConfiguration(tree, options.project);
 
-  assertValidProjectType(projectConfig);
+  assertProjectIsOfType(projectConfig, SIGNAL_STORE_PROJECT_TYPES);
 
   const targetDir = projectSrcLibSubdirectory(projectConfig, options.directory);
   const { className, propertyName } = names(options.name);

@@ -234,8 +234,8 @@ moves the generated types into `type:types`.
   is rejected. Adding .NET capability goes through the plugin and `dotnet new`, not
   hand-written targets.
 - **No Nx Enterprise**, therefore no Nx Conformance rules anywhere in the workspace.
-- **Generated server-contract types live in `type:types` libs** — `platform:frontend`,
-  derived, never hand-edited (2026-11-13 amendment).
+- **Generated server-contract types live in `type:types` libs** — `platform:shared`,
+  derived, never hand-edited (2026-11-13 and 2026-12-28 amendments).
 - **Test runners: xUnit (+ coverlet) for .NET, Jest for Angular and TypeScript libs**, Vitest
   for Astro sites. 80% coverage floor on both, CI-gated.
 - **Warnings are errors** for .NET builds, and `dotnet format --verify-no-changes` gates
@@ -623,7 +623,7 @@ amendments.
 
 ### Decision
 
-- **The generated types are not committed.** A cached Nx target, `typesgen`, builds the API and
+- **The generated types are not committed.** A cached Nx target, `dto-types`, builds the API and
   writes `src/lib/generated/`, which git, Prettier and ESLint ignore. Frontend tasks depend on it.
 - **Each domain with a contract has its own `type:types` lib**, starting with
   `libs/gaming-collection/types`, fed by an OpenAPI document that holds only that domain's endpoints.
@@ -639,10 +639,11 @@ amendments.
 
 - **It depends implicitly on the backend libs, not on the API app.** An implicit dependency is a graph
   edge that the boundary rule follows, and a `type:testing` lib may not reach a `type:app` project
-  even indirectly. The app's C# files are inputs of `typesgen` instead.
-- **The `typesgen` target is written out in the lib's `project.json`, not inferred.** A plugin for
+  even indirectly. The app's C# files are inputs of `dto-types` instead.
+- **The `dto-types` target is written out in the lib's `project.json`, not inferred.** A plugin for
   it (#519) needed an opt-in file and had to find the host app by parsing project files, although an
-  app-owned lib's path already names its app. A generator is to write the target instead (#520).
+  app-owned lib's path already names its app. The `dto-types` generator writes the target instead
+  (#520), and `dotnet-lib` runs it.
 - **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
   gitignored files are not otherwise part of a task's hash.
 - The "existing `type:types` lib" of ADR 0004's 2026-11-13 amendment is replaced too.
@@ -668,3 +669,31 @@ That also keeps stale types off `develop`. Choosing not to commit gives up:
 The `gaming-collection` `api` and `types` libs are in `apps/gamers-source/gaming-collection/`, not
 `libs/gaming-collection/`, because only Gamer's Source uses them. Earlier sections keep the old
 paths for the record.
+
+## Amendment (2026-12-28): generated types libs are `platform:shared`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `dotnet-lib` generator and `gaming-collection-types`
+
+A generated types lib is tagged `platform:shared`, not `platform:frontend`. It holds only types,
+so any platform can import it. This replaces the `platform:frontend` tag in the earlier sections
+and in ADR 0004's description of the generated client lib.
+
+As for every `platform:shared` lib, its `tsconfig.lib.json` loads no `node` types. An app with no
+frontend project can now own one.
+
+## Amendment (2026-12-29): hosts keep their `api` wiring in `{App}Endpoints.cs`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `dotnet-lib` generator and `gamers-source-api` (#520); #417 lists what a new
+  API app must provide
+
+An API app registers its domains' OpenAPI documents and maps its `api` libs' endpoints in
+`{App}Endpoints.cs`, where `{App}` is the app's name in PascalCase. `Program.cs` calls its
+`Add{App}Documents` and `Map{App}Endpoints` methods. `dotnet-lib` inserts a new `api` lib's lines
+above the `// dotnet-lib:` marker comments, and fails when the file or a marker is missing.
+
+Editing `Program.cs` was rejected: each app arranges it differently. Printing the steps was
+rejected: a skipped step fails later, without saying what is missing.

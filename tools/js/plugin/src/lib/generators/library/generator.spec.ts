@@ -300,16 +300,16 @@ describe('jsLibGenerator', () => {
       await run(tree, {
         domain: 'billing',
         platform: 'shared',
-        type: 'types',
+        type: 'utils',
         testEnvironment: 'jsdom'
       });
 
-      const config = tree.read('libs/billing/types/vitest.config.mts', 'utf-8');
+      const config = tree.read('libs/billing/utils/vitest.config.mts', 'utf-8');
 
       expect(config).toContain('createBaseVitestConfig');
-      expect(config).toContain("name: 'billing-types'");
+      expect(config).toContain("name: 'billing-utils'");
       expect(config).toContain("environment: 'jsdom'");
-      expect(tree.exists('libs/billing/types/jest.config.cts')).toBe(false);
+      expect(tree.exists('libs/billing/utils/jest.config.cts')).toBe(false);
     });
 
     it('writes no Vitest config when there is no unit-test runner', async () => {
@@ -321,6 +321,50 @@ describe('jsLibGenerator', () => {
       });
 
       expect(tree.exists('libs/billing/types/vitest.config.mts')).toBe(false);
+    });
+  });
+
+  describe('sample code and test setup', () => {
+    /** Writes upstream's sample source, which the shared fake leaves out. */
+    function writeSamplesFor(type: 'types' | 'utils') {
+      nxJsLibraryGeneratorMock.mockImplementation((async (host: Tree, options: never) => {
+        await fakeNxJsLibraryGenerator(host, options);
+
+        const { directory, name } = options as { directory: string; name: string };
+        host.write(`${directory}/src/index.ts`, `export * from './lib/${name}';\n`);
+        host.write(`${directory}/src/lib/${name}.ts`, '');
+        host.write(`${directory}/src/lib/${name}.spec.ts`, '');
+      }) as unknown as typeof nxJsLibraryGenerator);
+
+      return run(tree, { domain: 'billing', platform: 'shared', type });
+    }
+
+    it('leaves a `types` lib with no sample code and no Vitest config', async () => {
+      await writeSamplesFor('types');
+
+      const root = 'libs/billing/types';
+
+      expect(tree.exists(`${root}/src/lib/billing-types.ts`)).toBe(false);
+      expect(tree.exists(`${root}/src/lib/billing-types.spec.ts`)).toBe(false);
+      expect(tree.exists(`${root}/vitest.config.mts`)).toBe(false);
+      expect(tree.read(`${root}/src/index.ts`, 'utf-8')).toBe('export {};\n');
+    });
+
+    it('keeps the `typecheck` target of a `types` lib', async () => {
+      await writeSamplesFor('types');
+
+      expect(readJson(tree, 'libs/billing/types/project.json').targets).toHaveProperty('typecheck');
+    });
+
+    it('keeps them for any other type', async () => {
+      await writeSamplesFor('utils');
+
+      const root = 'libs/billing/utils';
+
+      expect(tree.exists(`${root}/src/lib/billing-utils.ts`)).toBe(true);
+      expect(tree.exists(`${root}/src/lib/billing-utils.spec.ts`)).toBe(true);
+      expect(tree.exists(`${root}/vitest.config.mts`)).toBe(true);
+      expect(tree.read(`${root}/src/index.ts`, 'utf-8')).toContain('./lib/billing-utils');
     });
   });
 

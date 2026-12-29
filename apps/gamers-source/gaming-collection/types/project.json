@@ -3,27 +3,20 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/gamers-source/gaming-collection/types/src",
   "projectType": "library",
-  "tags": ["app:gamers-source", "domain:gaming-collection", "platform:frontend", "type:types"],
+  "tags": ["app:gamers-source", "domain:gaming-collection", "platform:shared", "type:types"],
   "implicitDependencies": ["gaming-collection-api", "dotnet-api-utils"],
   "targets": {
     "typecheck": {},
-    "typesgen": {
-      "executor": "nx:run-commands",
-      "cache": true,
+    "dto-types": {
       "dependsOn": ["gamers-source-api:build"],
       "inputs": [
+        "...",
         {
           "dependentTasksOutputFiles": "**/GamersSourceApi_gaming-collection.json"
         },
-        "{workspaceRoot}/redocly.yaml",
-        {
-          "externalDependencies": ["openapi-typescript"]
-        },
-        "{workspaceRoot}/apps/gamers-source/api/*.cs",
-        "{workspaceRoot}/apps/gamers-source/api/*.csproj",
-        "{workspaceRoot}/package.json"
+        "{workspaceRoot}/apps/gamers-source/api/**/*.cs",
+        "{workspaceRoot}/apps/gamers-source/api/*.csproj"
       ],
-      "outputs": ["{projectRoot}/src/lib/generated"],
       "options": {
         "command": "openapi-typescript apps/gamers-source/api/obj/GamersSourceApi_gaming-collection.json --output {projectRoot}/src/lib/generated/gaming-collection.ts --redocly redocly.yaml"
       }

@@ -12,8 +12,8 @@ The store file is named for the store (`book-search` becomes `book-search-store.
 The spec injects the store and checks it exists. Both files go in the `lib` folder of the project's
 source root, under `--directory`.
 
-The generator fails for a project tagged `type:testing` or `type:types`; a `type:utils` project is
-fine. It also fails when the store or its spec already exists, so a rerun cannot replace a store you
+The generator fails unless the project is tagged `type:app`, `type:core`, `type:data-access`,
+`type:feature`, `type:ui` or `type:utils`. It also fails when the store or its spec already exists, so a rerun cannot replace a store you
 have edited; delete the files first to regenerate. It does not add `@ngrx/signals` to the workspace;
 install it yourself.
 

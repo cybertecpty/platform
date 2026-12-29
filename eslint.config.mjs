@@ -153,7 +153,7 @@ export default [
   {
     ignores: [
       '**/dist',
-      // Generated from the .NET API by `typesgen` (ADR 0017).
+      // Generated from the .NET API by `dto-types` (ADR 0017).
       '**/src/lib/generated',
       '**/out-tsc',
       '**/coverage',

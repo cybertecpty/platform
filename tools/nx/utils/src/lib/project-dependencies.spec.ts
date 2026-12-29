@@ -1,9 +1,39 @@
 import { createDependencyGraphFixture, createProjectNodeFixture } from '@cybertecpty/nx-testing';
 import { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { collectProjectDependencies, readProjectPackageJson } from './project-dependencies';
+import {
+  addProjectImplicitDependencies,
+  collectProjectDependencies,
+  readProjectPackageJson
+} from './project-dependencies';
 
 describe('project-dependencies', () => {
+  describe('addProjectImplicitDependencies', () => {
+    it('adds dependencies to a project that has none', () => {
+      const project = addProjectImplicitDependencies({ root: 'libs/x' }, 'api', 'ui');
+
+      expect(project.implicitDependencies).toEqual(['api', 'ui']);
+    });
+
+    it('keeps the existing dependencies and drops duplicates', () => {
+      const project = addProjectImplicitDependencies(
+        { root: 'libs/x', implicitDependencies: ['api'] },
+        'api',
+        'ui'
+      );
+
+      expect(project.implicitDependencies).toEqual(['api', 'ui']);
+    });
+
+    it('leaves the given project unchanged', () => {
+      const original = { root: 'libs/x', implicitDependencies: ['api'] };
+
+      addProjectImplicitDependencies(original, 'ui');
+
+      expect(original.implicitDependencies).toEqual(['api']);
+    });
+  });
+
   describe('collectProjectDependencies', () => {
     const graph = createDependencyGraphFixture(
       [

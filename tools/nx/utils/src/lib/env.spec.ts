@@ -1,4 +1,39 @@
-import { dryRunEnabled, verboseEnabled } from './env';
+import { vi } from 'vitest';
+import { dryRunEnabled, isInteractive, verboseEnabled } from './env';
+
+describe('isInteractive', () => {
+  const isTTY = process.stdout.isTTY;
+
+  afterEach(() => {
+    process.stdout.isTTY = isTTY;
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    { interactive: 'true', tty: true, ci: 'false', expected: true },
+    { interactive: 'false', tty: true, ci: 'false', expected: false },
+    { interactive: 'true', tty: false, ci: 'false', expected: false },
+    { interactive: 'true', tty: true, ci: 'true', expected: false }
+  ])(
+    'returns $expected with NX_INTERACTIVE=$interactive, a TTY of $tty and CI=$ci',
+    ({ interactive, tty, ci, expected }) => {
+      vi.stubEnv('NX_INTERACTIVE', interactive);
+      vi.stubEnv('CI', ci);
+      process.stdout.isTTY = tty;
+
+      expect(isInteractive()).toBe(expected);
+    }
+  );
+
+  it('returns false when stdout does not say whether it is a TTY', () => {
+    vi.stubEnv('NX_INTERACTIVE', 'true');
+    vi.stubEnv('CI', 'false');
+    // Node leaves `isTTY` undefined on a pipe, though its type says `boolean`.
+    process.stdout.isTTY = undefined as unknown as boolean;
+
+    expect(isInteractive()).toBe(false);
+  });
+});
 
 describe('env', () => {
   const ENV_KEYS = ['NX_DRY_RUN', 'NX_VERBOSE_LOGGING'] as const;

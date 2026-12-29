@@ -2,6 +2,8 @@ export { default as checkBoundariesExecutor } from './lib/executors/check-bounda
 export type { CheckBoundariesExecutorOptions } from './lib/executors/check-boundaries/schema';
 export { default as checkCoverageOutputExecutor } from './lib/executors/check-coverage-output/executor';
 export type { CheckCoverageOutputExecutorOptions } from './lib/executors/check-coverage-output/schema';
+export { default as dtoTypesGenerator } from './lib/generators/dto-types/generator';
+export type { DtoTypesGeneratorOptions } from './lib/generators/dto-types/schema';
 export { default as dotnetLibGenerator } from './lib/generators/library/generator';
 export type { DotnetLibGeneratorOptions } from './lib/generators/library/schema';
 export { createNodes } from './lib/plugin/create-nodes';

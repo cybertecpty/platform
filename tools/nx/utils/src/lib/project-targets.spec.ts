@@ -14,6 +14,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   addProjectTarget,
   addTypecheckTarget,
+  hasProjectTarget,
   removeRedundantLintTarget,
   resolveOutputFolder,
   resolveTargetOutputFolder
@@ -24,6 +25,19 @@ const createGraphFixture = (targets: Record<string, TargetConfiguration>): Proje
   createProjectGraphFixture({ projectName: 'site', projectRoot: 'apps/site', targets });
 
 describe('project-targets', () => {
+  describe('hasProjectTarget', () => {
+    const project = { root: 'libs/x', targets: { build: {} } };
+
+    it('matches a target the project has', () => {
+      expect(hasProjectTarget(project, 'build')).toBe(true);
+      expect(hasProjectTarget(project, 'dto-types')).toBe(false);
+    });
+
+    it('returns false for a project with no targets', () => {
+      expect(hasProjectTarget({ root: 'libs/x' }, 'build')).toBe(false);
+    });
+  });
+
   describe('addProjectTarget', () => {
     it('adds the target to a project that has no targets', () => {
       const config = addProjectTarget({ root: 'apps/web' }, 'deploy', { executor: 'nx:noop' });

@@ -1,6 +1,7 @@
 import {
   addProjectExport,
   assertFilesAbsent,
+  assertProjectIsOfType,
   assertValidName,
   projectSrcLibSubdirectory
 } from '@cybertecpty/nx-utils';
@@ -12,7 +13,7 @@ import {
   readProjectConfiguration,
   type Tree
 } from '@nx/devkit';
-import { assertValidProjectType } from '../../utils/assert-valid-project-type';
+import { SIGNAL_STORE_PROJECT_TYPES } from '../../utils/signal-store-libs';
 import type {
   NormalizedSignalStoreFeatureGeneratorOptions,
   SignalStoreFeatureGeneratorOptions
@@ -26,7 +27,7 @@ import type {
  * It does not install `@ngrx/signals`; the workspace has to have it.
  *
  * @throws when `name` is not kebab-case starting with a letter, or starts with `with-`; when
- * `project` is tagged `type:testing` or `type:types`; or when the feature or its spec already
+ * `project` is not of a type in `SIGNAL_STORE_PROJECT_TYPES`; or when the feature or its spec already
  * exists.
  */
 export async function signalStoreFeatureGenerator(
@@ -45,7 +46,7 @@ export async function signalStoreFeatureGenerator(
 
   const projectConfig = readProjectConfiguration(tree, options.project);
 
-  assertValidProjectType(projectConfig);
+  assertProjectIsOfType(projectConfig, SIGNAL_STORE_PROJECT_TYPES);
 
   const targetDir = projectSrcLibSubdirectory(projectConfig, options.directory);
   const { className } = names(options.name);
