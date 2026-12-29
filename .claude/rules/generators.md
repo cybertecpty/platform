@@ -56,6 +56,9 @@ below applies to it.
 statement)` for any other export statement. Neither sorts or formats, so run `formatFiles`
   afterwards. Both skip a statement the barrel already holds and create a barrel that is missing.
   Don't edit the barrel's text by hand.
+- Change the `Tree` only in the generator body, including when running another generator. A returned
+  `GeneratorCallback` runs after the files are written to disk, so its `Tree` edits are never saved.
+  Keep callbacks for work that needs real files, such as installing packages or `dotnet add`.
 - Before the PR, run the generator for real, not only as a dry run, and run what it made through the
   project's own checks. A spec with a fake upstream generator, and `--dry-run`, show file names. They
   don't show whether the generated project passes `nx test`, `nx lint` and `nx typecheck`, or how it
