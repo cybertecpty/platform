@@ -6,7 +6,5 @@ export { default as dtoTypesGenerator } from './lib/generators/dto-types/generat
 export type { DtoTypesGeneratorOptions } from './lib/generators/dto-types/schema';
 export { default as dotnetLibGenerator } from './lib/generators/library/generator';
 export type { DotnetLibGeneratorOptions } from './lib/generators/library/schema';
-export { default as typesLibGenerator } from './lib/generators/types-lib/generator';
-export type { TypesLibGeneratorOptions } from './lib/generators/types-lib/schema';
 export { createNodes } from './lib/plugin/create-nodes';
 export type { CheckBoundariesPluginOptions } from './lib/plugin/create-nodes';

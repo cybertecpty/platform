@@ -81,6 +81,34 @@ describe('dtoTypesGenerator', () => {
     expect(lib().implicitDependencies).toEqual(['billing-api', 'dotnet-api-utils']);
   });
 
+  describe("the lib's entry point", () => {
+    const index = () => tree.read('libs/billing/types/src/index.ts', 'utf-8');
+    const generatedExport = "export type * from './lib/generated/billing';";
+
+    it('gains the export of the generated types and keeps its own', async () => {
+      tree.write('libs/billing/types/src/index.ts', "export * from './lib/money';\n");
+
+      await run();
+
+      expect(index()).toContain("export * from './lib/money';");
+      expect(index()).toContain(generatedExport);
+    });
+
+    it('is left alone when it already exports the generated types', async () => {
+      tree.write('libs/billing/types/src/index.ts', `${generatedExport}\n`);
+
+      await run();
+
+      expect(index()).toBe(`${generatedExport}\n`);
+    });
+
+    it('is created when the lib has none', async () => {
+      await run();
+
+      expect(index()).toContain(generatedExport);
+    });
+  });
+
   it('rejects a project that is not a types lib', async () => {
     await expect(run({ project: 'billing-api' })).rejects.toThrow();
   });

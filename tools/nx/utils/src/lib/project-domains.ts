@@ -27,17 +27,20 @@ export function findDomainProjectsOfType(
   tree: Tree,
   domain: string,
   type: NxProjectType
-): ProjectConfiguration[] {
-  return findProjectsBelongingToDomain(tree, domain).filter(project =>
-    isProjectOfType(project, type)
+): Map<string, ProjectConfiguration> {
+  return new Map(
+    [...findProjectsBelongingToDomain(tree, domain)].filter(([, project]) =>
+      isProjectOfType(project, type)
+    )
   );
 }
 
-export function findProjectsBelongingToDomain(tree: Tree, domain: string): ProjectConfiguration[] {
-  return [...getProjects(tree)].reduce<ProjectConfiguration[]>(
-    (projects, [, project]) =>
-      doesProjectBelongToDomain(project, domain) ? [...projects, project] : projects,
-    []
+export function findProjectsBelongingToDomain(
+  tree: Tree,
+  domain: string
+): Map<string, ProjectConfiguration> {
+  return new Map(
+    [...getProjects(tree)].filter(([, project]) => doesProjectBelongToDomain(project, domain))
   );
 }
 

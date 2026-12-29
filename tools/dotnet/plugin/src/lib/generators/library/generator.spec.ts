@@ -1,36 +1,58 @@
+import { jsLibGenerator } from '@cybertecpty/js-plugin';
 import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
-import { addProjectConfiguration, logger, readJson, readProjectConfiguration } from '@nx/devkit';
+import { addProjectConfiguration, readJson, readProjectConfiguration } from '@nx/devkit';
 import { vi } from 'vitest';
-import { typesLibGenerator } from '../types-lib/generator';
 import { dotnetLibGenerator } from './generator';
 import type { DotnetLibGeneratorOptions } from './schema';
 
-vi.mock('../types-lib/generator', () => ({ typesLibGenerator: vi.fn() }));
+vi.mock('@cybertecpty/js-plugin', () => ({ jsLibGenerator: vi.fn() }));
 
 describe('dotnetLibGenerator', () => {
   let tree: Tree;
   let runCommand: ReturnType<typeof vi.spyOn>;
+  const installTask = vi.fn();
+  const hostEndpoints = '// dotnet-lib: documents\n// dotnet-lib: endpoints\n';
 
   const run = (options: Partial<DotnetLibGeneratorOptions> = {}) =>
     dotnetLibGenerator(tree, {
       domain: 'gaming-collection',
       type: 'api',
+      host: 'shop-api',
       skipFormat: true,
       ...options
     });
 
   beforeEach(() => {
-    vi.mocked(typesLibGenerator)
-      .mockReset()
-      .mockResolvedValue(() => undefined);
     tree = createWorkspaceTreeFixture();
+    addProjectConfiguration(tree, 'shop-api', {
+      root: 'apps/shop/api',
+      tags: ['platform:backend', 'type:app', 'app:shop']
+    });
+    tree.write('apps/shop/api/ShopApi.csproj', '<Project />');
+    tree.write('apps/shop/api/ShopEndpoints.cs', hostEndpoints);
     runCommand = vi.spyOn(nxUtils, 'runCommand').mockResolvedValue({ success: true });
+    installTask.mockReset();
+    // Stands in for `ts-lib`, adding only the project that `dto-types` then configures.
+    vi.mocked(jsLibGenerator)
+      .mockReset()
+      .mockImplementation((host, options) => {
+        const projectOptions = options as Parameters<typeof nxUtils.projectNameFromOpts>[0];
+        const name = nxUtils.projectNameFromOpts(projectOptions);
+
+        addProjectConfiguration(host, name, {
+          root: nxUtils.projectDirFromOpts(projectOptions),
+          tags: [...nxUtils.projectTagsFromOptions(projectOptions)]
+        });
+
+        return Promise.resolve(installTask);
+      });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   describe('name and path derivation', () => {
@@ -163,22 +185,12 @@ describe('dotnetLibGenerator', () => {
 
   describe('an api library', () => {
     const endpoints = 'libs/gaming-collection/api/Endpoints/GamingCollectionEndpoints.cs';
+    const typesLib = () => readProjectConfiguration(tree, 'gaming-collection-types');
 
-    const addTypesLib = (targets?: Record<string, object>) =>
-      addProjectConfiguration(tree, 'gaming-collection-types', {
-        root: 'libs/gaming-collection/types',
-        tags: ['domain:gaming-collection', 'platform:shared', 'type:types'],
-        implicitDependencies: ['gaming-collection-api'],
-        targets
+    const referenceArgs = (csproj: string) =>
+      expect.objectContaining({
+        args: ['add', 'apps/shop/api/ShopApi.csproj', 'reference', csproj]
       });
-
-    const addHost = () => {
-      addProjectConfiguration(tree, 'shop-api', {
-        root: 'apps/shop/api',
-        tags: ['platform:backend', 'type:app']
-      });
-      tree.write('apps/shop/api/ShopApi.csproj', '<Project />');
-    };
 
     it("names its domain's document and groups its endpoints under it", async () => {
       await run();
@@ -189,143 +201,173 @@ describe('dotnetLibGenerator', () => {
       expect(source).toContain('MapGamingCollectionEndpoints(this IEndpointRouteBuilder');
     });
 
-    it('references a new api lib from the host and creates the types lib of its domain', async () => {
-      addHost();
+    it("registers its document and maps its endpoints in the host's endpoints file", async () => {
+      await run();
 
-      const callback = await run({ host: 'shop-api' });
+      const source = tree.read('apps/shop/api/ShopEndpoints.cs', 'utf-8');
+      expect(source).toContain('services.AddOpenApi("gaming-collection");');
+      expect(source).toContain('routes.MapGamingCollectionEndpoints();');
+      expect(source).toContain('using GamingCollectionApi;');
+    });
+
+    it('is referenced from the host once the files are written', async () => {
+      const callback = await run();
+
+      expect(runCommand).not.toHaveBeenCalled();
+
       await callback();
 
       expect(runCommand).toHaveBeenCalledWith(
-        expect.objectContaining({
-          args: [
-            'add',
-            'apps/shop/api/ShopApi.csproj',
-            'reference',
-            'libs/gaming-collection/api/GamingCollectionApi.csproj'
-          ]
-        })
+        referenceArgs('libs/gaming-collection/api/GamingCollectionApi.csproj')
       );
+    });
 
-      expect(typesLibGenerator).toHaveBeenCalledWith(tree, {
+    it('creates the types lib of a domain that has none', async () => {
+      await run();
+
+      expect(jsLibGenerator).toHaveBeenCalledWith(tree, {
         app: undefined,
         domain: 'gaming-collection',
-        host: 'shop-api',
-        skipFormat: true
+        importPath: expect.stringMatching(/\/gaming-collection-types$/),
+        platform: 'shared',
+        skipFormat: true,
+        type: 'types'
       });
     });
 
-    it('leaves other library types alone', async () => {
-      await run({ type: 'services' });
+    it('configures the new types lib before the files are written', async () => {
+      await run();
 
-      expect(typesLibGenerator).not.toHaveBeenCalled();
-      expect(tree.exists('libs/gaming-collection/services/Endpoints')).toBe(false);
+      expect(typesLib().targets?.['dto-types']?.dependsOn).toEqual(['shop-api:build']);
+      expect(typesLib().implicitDependencies).toEqual(['gaming-collection-api']);
+      expect(tree.read('libs/gaming-collection/types/src/index.ts', 'utf-8')).toContain(
+        "export type * from './lib/generated/gaming-collection';"
+      );
     });
 
-    it('creates the types lib for an app with no frontend project', async () => {
+    it("writes the types lib's README with the domain's name and the host", async () => {
+      await run({ domain: 'billing/checkout' });
+
+      const readme = tree.read('libs/billing/checkout/types/README.md', 'utf-8');
+      expect(readme).toContain('`billing-checkout` OpenAPI document of `shop-api`');
+    });
+
+    it('installs the types lib after adding the project and before referencing it', async () => {
+      const calls: string[] = [];
+      runCommand.mockImplementation(({ args }: { args: string[] }) => {
+        calls.push(args.includes('reference') ? 'reference' : 'solution');
+
+        return Promise.resolve({ success: true });
+      });
+      installTask.mockImplementation(() => {
+        calls.push('install');
+      });
+
+      const callback = await run();
+      await callback();
+
+      expect(calls).toEqual(['solution', 'install', 'reference']);
+    });
+
+    it('adds a further api lib to the existing types lib', async () => {
+      await run();
+      vi.mocked(jsLibGenerator).mockClear();
+
+      const callback = await run({ group: 'wishlist' });
+      await callback();
+
+      expect(jsLibGenerator).not.toHaveBeenCalled();
+      expect(typesLib().implicitDependencies).toEqual([
+        'gaming-collection-api',
+        'gaming-collection-wishlist-api'
+      ]);
+      expect(runCommand).toHaveBeenCalledWith(
+        referenceArgs('libs/gaming-collection/wishlist/api/GamingCollectionWishlistApi.csproj')
+      );
+    });
+
+    const addTypesLib = (name: string, root: string, tags: string[]) =>
+      addProjectConfiguration(tree, name, {
+        root,
+        tags: ['platform:shared', 'type:types', ...tags]
+      });
+
+    it("refuses another app's types lib of the same domain", async () => {
+      addTypesLib('gaming-collection-types', 'apps/blog/gaming-collection/types', [
+        'app:blog',
+        'domain:gaming-collection'
+      ]);
+
+      await expect(run()).rejects.toThrow('belongs to `blog`');
+    });
+
+    it("reuses the types lib that the api lib's app owns", async () => {
       addProjectConfiguration(tree, 'cli-api', {
         root: 'apps/cli/api',
         tags: ['platform:backend', 'type:app', 'app:cli']
       });
-
       tree.write('apps/cli/api/CliApi.csproj', '<Project />');
+      tree.write('apps/cli/api/CliEndpoints.cs', hostEndpoints);
+      addTypesLib('gaming-collection-types', 'apps/cli/gaming-collection/types', [
+        'app:cli',
+        'domain:gaming-collection'
+      ]);
 
-      await run({ app: 'cli' });
+      await run({ app: 'cli', host: undefined });
 
-      expect(typesLibGenerator).toHaveBeenCalledWith(tree, expect.objectContaining({ app: 'cli' }));
+      expect(jsLibGenerator).not.toHaveBeenCalled();
+      expect(typesLib().targets?.['dto-types']?.dependsOn).toEqual(['cli-api:build']);
     });
 
-    it('says how to finish when there is no host to choose', async () => {
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+    it("leaves the `shared` domain's hand-written types lib alone", async () => {
+      addTypesLib('types', 'libs/shared/types', ['domain:shared']);
 
-      const callback = await run();
-      await callback();
+      await run({ domain: 'shared' });
 
-      expect(typesLibGenerator).not.toHaveBeenCalled();
-      expect(runCommand).not.toHaveBeenCalledWith(
-        expect.objectContaining({ args: expect.arrayContaining(['reference']) })
-      );
-      expect(info).toHaveBeenCalledWith(
-        expect.stringContaining('types-lib --domain=gaming-collection --host={project}')
-      );
+      expect(jsLibGenerator).not.toHaveBeenCalled();
+      expect(readProjectConfiguration(tree, 'types').targets).toBeUndefined();
     });
 
-    it('references the api lib from the host even when the types lib is skipped', async () => {
-      addHost();
-      addProjectConfiguration(tree, 'gaming-collection-types', {
-        root: 'apps/blog/gaming-collection/types',
-        tags: ['app:blog', 'domain:gaming-collection', 'platform:shared', 'type:types']
+    it("puts the types lib of an app's api lib under that app", async () => {
+      addProjectConfiguration(tree, 'cli-api', {
+        root: 'apps/cli/api',
+        tags: ['platform:backend', 'type:app', 'app:cli']
       });
-      vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+      tree.write('apps/cli/api/CliApi.csproj', '<Project />');
+      tree.write('apps/cli/api/CliEndpoints.cs', hostEndpoints);
 
-      const callback = await run({ host: 'shop-api' });
-      await callback();
+      await run({ app: 'cli', host: undefined });
 
-      expect(runCommand).toHaveBeenCalledWith(
-        expect.objectContaining({ args: expect.arrayContaining(['reference']) })
-      );
+      expect(typesLib().root).toBe('apps/cli/gaming-collection/types');
+      expect(typesLib().targets?.['dto-types']?.dependsOn).toEqual(['cli-api:build']);
     });
 
-    it('skips the types lib, saying why, when its name is taken', async () => {
-      addProjectConfiguration(tree, 'gaming-collection-types', {
-        root: 'apps/shop/gaming-collection/types',
-        tags: ['app:shop', 'domain:gaming-collection', 'platform:shared', 'type:types']
+    it('takes the only backend app as the host', async () => {
+      await run({ host: undefined });
+
+      expect(typesLib().targets?.['dto-types']?.dependsOn).toEqual(['shop-api:build']);
+    });
+
+    it('asks for `--host` when it cannot choose among several', async () => {
+      addProjectConfiguration(tree, 'blog-api', {
+        root: 'apps/blog/api',
+        tags: ['platform:backend', 'type:app']
       });
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+      vi.stubEnv('NX_INTERACTIVE', 'false');
 
-      const callback = await run();
-      await callback();
-
-      expect(typesLibGenerator).not.toHaveBeenCalled();
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('already exists'));
+      await expect(run({ host: undefined })).rejects.toThrow('Pass `--host`');
+      expect(jsLibGenerator).not.toHaveBeenCalled();
     });
 
-    it('says when `--host` is not the host the types lib already has', async () => {
-      addHost();
-      addTypesLib({ 'dto-types': { dependsOn: ['shop-api:build'] } });
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
-
-      const callback = await run({ group: 'wishlist', host: 'other-api' });
-      await callback();
-
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('`--host=other-api` was ignored'));
+    it('rejects a `host` that is not a backend app', async () => {
+      await expect(run({ host: 'missing-api' })).rejects.toThrow('`host` "missing-api"');
     });
 
-    it('connects a further api lib to the existing types lib and its host', async () => {
-      addHost();
-      addTypesLib({ 'dto-types': { dependsOn: ['shop-api:build'] } });
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+    it('leaves other library types without a host or a types lib', async () => {
+      await run({ type: 'services', host: undefined });
 
-      const callback = await run({ group: 'wishlist' });
-      await callback();
-
-      expect(typesLibGenerator).not.toHaveBeenCalled();
-      expect(
-        readProjectConfiguration(tree, 'gaming-collection-types').implicitDependencies
-      ).toEqual(['gaming-collection-api', 'gaming-collection-wishlist-api']);
-      expect(runCommand).toHaveBeenCalledWith(
-        expect.objectContaining({
-          args: [
-            'add',
-            'apps/shop/api/ShopApi.csproj',
-            'reference',
-            'libs/gaming-collection/wishlist/api/GamingCollectionWishlistApi.csproj'
-          ]
-        })
-      );
-      expect(info).toHaveBeenCalledWith(
-        expect.stringContaining('app.MapGamingCollectionWishlistEndpoints();')
-      );
-      expect(info).not.toHaveBeenCalledWith(expect.stringContaining('AddOpenApi'));
-    });
-
-    it('prints the host steps for a types lib with no `dto-types` target', async () => {
-      addTypesLib();
-      const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
-
-      const callback = await run({ group: 'wishlist' });
-      await callback();
-
-      expect(info).toHaveBeenCalledWith(expect.stringContaining('has no `dto-types` target'));
+      expect(jsLibGenerator).not.toHaveBeenCalled();
+      expect(tree.exists('libs/gaming-collection/services/Endpoints')).toBe(false);
     });
   });
 

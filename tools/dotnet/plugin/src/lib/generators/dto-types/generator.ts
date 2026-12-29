@@ -1,4 +1,5 @@
 import {
+  addBarrelExport,
   addProjectImplicitDependencies,
   addProjectTarget,
   assertProjectIsBackendApp,
@@ -6,10 +7,10 @@ import {
   findDomainProjectsOfType,
   getProjectDomain
 } from '@cybertecpty/nx-utils';
-import { assertNonNullableProps } from '@cybertecpty/utils';
 import {
   formatFiles,
   getProjects,
+  joinPathFragments,
   readProjectConfiguration,
   updateProjectConfiguration,
   type Tree
@@ -22,9 +23,9 @@ const API_UTILS_PROJECT = 'dotnet-api-utils';
 
 /**
  * Configures a types lib to generate its DTO types (ADR 0017): adds a `dto-types` target that
- * reads the host app's OpenAPI document for the lib's domain, and implicit dependencies on the
- * domain's api libs and the shared api utils. The settings every `dto-types` target shares are in
- * `targetDefaults` in `nx.json`.
+ * reads the host app's OpenAPI document for the lib's domain, implicit dependencies on the
+ * domain's api libs and the shared api utils, and the generated file's export from the lib's entry
+ * point. The settings every `dto-types` target shares are in `targetDefaults` in `nx.json`.
  *
  * @throws when `project` is not a types lib or has no domain, `host` is not a backend app or
  * `host` has no `.csproj`.
@@ -47,9 +48,7 @@ export async function dtoTypesGenerator(
 
   libConfig = addProjectImplicitDependencies(
     libConfig,
-    ...findDomainProjectsOfType(tree, libDomain, 'api')
-      .filter(lib => assertNonNullableProps(lib, 'name'))
-      .map(({ name }) => name),
+    ...findDomainProjectsOfType(tree, libDomain, 'api').keys(),
     ...(getProjects(tree).has(API_UTILS_PROJECT) ? [API_UTILS_PROJECT] : [])
   );
 
@@ -67,6 +66,12 @@ export async function dtoTypesGenerator(
   });
 
   updateProjectConfiguration(tree, project, libConfig);
+
+  addBarrelExport(
+    tree,
+    joinPathFragments(libConfig.root, 'src/index.ts'),
+    `export type * from './lib/generated/${libDomain}';`
+  );
 
   if (!rawOptions.skipFormat) {
     await formatFiles(tree);

@@ -3,7 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration } from '@nx/devkit';
 import { prompt } from 'enquirer';
 import { vi } from 'vitest';
-import { chooseHost, findBackendHosts, NO_HOST } from './choose-host';
+import { addToHostEndpoints, chooseHost, findBackendHosts } from './api-host';
 
 vi.mock('enquirer', () => ({ prompt: vi.fn() }));
 
@@ -84,28 +84,107 @@ describe('chooseHost', () => {
 
     await expect(chooseHost(tree, { app: 'shop' })).resolves.toBe('shop-admin-api');
     expect(prompt).toHaveBeenCalledWith(
-      expect.objectContaining({ choices: ['shop-admin-api', 'shop-api', NO_HOST] })
+      expect.objectContaining({ choices: ['shop-admin-api', 'shop-api'] })
     );
   });
 
-  it('asks for a shared lib even with one host, and accepts "none yet"', async () => {
+  it('takes the only host of a shared lib without asking', async () => {
     addHost('shop-api', 'shop');
-    vi.mocked(prompt).mockResolvedValue({ host: NO_HOST });
 
-    await expect(chooseHost(tree, {})).resolves.toBeUndefined();
-    expect(prompt).toHaveBeenCalled();
+    await expect(chooseHost(tree, {})).resolves.toBe('shop-api');
+    expect(prompt).not.toHaveBeenCalled();
   });
 
-  it('chooses none, without asking, in a non-interactive run', async () => {
+  it('asks for `--host` when a non-interactive run has several to choose from', async () => {
     addHost('shop-api', 'shop');
+    addHost('blog-api', 'blog');
     setInteractive(false);
 
-    await expect(chooseHost(tree, {})).resolves.toBeUndefined();
+    await expect(chooseHost(tree, {})).rejects.toThrow(
+      'Pass `--host` with one of: blog-api, shop-api.'
+    );
     expect(prompt).not.toHaveBeenCalled();
   });
 
-  it('chooses none when there is no backend app', async () => {
-    await expect(chooseHost(tree, {})).resolves.toBeUndefined();
-    expect(prompt).not.toHaveBeenCalled();
+  it('throws when there is no backend app', async () => {
+    await expect(chooseHost(tree, {})).rejects.toThrow('can host an `api` lib');
+  });
+});
+
+describe('addToHostEndpoints', () => {
+  const path = 'apps/shop/api/ShopEndpoints.cs';
+  const source = [
+    'internal static class ShopEndpoints',
+    '{',
+    '        // dotnet-lib: documents',
+    '        // dotnet-lib: endpoints',
+    '}',
+    ''
+  ].join('\n');
+  let tree: Tree;
+
+  const add = (namespace = 'BillingApi') =>
+    addToHostEndpoints(tree, 'shop-api', namespace, 'billing');
+
+  beforeEach(() => {
+    tree = createWorkspaceTreeFixture();
+    addProjectConfiguration(tree, 'shop-api', {
+      root: 'apps/shop/api',
+      tags: ['type:app', 'platform:backend', 'app:shop']
+    });
+    tree.write(path, source);
+  });
+
+  it("adds the lib's lines above the markers, with its `using`", () => {
+    add();
+
+    expect(tree.read(path, 'utf-8')).toBe(
+      [
+        'using BillingApi;',
+        'internal static class ShopEndpoints',
+        '{',
+        '        services.AddOpenApi("billing");',
+        '        // dotnet-lib: documents',
+        '        routes.MapBillingEndpoints();',
+        '        // dotnet-lib: endpoints',
+        '}',
+        ''
+      ].join('\n')
+    );
+  });
+
+  it('repeats nothing when run again', () => {
+    add();
+    const first = tree.read(path, 'utf-8');
+
+    add();
+
+    expect(tree.read(path, 'utf-8')).toBe(first);
+  });
+
+  it('rejects a host with no `app:` tag', () => {
+    addProjectConfiguration(tree, 'plain-api', { root: 'apps/plain', tags: ['type:app'] });
+
+    expect(() => addToHostEndpoints(tree, 'plain-api', 'BillingApi', 'billing')).toThrow(
+      'has no `app:` tag'
+    );
+  });
+
+  it.each([
+    ['the file', ''],
+    ['the documents marker', '// dotnet-lib: endpoints'],
+    ['the endpoints marker', '// dotnet-lib: documents']
+  ])('rejects a host missing %s', (_case, content) => {
+    if (content) {
+      tree.write(path, content);
+    } else {
+      tree.delete(path);
+    }
+
+    expect(() => add()).toThrow('needs apps/shop/api/ShopEndpoints.cs');
+  });
+
+  it("rejects a lib whose endpoints class has the host's name", () => {
+    expect(() => add('ShopApi')).toThrow('would clash');
   });
 });

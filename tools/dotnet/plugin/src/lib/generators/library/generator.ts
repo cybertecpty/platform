@@ -1,31 +1,30 @@
+import { jsLibGenerator } from '@cybertecpty/js-plugin';
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
-  addProjectImplicitDependencies,
   assertAppCanOwnLib,
   domainPathToName,
+  getOwningApp,
+  getWorkspaceScope,
   projectDirFromOpts,
   projectNameFromOpts,
   projectTagsFromOptions
 } from '@cybertecpty/nx-utils';
-import type { GeneratorCallback, ProjectConfiguration, Tree } from '@nx/devkit';
+import type { GeneratorCallback, Tree } from '@nx/devkit';
 import {
   addProjectConfiguration,
   formatFiles,
   generateFiles,
   getProjects,
   joinPathFragments,
-  logger,
   names,
   readProjectConfiguration,
-  runTasksInSerial,
-  updateProjectConfiguration
+  runTasksInSerial
 } from '@nx/devkit';
-import { chooseHost } from '../../utils/choose-host';
+import type { SetRequired } from 'type-fest';
+import { addToHostEndpoints, chooseHost } from '../../utils/api-host';
 import { addProjectReference, findProjectCsproj } from '../../utils/csproj';
-import { findDomainApiLibs, findTypesLib } from '../../utils/domain-projects';
-import { hostProgramSteps } from '../../utils/host-program-steps';
 import { addToSolution } from '../../utils/solution';
-import { typesLibGenerator } from '../types-lib/generator';
+import dtoTypesGenerator from '../dto-types/generator';
 import type { DotnetLibGeneratorOptions } from './schema';
 
 /**
@@ -36,12 +35,14 @@ import type { DotnetLibGeneratorOptions } from './schema';
  *
  * The project is added to the root solution by the .NET CLI once the files are written.
  *
- * An `api` library also gets an endpoints class naming its domain's OpenAPI document, a
- * reference from its host app when one is known, and the domain's types lib: a new one from
- * `types-lib` when there is none, or else the new library is added to the existing one.
+ * An `api` library also gets an endpoints class naming its domain's OpenAPI document. Its host app
+ * references it and gains its lines in `{App}Endpoints.cs`. Outside the `shared` domain, the
+ * domain's types lib is created if there is none, and `dto-types` configures it.
  *
- * @throws when `domain` is malformed, `app` does
- * not name a backend app of the workspace, or the project already exists (`addProjectConfiguration` refuses a second project at the same root).
+ * @throws when `domain` is malformed, `app` does not name a backend app of the workspace, or the
+ * project already exists (`addProjectConfiguration` refuses a second project at the same root).
+ * For an `api` library, also when no host can be chosen, the host has no endpoints file with its
+ * markers, or another app owns the types lib.
  */
 export async function dotnetLibGenerator(
   tree: Tree,
@@ -69,6 +70,8 @@ export async function dotnetLibGenerator(
     tmpl: ''
   });
 
+  const tasks: GeneratorCallback[] = [() => addToSolution(projectRoot, assemblyName)];
+
   if (isApi) {
     generateFiles(tree, joinPathFragments(__dirname, 'files', 'api'), projectRoot, {
       assemblyName,
@@ -76,127 +79,83 @@ export async function dotnetLibGenerator(
       domainName: domainPathToName(options.domain),
       tmpl: ''
     });
-  }
 
-  const contractTasks = isApi ? await addToContract(tree, options, name) : [];
+    const host = await chooseHost(tree, { app: options.app, host: options.host });
+
+    addToHostEndpoints(tree, host, assemblyName, domainPathToName(options.domain));
+
+    tasks.push(
+      await setupDtoTypesGeneration(tree, { ...options, host }),
+      addApiProjectReference(tree, host, name)
+    );
+  }
 
   if (!options.skipFormat) {
     await formatFiles(tree);
   }
 
-  const solutionTask = () => addToSolution(projectRoot, assemblyName);
-
-  return runTasksInSerial(solutionTask, ...contractTasks);
+  return runTasksInSerial(...tasks);
 }
 
-/**
- * Brings a new `api` lib into its domain: references it from the host, whether or not there are
- * types to generate, and creates the domain's types lib or connects the lib to the existing one.
- * Returns what is left to run once the files are written.
- */
-async function addToContract(
+function addApiProjectReference(
   tree: Tree,
-  options: DotnetLibGeneratorOptions,
-  apiLib: string
-): Promise<GeneratorCallback[]> {
-  const { app, domain } = options;
-  const typesLib = findTypesLib(tree, { app, domain });
-  const typesHost = typesLib && findDtoTypesHost(typesLib);
-  const host = typesHost ?? (await chooseHost(tree, { app, host: options.host }));
-
-  const typesTask = typesLib
-    ? connectToTypesLib(tree, options, typesLib.name, apiLib, typesHost)
-    : await createTypesLib(tree, options, host);
-
-  return host ? [referenceFromHost(tree, host, apiLib), typesTask] : [typesTask];
-}
-
-/**
- * Adds a domain's further `api` lib to the types lib's implicit dependencies and prints what is
- * left to do in the host. A types lib with no `dto-types` target names no host.
- */
-function connectToTypesLib(
-  tree: Tree,
-  { app, domain, host: chosenHost }: DotnetLibGeneratorOptions,
-  typesLib: string,
-  apiLib: string,
-  typesHost: string | undefined
+  hostAppName: string,
+  apiLibName: string
 ): GeneratorCallback {
-  let config = readProjectConfiguration(tree, typesLib);
+  const hostCsproj = findProjectCsproj(tree, readProjectConfiguration(tree, hostAppName).root);
+  const apiLibCsproj = findProjectCsproj(tree, readProjectConfiguration(tree, apiLibName).root);
 
-  config = addProjectImplicitDependencies(config, apiLib);
-  updateProjectConfiguration(tree, typesLib, config);
-
-  if (!typesHost) {
-    const libs = findDomainApiLibs(tree, { app, domain }).join(', ');
-
-    return () => {
-      logger.info(
-        `${typesLib} has no \`dto-types\` target. In its host app, reference ${libs}, register the \`${domainPathToName(domain)}\` OpenAPI document and map the endpoints.`
-      );
-    };
-  }
-
-  const steps = hostProgramSteps(tree, {
-    host: typesHost,
-    apiLibs: [apiLib],
-    registerDocument: false
-  });
-
-  return () => {
-    if (chosenHost && chosenHost !== typesHost) {
-      logger.info(`\`--host=${chosenHost}\` was ignored: ${typesLib} is typed from ${typesHost}.`);
-    }
-
-    logger.info(steps);
-  };
+  return () => addProjectReference(hostCsproj, apiLibCsproj);
 }
 
-/**
- * Runs `types-lib` for a domain that has no types lib. Without a host, or when another project
- * has the lib's name, it only says why none was created.
- */
-async function createTypesLib(
+async function setupDtoTypesGeneration(
   tree: Tree,
-  { app, domain, skipFormat }: DotnetLibGeneratorOptions,
-  host: string | undefined
+  options: SetRequired<DotnetLibGeneratorOptions, 'host'>
 ): Promise<GeneratorCallback> {
-  const name = projectNameFromOpts({ domain, platform: 'shared', type: 'types' });
+  const { app, domain, host } = options;
+  let callback: GeneratorCallback = () => {
+    /* */
+  };
 
-  if (getProjects(tree).has(name)) {
-    return () => {
-      logger.info(`No types lib was created: a project named ${name} already exists.`);
-    };
+  // The `shared` domain's types lib is hand-written, so nothing is generated into it.
+  if (domain === 'shared') {
+    return callback;
   }
 
-  if (!host) {
-    const appOption = app ? ` --app=${app}` : '';
+  const typesLibOptions = { app, domain, platform: 'shared', type: 'types' } as const;
+  const typesLib = projectNameFromOpts(typesLibOptions);
+  const existing = getProjects(tree).get(typesLib);
 
-    return () => {
-      logger.info(
-        `No host app was chosen, so no types lib was created for \`${domainPathToName(domain)}\`. Once one serves it, reference the domain's \`api\` libs from it and run:\n  nx g @cybertecpty/dotnet-plugin:types-lib --domain=${domain}${appOption} --host={project}`
+  if (existing) {
+    const owner = getOwningApp(existing);
+
+    if (owner && owner !== app) {
+      throw new Error(
+        `\`${typesLib}\` belongs to \`${owner}\`, so this \`api\` lib cannot use it.`
       );
-    };
+    }
+  } else {
+    const importPath = `${getWorkspaceScope(tree)}/${typesLib}`;
+
+    callback = await jsLibGenerator(tree, {
+      ...typesLibOptions,
+      importPath,
+      skipFormat: true
+    });
+
+    const root = projectDirFromOpts(typesLibOptions);
+    generateFiles(tree, joinPathFragments(__dirname, 'files', 'types-lib'), root, {
+      domainName: domainPathToName(domain),
+      host,
+      importPath,
+      name: typesLib,
+      tmpl: ''
+    });
   }
 
-  return typesLibGenerator(tree, { app, domain, host, skipFormat });
-}
+  await dtoTypesGenerator(tree, { ...options, project: typesLib });
 
-/** The app a types lib's `dto-types` target builds, if it has one. */
-function findDtoTypesHost(typesLib: ProjectConfiguration): string | undefined {
-  const build = typesLib.targets?.['dto-types']?.dependsOn?.find(
-    dependency => typeof dependency === 'string' && dependency.endsWith(':build')
-  );
-
-  return typeof build === 'string' ? build.slice(0, -':build'.length) : undefined;
-}
-
-/** Adds the `api` lib to the host's `.csproj`, once the files are written. */
-function referenceFromHost(tree: Tree, host: string, apiLib: string): GeneratorCallback {
-  const hostCsproj = findProjectCsproj(tree, readProjectConfiguration(tree, host).root);
-  const csproj = findProjectCsproj(tree, readProjectConfiguration(tree, apiLib).root);
-
-  return () => addProjectReference(hostCsproj, csproj);
+  return callback;
 }
 
 export default dotnetLibGenerator;

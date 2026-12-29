@@ -643,7 +643,7 @@ amendments.
 - **The `dto-types` target is written out in the lib's `project.json`, not inferred.** A plugin for
   it (#519) needed an opt-in file and had to find the host app by parsing project files, although an
   app-owned lib's path already names its app. The `dto-types` generator writes the target instead
-  (#520), and `types-lib` runs it.
+  (#520), and `dotnet-lib` runs it.
 - **Consumer tasks list the generated files as inputs** (`dependentTasksOutputFiles`), because
   gitignored files are not otherwise part of a task's hash.
 - The "existing `type:types` lib" of ADR 0004's 2026-11-13 amendment is replaced too.
@@ -674,7 +674,7 @@ paths for the record.
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: the `types-lib` generator and `gaming-collection-types`
+- Implemented by: the `dotnet-lib` generator and `gaming-collection-types`
 
 A generated types lib is tagged `platform:shared`, not `platform:frontend`. It holds only types,
 so any platform can import it. This replaces the `platform:frontend` tag in the earlier sections
@@ -682,3 +682,18 @@ and in ADR 0004's description of the generated client lib.
 
 As for every `platform:shared` lib, its `tsconfig.lib.json` loads no `node` types. An app with no
 frontend project can now own one.
+
+## Amendment (2026-12-29): hosts keep their `api` wiring in `{App}Endpoints.cs`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: the `dotnet-lib` generator and `gamers-source-api` (#520); #417 lists what a new
+  API app must provide
+
+An API app registers its domains' OpenAPI documents and maps its `api` libs' endpoints in
+`{App}Endpoints.cs`, where `{App}` is the app's name in PascalCase. `Program.cs` calls its
+`Add{App}Documents` and `Map{App}Endpoints` methods. `dotnet-lib` inserts a new `api` lib's lines
+above the `// dotnet-lib:` marker comments, and fails when the file or a marker is missing.
+
+Editing `Program.cs` was rejected: each app arranges it differently. Printing the steps was
+rejected: a skipped step fails later, without saying what is missing.

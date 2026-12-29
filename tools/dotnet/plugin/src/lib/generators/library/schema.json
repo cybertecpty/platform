@@ -48,7 +48,7 @@
     },
     "host": {
       "type": "string",
-      "description": "The backend app project that serves the domain's endpoints, passed to `types-lib` when an `api` library's domain has no types lib yet."
+      "description": "For an `api` library, the backend app project that serves the endpoints. Picked automatically when there is only one."
     },
     "skipFormat": {
       "description": "Skip formatting files.",

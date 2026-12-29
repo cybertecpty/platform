@@ -125,7 +125,7 @@ describe('finding the projects of a domain', () => {
     return tree;
   }
 
-  const names = (projects: { name?: string }[]) => projects.map(({ name }) => name).sort();
+  const names = (projects: Map<string, unknown>) => [...projects.keys()].sort();
 
   it('lists every project of the domain', () => {
     const projects = findProjectsBelongingToDomain(createDomainTreeFixture(), 'billing');
@@ -146,7 +146,7 @@ describe('finding the projects of a domain', () => {
   });
 
   it('lists nothing for a domain with no projects', () => {
-    expect(findDomainProjectsOfType(createDomainTreeFixture(), 'catalog', 'api')).toEqual([]);
+    expect(findDomainProjectsOfType(createDomainTreeFixture(), 'catalog', 'api').size).toBe(0);
   });
 });
 
