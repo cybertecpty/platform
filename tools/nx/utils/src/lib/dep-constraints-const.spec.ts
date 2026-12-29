@@ -109,6 +109,12 @@ describe('dep-constraints-const', () => {
       expect(check(source, target)).toEqual([]);
     });
 
+    it('rejects a nested subdomain whose parent is not listed', () => {
+      expect(() => domainFamilyRows('billing', 'checkout/express')).toThrow(
+        "lists 'checkout/express' without 'checkout'"
+      );
+    });
+
     // `billing-reports` shares the prefix but is not listed, so it is a domain of its own.
     it.each([
       ['billing', 'billing-checkout'],

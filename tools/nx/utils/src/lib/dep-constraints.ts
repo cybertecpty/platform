@@ -9,33 +9,39 @@ import { domainPathToName, domainTag, splitDomainPath } from './project-domains'
 import { hasProjectTag } from './project-tags';
 
 /**
- * Throws unless `domain` is a domain without subdomains, or a subdomain whose constraint row puts it
- * in its domain's family. With no row, nothing on the `domain:` axis restricts the subdomain's
- * libs, which the boundary checks would not report. The tag joins the path with hyphens, so a row
- * may also belong to an unrelated domain of the same spelling.
+ * Throws unless `domain` is a domain without subdomains, or a subdomain whose constraint row allows
+ * every domain above it. With no row, nothing on the `domain:` axis restricts the subdomain's libs,
+ * which the boundary checks would not report. The tag joins the path with hyphens, so a row may
+ * also belong to an unrelated domain of the same spelling.
  */
 export function assertSubdomainHasConstraint(
   domain: string,
   constraints: ReadonlyArray<DependencyConstraint> = DEP_CONSTRAINTS
 ): void {
-  const [root, ...subdomains] = splitDomainPath(domain);
+  const segments = splitDomainPath(domain);
 
-  if (subdomains.length === 0) {
+  if (segments.length === 1) {
     return;
   }
 
-  const tag = domainTag(domainPathToName(domain));
-  const rootTag = domainTag(root);
+  const [root, ...subdomains] = segments;
   const singleTagRows = constraints.filter(isSingleSrcTagConstraint);
-  const row = singleTagRows.find(constraint => constraint.sourceTag === tag);
+  const findRow = (path: string[]) => {
+    const tag = domainTag(domainPathToName(path.join('/')));
 
-  if (row?.onlyDependOnLibsWithTags?.includes(rootTag)) {
+    return { tag, row: singleTagRows.find(constraint => constraint.sourceTag === tag) };
+  };
+  const { tag, row } = findRow(segments);
+  const ancestorTags = subdomains.map((_, level) => findRow(segments.slice(0, level + 1)).tag);
+  const refused = ancestorTags.find(ancestor => !row?.onlyDependOnLibsWithTags?.includes(ancestor));
+
+  if (row && !refused) {
     return;
   }
 
   if (row) {
     throw new Error(
-      `\`${tag}\` belongs to another domain, so \`${domain}\` would share its boundary. Choose another subdomain name.`
+      `The \`${tag}\` row does not allow \`${refused}\`. If it is for \`${domain}\`, list that with \`domainFamilyRows\`, using \`/\` between levels. If it belongs to another domain, choose another subdomain name.`
     );
   }
 
@@ -45,11 +51,15 @@ export function assertSubdomainHasConstraint(
     );
   }
 
-  const subdomain = subdomains.join('/');
-  // One call lists a domain's whole family.
-  const fix = singleTagRows.some(constraint => constraint.sourceTag === rootTag)
-    ? `Add '${subdomain}' to the existing \`domainFamilyRows('${root}', ...)\` call`
-    : `Add \`...domainFamilyRows('${root}', '${subdomain}')\` to DEP_CONSTRAINTS`;
+  // Every level needs listing, so name each one that has no row yet.
+  const missing = subdomains
+    .map((_, level) => subdomains.slice(0, level + 1))
+    .filter(levels => !findRow([root, ...levels]).row)
+    .map(levels => `'${levels.join('/')}'`)
+    .join(', ');
+  const fix = findRow([root]).row
+    ? `Add ${missing} to the \`domainFamilyRows('${root}', ...)\` call in DEP_CONSTRAINTS, replacing a hand-written \`${domainTag(root)}\` row with that call,`
+    : `Add \`...domainFamilyRows('${root}', ${missing})\` to DEP_CONSTRAINTS`;
 
   throw new Error(
     `The subdomain \`${domain}\` has no \`${tag}\` boundary row. ${fix} in tools/nx/utils/src/lib/dep-constraints-const.mts.`

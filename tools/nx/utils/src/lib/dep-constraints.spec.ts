@@ -58,22 +58,39 @@ describe('dep-constraints', () => {
       expect(() => assertSubdomainHasConstraint(domain, constraints)).not.toThrow();
     });
 
-    it('says to extend the call of a domain that has rows', () => {
+    it('says to extend the call of a domain that has a row', () => {
       expect(() => assertSubdomainHasConstraint('billing/invoices', constraints)).toThrow(
-        "Add 'invoices' to the existing `domainFamilyRows('billing', ...)` call"
+        "Add 'invoices' to the `domainFamilyRows('billing', ...)` call in DEP_CONSTRAINTS, replacing a hand-written `domain:billing` row with that call"
       );
     });
 
-    it('says to add a call for a domain that has no rows', () => {
+    it('says to add a call for a domain that has no row', () => {
       expect(() => assertSubdomainHasConstraint('games/wishlist', constraints)).toThrow(
         "Add `...domainFamilyRows('games', 'wishlist')`"
+      );
+    });
+
+    it('asks for every level of a nested subdomain that has no row', () => {
+      expect(() => assertSubdomainHasConstraint('games/lists/shared', constraints)).toThrow(
+        "Add `...domainFamilyRows('games', 'lists', 'lists/shared')`"
+      );
+      expect(() => assertSubdomainHasConstraint('billing/checkout/express', constraints)).toThrow(
+        "Add 'checkout/express' to"
+      );
+    });
+
+    it('rejects a nested subdomain whose row leaves out a domain above it', () => {
+      const rows = domainFamilyRows('billing', 'checkout', 'checkout-express');
+
+      expect(() => assertSubdomainHasConstraint('billing/checkout/express', rows)).toThrow(
+        'The `domain:billing-checkout-express` row does not allow `domain:billing-checkout`'
       );
     });
 
     it("rejects a subdomain whose tag is another domain's", () => {
       expect(() =>
         assertSubdomainHasConstraint('gaming/collection', domainFamilyRows('gaming-collection'))
-      ).toThrow('`domain:gaming-collection` belongs to another domain');
+      ).toThrow('The `domain:gaming-collection` row does not allow `domain:gaming`');
     });
 
     it('points a `shared` subdomain to `--group`, since no row would suit it', () => {

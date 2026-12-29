@@ -436,6 +436,8 @@ reality" with nothing enforcing it. This amendment removes the second place.
 
 ### Decision
 
+_The family-scoped rows below are superseded by the 2026-12-29 amendment below._
+
 - **No `workspaceDomains` map.** The `domain:` tags on projects are the only registry. A
   domain exists when at least one project carries its tag.
 - **Collect, don't list.** A `collectTags(prefix)` helper in `nx-utils` reads every
@@ -687,7 +689,7 @@ For the family rule:
   replaces the base ADR's group guidance for product domains, including "supply `--group` on the
   very first lib" and the grouped product-domain examples.
 - **A domain family is listed in `DEP_CONSTRAINTS`** with
-  `domainFamilyRows('billing', 'checkout', 'invoices')`, which gives each member a row. It replaces the glob row under "Subdomains: tag semantics", and the
+  `domainFamilyRows('billing', 'checkout', 'invoices')`, which gives each member a row. A nested subdomain is listed with `/`, after its parent. It replaces the glob row under "Subdomains: tag semantics", and the
   generated glob rows the 2026-10-14 amendment planned. Generating the rows from tags would have to
   tell a subdomain tag from a longer domain name, which the tag alone cannot do.
 - **Dependencies run from child to parent.** A member may depend on itself, the domains above it

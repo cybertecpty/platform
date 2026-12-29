@@ -53,6 +53,7 @@ export async function ngLibGenerator(
   rawOptions: NgLibGeneratorOptions
 ): Promise<GeneratorCallback> {
   assertGroupOnlyInSharedDomain({ ...rawOptions, platform: 'frontend' });
+  assertSubdomainHasConstraint(rawOptions.domain);
 
   const options = normalizeOptions(tree, rawOptions);
   const { name, type, unitTestRunner } = options;
@@ -193,10 +194,6 @@ function normalizeOptions(
   // Check `app` before anything is written: the options, then the workspace (the app exists and
   // shares the platform).
   assertAppCanOwnLib(tree, { ...rawOptions, platform: 'frontend' });
-
-  if (rawOptions.domain) {
-    assertSubdomainHasConstraint(rawOptions.domain);
-  }
 
   let options: NormalizedNgLibGeneratorOptions = normalizeProjectOptions({
     ...rawOptions,

@@ -228,9 +228,20 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
  *
  * @param domain - The product domain, such as `billing`.
  * @param subdomains - Each subdomain's path below the domain (`checkout`, `checkout/express`).
+ * Every level is listed.
+ *
+ * @throws when a nested subdomain's parent is not listed, since that level has no row.
  */
 export function domainFamilyRows(domain: string, ...subdomains: string[]): DependencyConstraint[] {
   return ['', ...subdomains].map(subdomain => {
+    const parent = subdomain.split('/').slice(0, -1).join('/');
+
+    if (parent && !subdomains.includes(parent)) {
+      throw new Error(
+        `\`domainFamilyRows('${domain}')\` lists '${subdomain}' without '${parent}'.`
+      );
+    }
+
     const segments = [domain, ...(subdomain ? subdomain.split('/') : [])];
     // The domain's tag, then each level down to this member's own.
     const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('-')}`);
