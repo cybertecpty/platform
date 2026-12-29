@@ -38,7 +38,7 @@
     },
     "group": {
       "type": "string",
-      "description": "An optional label, with optional `/`-separated nested labels, distinguishing this library from siblings of the same type (ADR 0009). Only for the `shared` domain only; divide a product domain into subdomains instead (`--domain=billing/checkout`).",
+      "description": "An optional label, with optional `/`-separated nested labels, distinguishing this library from siblings of the same type (ADR 0009). Only for the `shared` domain; divide a product domain into subdomains instead (`--domain=billing/checkout`).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
     "app": {

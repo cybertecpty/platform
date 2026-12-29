@@ -65,6 +65,12 @@ describe('dep-constraints', () => {
       );
     });
 
+    it('points a `shared` subdomain to `--group`, since no row would suit it', () => {
+      expect(() => assertSubdomainHasConstraint('shared/angular/logging', constraints)).toThrow(
+        'Use `--domain=shared --group=angular/logging`'
+      );
+    });
+
     it('checks the workspace rows by default', () => {
       expect(() => assertSubdomainHasConstraint('gaming-collection/wishlist')).toThrow(
         'domain:gaming-collection-wishlist'

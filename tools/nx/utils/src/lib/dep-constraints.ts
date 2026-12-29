@@ -29,6 +29,12 @@ export function assertSubdomainHasConstraint(
     return;
   }
 
+  if (root === 'shared') {
+    throw new Error(
+      `The \`shared\` domain has no subdomains. Use \`--domain=shared --group=${subdomains.join('/')}\` instead.`
+    );
+  }
+
   const subdomain = subdomains.join('-');
 
   throw new Error(
