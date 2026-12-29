@@ -9,9 +9,10 @@ import { domainPathToName, domainTag, splitDomainPath } from './project-domains'
 import { hasProjectTag } from './project-tags';
 
 /**
- * Throws when `domain` names a subdomain that no constraint row has as its source tag. Nothing on
- * the `domain:` axis would restrict its libs, which the boundary checks would not report. A domain
- * without subdomains passes.
+ * Throws unless `domain` is a domain without subdomains, or a subdomain whose constraint row puts it
+ * in its domain's family. With no row, nothing on the `domain:` axis restricts the subdomain's
+ * libs, which the boundary checks would not report. The tag joins the path with hyphens, so a row
+ * may also belong to an unrelated domain of the same spelling.
  */
 export function assertSubdomainHasConstraint(
   domain: string,
@@ -24,9 +25,18 @@ export function assertSubdomainHasConstraint(
   }
 
   const tag = domainTag(domainPathToName(domain));
+  const rootTag = domainTag(root);
+  const singleTagRows = constraints.filter(isSingleSrcTagConstraint);
+  const row = singleTagRows.find(constraint => constraint.sourceTag === tag);
 
-  if (constraints.some(row => isSingleSrcTagConstraint(row) && row.sourceTag === tag)) {
+  if (row?.onlyDependOnLibsWithTags?.includes(rootTag)) {
     return;
+  }
+
+  if (row) {
+    throw new Error(
+      `\`${tag}\` belongs to another domain, so \`${domain}\` would share its boundary. Choose another subdomain name.`
+    );
   }
 
   if (root === 'shared') {
@@ -36,9 +46,13 @@ export function assertSubdomainHasConstraint(
   }
 
   const subdomain = subdomains.join('-');
+  // A second call for a domain would repeat its rows, and every row for a tag has to pass.
+  const fix = singleTagRows.some(constraint => constraint.sourceTag === rootTag)
+    ? `Add '${subdomain}' to the existing \`domainFamilyRows('${root}', ...)\` call`
+    : `Add \`...domainFamilyRows('${root}', '${subdomain}')\` to DEP_CONSTRAINTS`;
 
   throw new Error(
-    `The subdomain \`${domain}\` has no \`${tag}\` boundary row. Add \`...domainFamilyRows('${root}', '${subdomain}')\` to DEP_CONSTRAINTS in tools/nx/utils/src/lib/dep-constraints-const.mts, or add '${subdomain}' to the existing \`${root}\` call.`
+    `The subdomain \`${domain}\` has no \`${tag}\` boundary row. ${fix} in tools/nx/utils/src/lib/dep-constraints-const.mts.`
   );
 }
 

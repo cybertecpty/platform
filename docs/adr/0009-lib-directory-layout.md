@@ -692,7 +692,10 @@ For the family rule:
   generated glob rows the 2026-10-14 amendment planned. Generating the rows from tags would have to
   tell a subdomain tag from a longer domain name, which the tag alone cannot do.
 - **`ts-lib`, `ng-lib` and `dotnet-lib` reject a subdomain that has no row.** Without one, nothing on
-  the `domain:` axis restricts its libs, and lint passes.
+  the `domain:` axis restricts its libs, and lint passes. They also reject one whose tag is another
+  domain's (`gaming/collection` beside `gaming-collection`).
+- **`shared` has no subdomains.** No row suits one: the `domain:shared` row would still apply to the
+  `shared` domain, and no other domain could import the subdomain. Use a group.
 
 ### Consequences
 

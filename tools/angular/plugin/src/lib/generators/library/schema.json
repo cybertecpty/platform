@@ -42,12 +42,12 @@
     },
     "app": {
       "type": "string",
-      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a `platform:frontend` `type:app` project. Rejected with the `shared` domain, and `any` is reserved.",
+      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a `platform:frontend` `type:app` project. Rejected with the `shared` domain, and `any` is reserved.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "group": {
       "type": "string",
-      "description": "An optional label (and optional `/`-separated nested labels, e.g. `angular/logging`) distinguishing this library from siblings of the same type. Only for the `shared` domain; divide a product domain into subdomains instead (`--domain=billing/checkout`). Omittable for a domain-singleton type; expected from the first library for a type that's typically many-per-domain (`utils`, `testing`) to avoid a rename later (ADR 0009).",
+      "description": "An optional label (and optional `/`-separated nested labels, e.g. `angular/logging`) distinguishing this library from siblings of the same type. Only for the `shared` domain; divide a product domain into subdomains instead (`--domain=billing/checkout`). In `shared`, omittable for a type it has one of; expected from the first library for a type it typically has many of (`utils`, `testing`) to avoid a rename later (ADR 0009).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
     "name": {

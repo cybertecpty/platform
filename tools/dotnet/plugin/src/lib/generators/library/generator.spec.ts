@@ -375,6 +375,15 @@ describe('dotnetLibGenerator', () => {
       expect(tree.listChanges()).toHaveLength(changes);
     });
 
+    it('rejects a `group` in a product domain and writes nothing', async () => {
+      const changes = tree.listChanges().length;
+
+      await expect(run({ group: 'wishlist' })).rejects.toThrow(
+        '`--group` is only allowed in the `shared` domain'
+      );
+      expect(tree.listChanges()).toHaveLength(changes);
+    });
+
     it('rejects a malformed domain', async () => {
       await expect(run({ domain: 'Gaming Collection' })).rejects.toThrow();
     });

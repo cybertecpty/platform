@@ -23,7 +23,7 @@ directory, and tag conventions (ADR 0009).
 - A library under `libs/` of a product domain (not `shared`) is tagged `app:any`, so any app may use
   it (ADR 0004).
 - `--app` makes the library app-owned (ADR 0023): it is placed under `apps/<app>/` in place of
-  `libs/`, with the same `<domain>[/<subdomain>...]/[<group>/]<type>` below it, and gets an
+  `libs/`, with `<domain>[/<subdomain>...]/<type>` below it, and gets an
   `app:<app>` tag. The name is unchanged. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a
   `type:app` project that shares the library's platform (a `shared` library fits any app). `--app` is rejected with `--platform=tools`
   and the `shared` domain, and nothing is written when it is rejected.

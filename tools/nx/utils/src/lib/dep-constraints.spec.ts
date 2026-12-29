@@ -9,6 +9,7 @@ import {
   isComboSrcTagConstraint,
   isSingleSrcTagConstraint
 } from './dep-constraints';
+import { domainFamilyRows } from './dep-constraints-const.mjs';
 
 const API_CONSTRAINT_FIXTURE: DependencyConstraint = {
   sourceTag: 'type:api',
@@ -51,18 +52,28 @@ const prefixWithEdge = (
 
 describe('dep-constraints', () => {
   describe('assertSubdomainHasConstraint', () => {
-    const constraints: DependencyConstraint[] = [
-      { sourceTag: 'domain:billing-checkout', onlyDependOnLibsWithTags: ['domain:shared'] }
-    ];
+    const constraints = domainFamilyRows('billing', 'checkout');
 
     it.each(['billing', 'billing/checkout'])('accepts %s', domain => {
       expect(() => assertSubdomainHasConstraint(domain, constraints)).not.toThrow();
     });
 
-    it('rejects a subdomain with no row, saying which row to add', () => {
+    it('says to extend the call of a domain that has rows, since a second one would block it', () => {
       expect(() => assertSubdomainHasConstraint('billing/invoices', constraints)).toThrow(
-        "`...domainFamilyRows('billing', 'invoices')`"
+        "Add 'invoices' to the existing `domainFamilyRows('billing', ...)` call"
       );
+    });
+
+    it('says to add a call for a domain that has no rows', () => {
+      expect(() => assertSubdomainHasConstraint('games/wishlist', constraints)).toThrow(
+        "Add `...domainFamilyRows('games', 'wishlist')`"
+      );
+    });
+
+    it("rejects a subdomain whose tag is another domain's", () => {
+      expect(() =>
+        assertSubdomainHasConstraint('gaming/collection', domainFamilyRows('gaming-collection'))
+      ).toThrow('`domain:gaming-collection` belongs to another domain');
     });
 
     it('points a `shared` subdomain to `--group`, since no row would suit it', () => {

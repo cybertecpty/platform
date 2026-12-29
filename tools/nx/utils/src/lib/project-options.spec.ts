@@ -305,7 +305,7 @@ describe('project-options', () => {
     it.each([
       ['billing', 'cart', '--domain=billing/cart'],
       ['billing/checkout', 'format/currency', '--domain=billing/checkout/format/currency'],
-      ['shared/angular', 'logging', '--domain=shared/angular/logging']
+      ['shared/angular', 'logging', '--domain=shared --group=angular/logging']
     ])('is rejected for %s, suggesting a subdomain', (domain, group, suggestion) => {
       expect(() =>
         projectDirFromOpts({ domain, group, platform: 'shared', type: 'utils' })

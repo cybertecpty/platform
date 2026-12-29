@@ -160,6 +160,13 @@ describe('jsLibGenerator', () => {
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
+    it('rejects a `group` in a product domain before delegating', async () => {
+      await expect(
+        run(tree, { domain: 'billing', platform: 'shared', type: 'utils', group: 'cart' })
+      ).rejects.toThrow('`--group` is only allowed in the `shared` domain');
+      expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
+    });
+
     it('rejects a malformed `group` before delegating', async () => {
       await expect(
         run(tree, { domain: 'shared', platform: 'shared', type: 'utils', group: 'Bad_Group' })

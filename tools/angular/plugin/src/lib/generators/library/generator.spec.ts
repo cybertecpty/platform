@@ -157,6 +157,13 @@ describe('ngLibGenerator', () => {
       expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
+    it('rejects a `group` in a product domain before delegating', async () => {
+      await expect(run(tree, { type: 'ui', group: 'cart' })).rejects.toThrow(
+        '`--group` is only allowed in the `shared` domain'
+      );
+      expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
+    });
+
     it('derives the name, directory and tags from a nested group', async () => {
       await run(tree, { type: 'utils', domain: 'shared', group: 'angular/logging' });
 

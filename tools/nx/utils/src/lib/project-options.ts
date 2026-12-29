@@ -185,7 +185,14 @@ function assertGroupOnlyInSharedDomain(options: NxProjectOptions): void {
     return;
   }
 
+  // `shared` has no subdomains, so a `shared/x` domain folds `x` back into the group.
+  const [root, ...subdomains] = splitDomainPath(domainPath);
+  const suggestion =
+    root === 'shared'
+      ? `--domain=shared --group=${[...subdomains, group].join('/')}`
+      : `--domain=${domainPath}/${group}`;
+
   throw new Error(
-    `\`--group\` is only allowed in the \`shared\` domain. Use \`--domain=${domainPath}/${group}\` to divide \`${domainPath}\` into a subdomain.`
+    `\`--group\` is only allowed in the \`shared\` domain. Use \`${suggestion}\` instead.`
   );
 }
