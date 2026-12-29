@@ -7,16 +7,16 @@
   "type": "object",
   "examples": [
     {
-      "command": "nx g ts-lib utils --domain=billing --platform=shared --group=orchestration",
-      "description": "Generates `billing-orchestration-utils` at `libs/billing/orchestration/utils`."
+      "command": "nx g ts-lib utils --domain=shared --platform=shared --group=orchestration",
+      "description": "Generates `orchestration-utils` at `libs/shared/orchestration/utils`."
     },
     {
       "command": "nx g ts-lib types --domain=billing/checkout --platform=shared",
       "description": "Generates `billing-checkout-types` at `libs/billing/checkout/types`, tagged `app:any` and `domain:billing-checkout`."
     },
     {
-      "command": "nx g ts-lib utils --domain=billing --platform=shared --group=format --app=cybertec-io",
-      "description": "Generates `billing-format-utils` at `apps/cybertec-io/billing/format/utils`, tagged `app:cybertec-io,domain:billing,platform:shared,type:utils` (ADR 0023)."
+      "command": "nx g ts-lib utils --domain=billing --platform=shared --app=cybertec-io",
+      "description": "Generates `billing-utils` at `apps/cybertec-io/billing/utils`, tagged `app:cybertec-io,domain:billing,platform:shared,type:utils` (ADR 0023)."
     },
     {
       "command": "nx g ts-lib testing --platform=tools --group=nx",
@@ -36,7 +36,7 @@
     },
     "domain": {
       "type": "string",
-      "description": "The product domain (and optional `/`-separated subdomains, e.g. `billing/checkout`) this library belongs to. Required for every `--platform` except `tools` — a `libs/` project is never domain-exempt, while a `tools/` project always is, so `--domain` is rejected for `--platform=tools` (ADR 0009).",
+      "description": "The product domain (and optional `/`-separated subdomains, e.g. `billing/checkout`) this library belongs to. A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`). Required for every `--platform` except `tools` — a `libs/` project is never domain-exempt, while a `tools/` project always is, so `--domain` is rejected for `--platform=tools` (ADR 0009).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
       "x-priority": "important"
     },
@@ -48,12 +48,12 @@
     },
     "app": {
       "type": "string",
-      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/[<group>/]<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a `type:app` project that shares the library's platform (a `shared` library fits any app). Rejected with `--platform=tools` and the `shared` domain, and `any` is reserved.",
+      "description": "The app that owns this library (ADR 0023). The library is placed under `apps/<app>/<domain>[/<subdomain>...]/<type>` instead of `libs`, and tagged `app:<app>`. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a `type:app` project that shares the library's platform (a `shared` library fits any app). Rejected with `--platform=tools` and the `shared` domain, and `any` is reserved.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     },
     "group": {
       "type": "string",
-      "description": "An optional label (and optional `/`-separated nested labels, e.g. `angular/logging`) distinguishing this library from siblings of the same type within its domain. Omittable for a domain-singleton type; expected from the first library for a type that's typically many-per-domain (`utils`, `testing`) to avoid a rename later (ADR 0009).",
+      "description": "An optional label (and optional `/`-separated nested labels, e.g. `angular/logging`) distinguishing this library from siblings of the same type. Only for the `shared` domain; divide a product domain into subdomains instead (`--domain=billing/checkout`). In `shared`, omittable for a type it has one of; expected from the first library for a type it typically has many of (`utils`, `testing`) to avoid a rename later (ADR 0009).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
     },
     "name": {

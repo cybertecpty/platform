@@ -1,6 +1,6 @@
 import { createProjectNodeFixture } from '@cybertecpty/nx-testing';
 import { checkDepConstraints, isSingleSrcTagConstraint } from './dep-constraints';
-import { DEP_CONSTRAINTS } from './dep-constraints-const.mjs';
+import { DEP_CONSTRAINTS, domainFamilyRows } from './dep-constraints-const.mjs';
 
 const ANGULAR_HTTP_ENTRY_POINT = '@angular/common/http';
 
@@ -82,6 +82,49 @@ describe('dep-constraints-const', () => {
 
       expect(checkDepConstraints(anyLib, ownedLib, DEP_CONSTRAINTS)).toEqual([
         expect.stringContaining('tagged with "app:any" can only depend')
+      ]);
+    });
+  });
+
+  describe('a domain family', () => {
+    const constraints = [
+      ...DEP_CONSTRAINTS,
+      ...domainFamilyRows('billing', 'checkout', 'checkout/express', 'invoices')
+    ];
+    const createLib = (domain: string) =>
+      createProjectNodeFixture({
+        name: `${domain}-types`,
+        tags: ['app:any', `domain:${domain}`, 'platform:shared', 'type:types']
+      });
+    const check = (source: string, target: string) =>
+      checkDepConstraints(createLib(source), createLib(target), constraints);
+
+    it.each([
+      ['billing-checkout', 'billing'],
+      ['billing-checkout-express', 'billing-checkout'],
+      ['billing-checkout-express', 'billing'],
+      ['billing-checkout', 'billing-checkout'],
+      ['billing-checkout', 'shared']
+    ])('lets %s depend on %s', (source, target) => {
+      expect(check(source, target)).toEqual([]);
+    });
+
+    it('rejects a nested subdomain whose parent is not listed', () => {
+      expect(() => domainFamilyRows('billing', 'checkout/express')).toThrow(
+        "lists 'checkout/express' without 'checkout'"
+      );
+    });
+
+    // `billing-reports` shares the prefix but is not listed, so it is a domain of its own.
+    it.each([
+      ['billing', 'billing-checkout'],
+      ['billing-checkout', 'billing-checkout-express'],
+      ['billing-checkout', 'billing-invoices'],
+      ['billing-checkout', 'gaming-collection'],
+      ['billing-checkout', 'billing-reports']
+    ])('stops %s depending on %s', (source, target) => {
+      expect(check(source, target)).toEqual([
+        expect.stringContaining(`tagged with "domain:${source}" can only`)
       ]);
     });
   });

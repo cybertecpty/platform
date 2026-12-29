@@ -47,13 +47,10 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     sourceTag: 'app:any',
     onlyDependOnLibsWithTags: ['app:any', 'domain:shared']
   },
-  {
-    // domain:gaming-collection: which games a user owns, plays and wants
-    // (`apps/gamers-source/gaming-collection/*`). Isolated: it may depend on its own domain and
-    // domain:shared, whatever the lib's `type:`.
-    sourceTag: 'domain:gaming-collection',
-    onlyDependOnLibsWithTags: ['domain:gaming-collection', 'domain:shared']
-  },
+  // domain:gaming-collection: which games a user owns, plays and wants
+  // (`apps/gamers-source/gaming-collection/*`). Isolated: it may depend on its own domain and
+  // domain:shared, whatever the lib's `type:`.
+  ...domainFamilyRows('gaming-collection'),
   {
     // Backend code. May use other backend libs and
     // environment-agnostic platform:shared libs, but never platform:frontend or
@@ -222,3 +219,36 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     bannedExternalImports: ['@angular/common/http']
   }
 ];
+
+/**
+ * The `domain:` rows of a product domain and its subdomains. Dependencies run from child to parent:
+ * each may depend on itself, the domains above it and `domain:shared`, never on a child or a
+ * sibling. Subdomains are listed, because a `domain:<domain>*` glob would also match an unrelated
+ * domain with the same prefix (ADR 0009 amendment, 2026-12-29).
+ *
+ * @param domain - The product domain, such as `billing`.
+ * @param subdomains - Each subdomain's path below the domain (`checkout`, `checkout/express`).
+ * Every level is listed.
+ *
+ * @throws when a nested subdomain's parent is not listed, since that level has no row.
+ */
+export function domainFamilyRows(domain: string, ...subdomains: string[]): DependencyConstraint[] {
+  return ['', ...subdomains].map(subdomain => {
+    const parent = subdomain.split('/').slice(0, -1).join('/');
+
+    if (parent && !subdomains.includes(parent)) {
+      throw new Error(
+        `\`domainFamilyRows('${domain}')\` lists '${subdomain}' without '${parent}'.`
+      );
+    }
+
+    const segments = [domain, ...(subdomain ? subdomain.split('/') : [])];
+    // The domain's tag, then each level down to this member's own.
+    const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('-')}`);
+
+    return {
+      sourceTag: lineage[lineage.length - 1],
+      onlyDependOnLibsWithTags: [...lineage, 'domain:shared']
+    };
+  });
+}

@@ -32,6 +32,33 @@ export interface ForceTestingLibNotBuildableOptions<V extends boolean | string |
 }
 
 /**
+ * A group carries no tag, so in a product domain it would divide libs without isolating them:
+ * a subdomain does that (ADR 0009 amendment, 2026-12-29). `tools` and app projects have no domain
+ * to divide.
+ *
+ * @throws when a library outside the `shared` domain has a `group`.
+ */
+export function assertGroupOnlyInSharedDomain(options: NxProjectOptions): void {
+  const { group, type } = options;
+  const domainPath = normalizeDomainPath(options);
+
+  if (!group || type === 'app' || !domainPath || domainPath === 'shared') {
+    return;
+  }
+
+  // `shared` has no subdomains, so a `shared/x` domain folds `x` back into the group.
+  const [root, ...subdomains] = splitDomainPath(domainPath);
+  const suggestion =
+    root === 'shared'
+      ? `--domain=shared --group=${[...subdomains, group].join('/')}`
+      : `--domain=${domainPath}/${group}`;
+
+  throw new Error(
+    `\`--group\` is only allowed in the \`shared\` domain. Use \`${suggestion}\` instead.`
+  );
+}
+
+/**
  * Determines the top-level directory a project's source lives under: `apps`
  * for `type: 'app'` (ADR 0010), `apps/<app>` for a lib owned by an app (ADR 0023),
  * `tools` for `platform: 'tools'` projects, and `libs` for everything else (ADR 0009).

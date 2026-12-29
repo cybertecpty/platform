@@ -106,6 +106,8 @@ libs/billing/invoices/api                           domain=billing  subdomain=in
 
 ### Group derivation vs. `--name`
 
+_Narrowed to the `shared` domain by the 2026-12-29 amendment below._
+
 `<group>` stays, but it is **expected, not merely optional** — whether to supply it
 depends on how many libs of that type a domain will genuinely have, not on convenience:
 
@@ -165,6 +167,8 @@ these three types lives in the tag alone, exactly like the other eleven types. C
 with `nx show project <project-name>` or the Nx graph when it isn't obvious from context.
 
 ### Subdomains: tag semantics
+
+_The glob row below is superseded by the 2026-12-29 amendment below._
 
 A subdomain **is** part of the `domain:` axis, not cosmetic grouping — that distinction
 is what separates it from `<group>`. It gets a compound, flattened tag:
@@ -432,6 +436,8 @@ reality" with nothing enforcing it. This amendment removes the second place.
 
 ### Decision
 
+_The family-scoped rows below are superseded by the 2026-12-29 amendment below._
+
 - **No `workspaceDomains` map.** The `domain:` tags on projects are the only registry. A
   domain exists when at least one project carries its tag.
 - **Collect, don't list.** A `collectTags(prefix)` helper in `nx-utils` reads every
@@ -652,3 +658,54 @@ alone does not, because a TypeScript backend lib carries the same tag.
 The generator derives the assembly and root namespace from the project name in PascalCase, so this lib is
 `DotnetApiUtils`. The generator has no option to set either one separately, so a different assembly name
 needs a hand edit that the generator cannot reproduce.
+
+## Amendment (2026-12-29): `--group` is for the `shared` domain only, and subdomains are listed
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #546
+
+A group carries no tag, so two grouped `api` libs in one product domain shared a `domain:` tag, and
+with it one OpenAPI document and one types lib.
+
+### Considered options
+
+For divisions of a product domain:
+
+1. **Keep groups, and name the document and types lib after the group.** Rejected: the group would
+   then carry meaning with no tag to enforce it.
+2. **Divide a product domain into subdomains only.** **(chosen)**
+
+For the family rule:
+
+1. **A `domain:<domain>*` glob per domain.** Rejected: `domain:game*` also matches an unrelated
+   `game-collector`, and so would `domain:game-*`.
+2. **A listed family.** **(chosen)**
+
+### Decision
+
+- **`--group` is accepted only in the `shared` domain** (and by `tools/` projects, which have no
+  domain). `ts-lib`, `ng-lib` and `dotnet-lib` reject it elsewhere (`assertGroupOnlyInSharedDomain`) and suggest `--domain=<domain>/<group>`. This
+  replaces the base ADR's group guidance for product domains, including "supply `--group` on the
+  very first lib" and the grouped product-domain examples.
+- **A domain family is listed in `DEP_CONSTRAINTS`** with
+  `domainFamilyRows('billing', 'checkout', 'invoices')`, which gives each member a row. A nested subdomain is listed with `/`, after its parent. It replaces the glob row under "Subdomains: tag semantics", and the
+  generated glob rows the 2026-10-14 amendment planned. Generating the rows from tags would have to
+  tell a subdomain tag from a longer domain name, which the tag alone cannot do.
+- **Dependencies run from child to parent.** A member may depend on itself, the domains above it
+  and `domain:shared`, never on a child or a sibling. What siblings share moves up to their parent,
+  and a feature that combines siblings or unrelated domains belongs in the app, whose project has no
+  `domain:` tag. Rows allowing the whole family both ways were rejected: they would isolate a
+  family from outsiders but not its members from each other.
+- **`ts-lib`, `ng-lib` and `dotnet-lib` reject a subdomain that has no row.** Without one, nothing on
+  the `domain:` axis restricts its libs, and lint passes. They also reject one whose tag is another
+  domain's (`gaming/collection` beside `gaming-collection`).
+- **`shared` has no subdomains.** No row suits one: the `domain:shared` row would still apply to the
+  `shared` domain, and no other domain could import the subdomain. Use a group.
+
+### Consequences
+
+- An app-owned lib (`--app`) is never grouped, since `--app` is rejected with the `shared` domain.
+- Code that combines sibling subdomains sits in one app, so another app cannot reuse it.
+- A new subdomain needs a hand edit of `dep-constraints-const.mts` before it can be generated.
+- A subdomain added by hand, without a generator, is still unrestricted until its row exists.

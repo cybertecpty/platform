@@ -197,3 +197,14 @@ project; its directory still comes from `name`. This replaces the "and with `typ
 A product-domain lib under `libs/` is tagged `app:any`, and `--app=any` is rejected. When moving a
 lib between `libs/` and an app, swap `app:<app>` and `app:any` rather than only adding or dropping
 `app:<app>`. A `domain:shared` lib carries neither.
+
+## Amendment (2026-12-29): two apps no longer tell libs apart with `--group`
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0009's 2026-12-29 amendment, #546
+
+`--group` is now accepted only in the `shared` domain, which `--app` rejects. Two apps that each
+want a lib of the same domain and type use different subdomains, such as `--domain=billing/checkout`,
+each with its boundary row. This replaces the "different `--group` values" advice under "Decision
+outcome".

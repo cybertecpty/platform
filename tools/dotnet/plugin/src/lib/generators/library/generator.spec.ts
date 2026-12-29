@@ -65,10 +65,10 @@ describe('dotnetLibGenerator', () => {
     });
 
     it('includes a group in the name and path', async () => {
-      await run({ type: 'services', group: 'pricing' });
+      await run({ domain: 'shared', type: 'services', group: 'pricing' });
 
-      expect(readProjectConfiguration(tree, 'gaming-collection-pricing-services').root).toBe(
-        'libs/gaming-collection/pricing/services'
+      expect(readProjectConfiguration(tree, 'pricing-services').root).toBe(
+        'libs/shared/pricing/services'
       );
     });
 
@@ -82,6 +82,7 @@ describe('dotnetLibGenerator', () => {
     });
 
     it('joins a subdomain into the name, path and domain tag', async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run({ domain: 'billing/checkout', type: 'infra' });
 
       const project = readProjectConfiguration(tree, 'billing-checkout-infra');
@@ -246,6 +247,7 @@ describe('dotnetLibGenerator', () => {
     });
 
     it("writes the types lib's README with the domain's name and the host", async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run({ domain: 'billing/checkout' });
 
       const readme = tree.read('libs/billing/checkout/types/README.md', 'utf-8');
@@ -267,23 +269,6 @@ describe('dotnetLibGenerator', () => {
       await callback();
 
       expect(calls).toEqual(['solution', 'install', 'reference']);
-    });
-
-    it('adds a further api lib to the existing types lib', async () => {
-      await run();
-      vi.mocked(jsLibGenerator).mockClear();
-
-      const callback = await run({ group: 'wishlist' });
-      await callback();
-
-      expect(jsLibGenerator).not.toHaveBeenCalled();
-      expect(typesLib().implicitDependencies).toEqual([
-        'gaming-collection-api',
-        'gaming-collection-wishlist-api'
-      ]);
-      expect(runCommand).toHaveBeenCalledWith(
-        referenceArgs('libs/gaming-collection/wishlist/api/GamingCollectionWishlistApi.csproj')
-      );
     });
 
     const addTypesLib = (name: string, root: string, tags: string[]) =>
@@ -381,6 +366,24 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
+    it('rejects a subdomain with no boundary row and writes nothing', async () => {
+      const changes = tree.listChanges().length;
+
+      await expect(run({ domain: 'billing/checkout' })).rejects.toThrow(
+        'has no `domain:billing-checkout` boundary row'
+      );
+      expect(tree.listChanges()).toHaveLength(changes);
+    });
+
+    it('rejects a `group` in a product domain and writes nothing', async () => {
+      const changes = tree.listChanges().length;
+
+      await expect(run({ group: 'wishlist' })).rejects.toThrow(
+        '`--group` is only allowed in the `shared` domain'
+      );
+      expect(tree.listChanges()).toHaveLength(changes);
+    });
+
     it('rejects a malformed domain', async () => {
       await expect(run({ domain: 'Gaming Collection' })).rejects.toThrow();
     });

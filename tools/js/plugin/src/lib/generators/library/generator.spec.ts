@@ -1,4 +1,5 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
+import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import type { Tree } from '@nx/devkit';
 import * as devkit from '@nx/devkit';
@@ -65,15 +66,15 @@ describe('jsLibGenerator', () => {
 
     it('derives the name and directory with an explicit `group`', async () => {
       await run(tree, {
-        domain: 'billing',
+        domain: 'shared',
         platform: 'shared',
         type: 'utils',
         group: 'orchestration'
       });
 
       expect(forwardedOptions()).toMatchObject({
-        name: 'billing-orchestration-utils',
-        directory: 'libs/billing/orchestration/utils'
+        name: 'orchestration-utils',
+        directory: 'libs/shared/orchestration/utils'
       });
     });
 
@@ -93,6 +94,7 @@ describe('jsLibGenerator', () => {
     });
 
     it('derives the name and directory from a multi-segment (subdomain) domain', async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions()).toMatchObject({
@@ -116,6 +118,7 @@ describe('jsLibGenerator', () => {
     });
 
     it('forwards the derived tags, compounding a multi-segment domain into one hyphenated tag', async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions().tags).toBe(
@@ -150,9 +153,23 @@ describe('jsLibGenerator', () => {
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
+    it('rejects a subdomain with no boundary row before delegating', async () => {
+      await expect(
+        run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' })
+      ).rejects.toThrow('has no `domain:billing-checkout` boundary row');
+      expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects a `group` in a product domain before delegating', async () => {
+      await expect(
+        run(tree, { domain: 'billing', platform: 'shared', type: 'utils', group: 'cart' })
+      ).rejects.toThrow('`--group` is only allowed in the `shared` domain');
+      expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
+    });
+
     it('rejects a malformed `group` before delegating', async () => {
       await expect(
-        run(tree, { domain: 'billing', platform: 'shared', type: 'utils', group: 'Bad_Group' })
+        run(tree, { domain: 'shared', platform: 'shared', type: 'utils', group: 'Bad_Group' })
       ).rejects.toThrow('must be lowercase alphanumeric words joined by single hyphens');
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
@@ -171,17 +188,17 @@ describe('jsLibGenerator', () => {
     });
 
     it('places the lib under `apps/<app>` and tags it `app:<app>`, keeping the derived name', async () => {
+      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, {
         app: 'cybertec-io',
         domain: 'billing/checkout',
-        group: 'cart',
         platform: 'shared',
         type: 'utils'
       });
 
       expect(forwardedOptions()).toMatchObject({
-        name: 'billing-checkout-cart-utils',
-        directory: 'apps/cybertec-io/billing/checkout/cart/utils',
+        name: 'billing-checkout-utils',
+        directory: 'apps/cybertec-io/billing/checkout/utils',
         tags: 'app:cybertec-io,domain:billing-checkout,platform:shared,type:utils'
       });
     });

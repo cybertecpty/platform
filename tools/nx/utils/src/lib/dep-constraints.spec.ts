@@ -2,12 +2,14 @@ import { createProjectNodeFixture } from '@cybertecpty/nx-testing';
 import type { DependencyConstraint } from '@cybertecpty/nx-types';
 import type { ProjectGraphProjectNode } from '@nx/devkit';
 import {
+  assertSubdomainHasConstraint,
   checkBannedTagsViolations,
   checkDepConstraints,
   checkExpectedTagsViolations,
   isComboSrcTagConstraint,
   isSingleSrcTagConstraint
 } from './dep-constraints';
+import { domainFamilyRows } from './dep-constraints-const.mjs';
 
 const API_CONSTRAINT_FIXTURE: DependencyConstraint = {
   sourceTag: 'type:api',
@@ -49,6 +51,61 @@ const prefixWithEdge = (
 ): string => `${source.name} -> ${target.name}: ${message}`;
 
 describe('dep-constraints', () => {
+  describe('assertSubdomainHasConstraint', () => {
+    const constraints = domainFamilyRows('billing', 'checkout');
+
+    it.each(['billing', 'billing/checkout'])('accepts %s', domain => {
+      expect(() => assertSubdomainHasConstraint(domain, constraints)).not.toThrow();
+    });
+
+    it('says to extend the call of a domain that has a row', () => {
+      expect(() => assertSubdomainHasConstraint('billing/invoices', constraints)).toThrow(
+        "Add 'invoices' to the `domainFamilyRows('billing', ...)` call in DEP_CONSTRAINTS, replacing a hand-written `domain:billing` row with that call"
+      );
+    });
+
+    it('says to add a call for a domain that has no row', () => {
+      expect(() => assertSubdomainHasConstraint('games/wishlist', constraints)).toThrow(
+        "Add `...domainFamilyRows('games', 'wishlist')`"
+      );
+    });
+
+    it('asks for every level of a nested subdomain that has no row', () => {
+      expect(() => assertSubdomainHasConstraint('games/lists/shared', constraints)).toThrow(
+        "Add `...domainFamilyRows('games', 'lists', 'lists/shared')`"
+      );
+      expect(() => assertSubdomainHasConstraint('billing/checkout/express', constraints)).toThrow(
+        "Add 'checkout/express' to"
+      );
+    });
+
+    it('rejects a nested subdomain whose row leaves out a domain above it', () => {
+      const rows = domainFamilyRows('billing', 'checkout', 'checkout-express');
+
+      expect(() => assertSubdomainHasConstraint('billing/checkout/express', rows)).toThrow(
+        'The `domain:billing-checkout-express` row does not allow `domain:billing-checkout`'
+      );
+    });
+
+    it("rejects a subdomain whose tag is another domain's", () => {
+      expect(() =>
+        assertSubdomainHasConstraint('gaming/collection', domainFamilyRows('gaming-collection'))
+      ).toThrow('The `domain:gaming-collection` row does not allow `domain:gaming`');
+    });
+
+    it('points a `shared` subdomain to `--group`, since no row would suit it', () => {
+      expect(() => assertSubdomainHasConstraint('shared/angular/logging', constraints)).toThrow(
+        'Use `--domain=shared --group=angular/logging`'
+      );
+    });
+
+    it('checks the workspace rows by default', () => {
+      expect(() => assertSubdomainHasConstraint('gaming-collection/wishlist')).toThrow(
+        'domain:gaming-collection-wishlist'
+      );
+    });
+  });
+
   describe('checkDepConstraints', () => {
     const constraints = [
       API_CONSTRAINT_FIXTURE,

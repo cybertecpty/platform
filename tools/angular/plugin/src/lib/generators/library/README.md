@@ -15,7 +15,7 @@ Creates an Angular library under `libs/<domain>[/<subdomain>...]/[<group>/]<type
 - Without `--app`, a library of a product domain (not `shared`) is tagged `app:any`, so any app may
   use it (ADR 0004).
 - `--app` makes the library app-owned (ADR 0023): it is placed under `apps/{app}/` in place of
-  `libs/`, with the same `{domain}[/{subdomain}...]/[{group}/]{type}` below it, and gets an
+  `libs/`, with `{domain}[/{subdomain}...]/{type}` below it, and gets an
   `app:{app}` tag. The name is unchanged. `{app}` is the app's folder under `apps/`, not a project name,
   and it must hold a `platform:frontend` `type:app` project. `--app` is rejected with the `shared` domain, and nothing is written when it
   is rejected.
@@ -79,28 +79,28 @@ pnpm nx g @cybertecpty/angular-plugin:ng-lib {type} --domain={domain} [options]
 
 ## Options
 
-| Option           | Type    | Required | Default         | Notes                                                                                           |
-| ---------------- | ------- | -------- | --------------- | ----------------------------------------------------------------------------------------------- |
-| `type`           | string  | yes      | —               | Positional 0. `core` \| `data-access` \| `feature` \| `testing` \| `ui` \| `utils`.             |
-| `domain`         | string  | yes      | —               | Product domain, optionally with `/`-separated subdomains (e.g. `billing/checkout`).             |
-| `app`            | string  | no       | —               | Owning app (ADR 0023): places the library under `apps/{app}/...` with an `app:{app}` tag.       |
-| `group`          | string  | no       | —               | Distinguishes this library from siblings of the same type within its domain. May nest with `/`. |
-| `name`           | string  | no       | derived         | Literal project-name override. Does not change where the project lives.                         |
-| `unitTestRunner` | string  | no       | `vitest-analog` | `vitest-analog` \| `vitest-angular` \| `none` (ADR 0018 — Vitest only).                         |
-| `buildable`      | boolean | no       | `false`         | Always `false` for `testing`.                                                                   |
-| `publishable`    | boolean | no       | `false`         | Always `false` for `testing`. Requires `importPath`.                                            |
-| `importPath`     | string  | no       | —               | Required for a publishable library.                                                             |
-| `routing`        | boolean | no       | by type         | See the table above.                                                                            |
-| `lazy`           | boolean | no       | `false`         | With `--parent`, registers with `loadChildren` when `true` and `children` when `false`.         |
-| `parent`         | string  | no       | —               | Parent route configuration to register the library in. Requires `--routing`.                    |
-| `standalone`     | boolean | no       | by type         | A starter standalone component. See the table above.                                            |
-| `skipModule`     | boolean | no       | by type         | See the table above.                                                                            |
-| `prefix`         | string  | no       | `ct`            | Selector prefix. `ct` is for Cybertec, and keeps selectors apart from Cypress's `cy`.           |
-| `style`          | string  | no       | `scss`          | `css` \| `scss` \| `sass` \| `less` \| `none`. Applies to a starter standalone component.       |
-| `linter`         | string  | no       | `eslint`        | `eslint` \| `none`.                                                                             |
-| `strict`         | boolean | no       | `true`          | Stricter type checking and build optimization options.                                          |
-| `tags`           | string  | no       | —               | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags.                    |
-| `skipFormat`     | boolean | no       | `false`         |                                                                                                 |
+| Option           | Type    | Required | Default         | Notes                                                                                                                                                                              |
+| ---------------- | ------- | -------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`           | string  | yes      | —               | Positional 0. `core` \| `data-access` \| `feature` \| `testing` \| `ui` \| `utils`.                                                                                                |
+| `domain`         | string  | yes      | —               | Product domain, optionally with `/`-separated subdomains (e.g. `billing/checkout`). A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`).            |
+| `app`            | string  | no       | —               | Owning app (ADR 0023): places the library under `apps/{app}/...` with an `app:{app}` tag.                                                                                          |
+| `group`          | string  | no       | —               | Distinguishes this library from siblings of the same type. May nest with `/`. `shared` domain only; divide a product domain into subdomains instead (`--domain=billing/checkout`). |
+| `name`           | string  | no       | derived         | Literal project-name override. Does not change where the project lives.                                                                                                            |
+| `unitTestRunner` | string  | no       | `vitest-analog` | `vitest-analog` \| `vitest-angular` \| `none` (ADR 0018 — Vitest only).                                                                                                            |
+| `buildable`      | boolean | no       | `false`         | Always `false` for `testing`.                                                                                                                                                      |
+| `publishable`    | boolean | no       | `false`         | Always `false` for `testing`. Requires `importPath`.                                                                                                                               |
+| `importPath`     | string  | no       | —               | Required for a publishable library.                                                                                                                                                |
+| `routing`        | boolean | no       | by type         | See the table above.                                                                                                                                                               |
+| `lazy`           | boolean | no       | `false`         | With `--parent`, registers with `loadChildren` when `true` and `children` when `false`.                                                                                            |
+| `parent`         | string  | no       | —               | Parent route configuration to register the library in. Requires `--routing`.                                                                                                       |
+| `standalone`     | boolean | no       | by type         | A starter standalone component. See the table above.                                                                                                                               |
+| `skipModule`     | boolean | no       | by type         | See the table above.                                                                                                                                                               |
+| `prefix`         | string  | no       | `ct`            | Selector prefix. `ct` is for Cybertec, and keeps selectors apart from Cypress's `cy`.                                                                                              |
+| `style`          | string  | no       | `scss`          | `css` \| `scss` \| `sass` \| `less` \| `none`. Applies to a starter standalone component.                                                                                          |
+| `linter`         | string  | no       | `eslint`        | `eslint` \| `none`.                                                                                                                                                                |
+| `strict`         | boolean | no       | `true`          | Stricter type checking and build optimization options.                                                                                                                             |
+| `tags`           | string  | no       | —               | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags.                                                                                                       |
+| `skipFormat`     | boolean | no       | `false`         |                                                                                                                                                                                    |
 
 The component options of `@nx/angular:library` (`displayBlock`, `inlineStyle`, `inlineTemplate`,
 `viewEncapsulation`, `changeDetection`, `selector`, `skipSelector`, `skipTests`, `flat`) apply to a
@@ -141,9 +141,6 @@ pnpm nx g @cybertecpty/angular-plugin:ng-lib ui --domain=billing
 
 # libs/billing/checkout/feature, with billing-checkout-feature.routes.ts
 pnpm nx g @cybertecpty/angular-plugin:ng-lib feature --domain=billing/checkout
-
-# libs/billing/format/utils, with billing-format.ts and its spec
-pnpm nx g @cybertecpty/angular-plugin:ng-lib utils --domain=billing --group=format
 
 # libs/shared/angular/logging/utils, named angular-logging-utils, tagged domain:shared
 pnpm nx g @cybertecpty/angular-plugin:ng-lib utils --domain=shared --group=angular/logging

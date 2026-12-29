@@ -2,7 +2,9 @@ import {
   addTsConfigTypes,
   addTypecheckTarget,
   assertAppCanOwnLib,
+  assertGroupOnlyInSharedDomain,
   assertNotJestRunner,
+  assertSubdomainHasConstraint,
   configureVitestProject,
   forceTestingLibNotBuildable,
   formatProjectTags,
@@ -54,6 +56,11 @@ export async function jsLibGenerator(
 
   const projectOptions = { ...options, platform };
   assertAppCanOwnLib(tree, projectOptions);
+  assertGroupOnlyInSharedDomain(projectOptions);
+
+  if (options.domain) {
+    assertSubdomainHasConstraint(options.domain);
+  }
 
   const name = projectNameFromOpts(projectOptions);
   const directory = projectDirFromOpts(projectOptions);

@@ -4,7 +4,51 @@ import type {
   SingleSourceTagConstraint
 } from '@cybertecpty/nx-types';
 import type { ProjectGraphProjectNode } from '@nx/devkit';
+import { DEP_CONSTRAINTS } from './dep-constraints-const.mjs';
+import { domainPathToName, domainTag, splitDomainPath } from './project-domains';
 import { hasProjectTag } from './project-tags';
+
+/**
+ * Makes sure a subdomain has boundary rules before a library is generated in it.
+ *
+ * Each row in the constraints says which tags a library with `sourceTag` may depend on. A tag with
+ * no row has no limits, and nothing reports that. A subdomain passes when:
+ *
+ * 1. it has a row for its own tag, and
+ * 2. that row allows every domain above it (dependencies run from child to parent).
+ *
+ * A domain without subdomains is not checked.
+ *
+ * @example
+ * // With the rows of `domainFamilyRows('billing', 'checkout')`:
+ * assertSubdomainHasConstraint('billing'); // passes: not a subdomain
+ * assertSubdomainHasConstraint('billing/checkout'); // passes: has a row that allows `billing`
+ * assertSubdomainHasConstraint('billing/invoices'); // throws: no row
+ *
+ * @param domain - The domain path, with `/` between levels.
+ * @param constraints - The rows to check against.
+ * @throws when `domain` is a subdomain with no row, or its row does not allow a domain above it.
+ */
+export function assertSubdomainHasConstraint(
+  domain: string,
+  constraints: ReadonlyArray<DependencyConstraint> = DEP_CONSTRAINTS
+): void {
+  const levels = listDomainLevels(domain);
+
+  // One level means there is no subdomain.
+  if (levels.length === 1) {
+    return;
+  }
+
+  const row = findDomainRow(constraints, domain);
+
+  if (!row) {
+    throw new Error(missingRowMessage(levels, constraints));
+  }
+
+  // A row exists, but it may be too strict, or belong to another domain with the same tag.
+  assertRowAllowsAncestors(row, levels);
+}
 
 /**
  * Reports each pattern in `bannedTags` that matches one of the target's tags.
@@ -141,6 +185,37 @@ export function isSingleSrcTagConstraint(
 }
 
 /**
+ * Throws when a subdomain's row does not allow one of the domains above it.
+ *
+ * @param row - The subdomain's row.
+ * @param levels - The subdomain's levels, from `listDomainLevels`.
+ */
+function assertRowAllowsAncestors(row: SingleSourceTagConstraint, levels: string[]): void {
+  const domain = levels[levels.length - 1];
+  // Every level except the last one, which is the subdomain itself.
+  const refused = levels
+    .slice(0, -1)
+    .map(toDomainTag)
+    .find(tag => !row.onlyDependOnLibsWithTags?.includes(tag));
+
+  if (refused) {
+    throw new Error(
+      `The \`${row.sourceTag}\` row does not allow \`${refused}\`. If it is for \`${domain}\`, list that with \`domainFamilyRows\`, using \`/\` between levels. If it belongs to another domain, choose another subdomain name.`
+    );
+  }
+}
+
+/** The row that limits what a domain's libraries may depend on, if there is one. */
+function findDomainRow(
+  constraints: ReadonlyArray<DependencyConstraint>,
+  domain: string
+): SingleSourceTagConstraint | undefined {
+  const tag = toDomainTag(domain);
+
+  return constraints.filter(isSingleSrcTagConstraint).find(row => row.sourceTag === tag);
+}
+
+/**
  * The source tag(s) of a constraint as they appear in a message. A combo constraint lists all of
  * its tags, joined so that they read `"a" and "b"` once the caller wraps the label in quotes.
  */
@@ -148,6 +223,53 @@ function getSourceTagLabel(constraint: DependencyConstraint): string {
   return isComboSrcTagConstraint(constraint)
     ? constraint.allSourceTags.join('" and "')
     : constraint.sourceTag;
+}
+
+/**
+ * Lists a domain path level by level, from the top domain down to the domain itself.
+ *
+ * @example
+ * listDomainLevels('billing/checkout/express');
+ * // ['billing', 'billing/checkout', 'billing/checkout/express']
+ */
+function listDomainLevels(domain: string): string[] {
+  const segments = splitDomainPath(domain);
+
+  return segments.map((_, level) => segments.slice(0, level + 1).join('/'));
+}
+
+/**
+ * What to tell someone whose subdomain has no row.
+ *
+ * @param levels - The subdomain's levels, from `listDomainLevels`.
+ * @param constraints - The existing rows.
+ */
+function missingRowMessage(
+  levels: string[],
+  constraints: ReadonlyArray<DependencyConstraint>
+): string {
+  const [root, ...subdomainLevels] = levels;
+  const domain = levels[levels.length - 1];
+  // A subdomain's path below the top domain: `billing/checkout/express` gives `checkout/express`.
+  const belowRoot = (level: string) => level.slice(root.length + 1);
+
+  // `shared` is divided with groups, not subdomains.
+  if (root === 'shared') {
+    return `The \`shared\` domain has no subdomains. Use \`--domain=shared --group=${belowRoot(domain)}\` instead.`;
+  }
+
+  // `domainFamilyRows` needs every level listed, so name each one that has no row yet.
+  const missing = subdomainLevels
+    .filter(level => !findDomainRow(constraints, level))
+    .map(level => `'${belowRoot(level)}'`)
+    .join(', ');
+
+  // Extend the top domain's rows if it has any, or else add a new call.
+  const fix = findDomainRow(constraints, root)
+    ? `Add ${missing} to the \`domainFamilyRows('${root}', ...)\` call in DEP_CONSTRAINTS, replacing a hand-written \`${toDomainTag(root)}\` row with that call,`
+    : `Add \`...domainFamilyRows('${root}', ${missing})\` to DEP_CONSTRAINTS`;
+
+  return `The subdomain \`${domain}\` has no \`${toDomainTag(domain)}\` boundary row. ${fix} in tools/nx/utils/src/lib/dep-constraints-const.mts.`;
 }
 
 /**
@@ -170,4 +292,12 @@ function srcTagsMatchConstraint(
  */
 function stringifyTags(tags: readonly string[]): string {
   return tags.map(tag => `"${tag}"`).join(', ');
+}
+
+/**
+ * The tag of a domain path. The `/` becomes a hyphen, so `billing/checkout` and a domain named
+ * `billing-checkout` both give `domain:billing-checkout`.
+ */
+function toDomainTag(domain: string): string {
+  return domainTag(domainPathToName(domain));
 }
