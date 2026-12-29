@@ -222,7 +222,8 @@ git -c user.name="cybertec-bot" -c user.email="cybertec-bot@cybertec.io" \
 After resolving conflicts, commit with the same `-m`.
 
 `pnpm verify` mirrors the required `lint-and-test-affected` check on affected projects (conventions §9). Don't push
-until it passes; on Windows, prefix `NX_NO_CLOUD=true` if Nx Cloud teardown fails with `EISDIR`.
+until it passes. In a worktree, set `NX_DAEMON=false` and `NX_NO_CLOUD=true` before you trust any
+run, green or red: without them a failing task can report success (conventions §5).
 
 `pnpm verify` does not enforce the 80% coverage floor, which applies only when `CI` is set. For a
 new or untested project, also run `CI=true pnpm exec nx test {project}` before pushing
