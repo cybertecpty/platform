@@ -7,6 +7,8 @@ import {
   projectTagValues
 } from './project-tags';
 
+export const TYPE_TAG_KEY = 'type';
+
 /**
  * Maps every `NxProjectType` member to `true`. Its only purpose is to be the
  * source `NX_PROJECT_TYPES` is derived from — TypeScript requires this object
@@ -76,7 +78,7 @@ export function assertProjectIsOfType(
  * Returns the first `type` tag of a project, or `undefined` if none. A project with no tags is of no type.
  */
 export function getProjectType(projectConfig: ProjectConfigTagsProp): NxProjectType | undefined {
-  return projectTagValues(projectConfig, 'type')[0] as NxProjectType | undefined;
+  return projectTagValues(projectConfig, TYPE_TAG_KEY)[0] as NxProjectType | undefined;
 }
 
 /**
@@ -93,7 +95,7 @@ export function isProjectOfAnyType(
  * Whether `project` carries the `type:{type}` tag. A project with no tags is of no type.
  */
 export function isProjectOfType(project: ProjectConfigTagsProp, type: NxProjectType): boolean {
-  return hasProjectTag(project, projectTag('type', type));
+  return hasProjectTag(project, projectTag(TYPE_TAG_KEY, type));
 }
 
 /**

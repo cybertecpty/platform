@@ -3,6 +3,7 @@ import { logger } from '@nx/devkit';
 import { MockInstance } from 'vitest';
 import {
   assertGroupOnlyInSharedDomain,
+  assertTagsSetNoDerivedKey,
   determineTopLevelProjectDir,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
@@ -323,6 +324,27 @@ describe('project-options', () => {
       ['no group', { domain: 'billing', platform: 'shared', type: 'utils' }]
     ])('allows %s', (_case, options) => {
       expect(() => assertGroupOnlyInSharedDomain(options)).not.toThrow();
+    });
+  });
+
+  describe('assertTagsSetNoDerivedKey', () => {
+    it.each(['app:gamers-source', 'domain:shared', 'platform:shared', 'type:app'])(
+      'rejects `%s`',
+      tag => {
+        expect(() => assertTagsSetNoDerivedKey({ tags: tag })).toThrow(
+          `\`--tags\` cannot set \`${tag}\``
+        );
+      }
+    );
+
+    it('names every derived tag among others, ignoring spaces', () => {
+      expect(() => assertTagsSetNoDerivedKey({ tags: 'lint:strict, type:app, app:any' })).toThrow(
+        '`--tags` cannot set `app:any`, `type:app`'
+      );
+    });
+
+    it.each([undefined, '', 'lint:strict,types:x'])('allows %j', tags => {
+      expect(() => assertTagsSetNoDerivedKey({ tags })).not.toThrow();
     });
   });
 
