@@ -11,7 +11,7 @@ Creates a backend .NET class library that follows ADRs 0004, 0009 and 0017 witho
 - For an `api` library, adds its `AddOpenApi` and `Map…Endpoints` lines to the host's `{App}Endpoints.cs`, above the `// dotnet-lib:` marker comments. Throws when the file or a marker is missing.
 - For an `api` library, references it from the host's `.csproj` with `dotnet add reference`. The host is the backend app that serves the endpoints: `--host`, or else the only one, or else the one you pick. Throws when there is none, or when a non-interactive run has several.
 - For an `api` library outside the `shared` domain, creates the domain's types lib with `ts-lib` if it has none, and runs [`dto-types`](../dto-types/README.md) on it. Throws when another app owns the types lib.
-- Adds the domain's boundary row to `DEP_CONSTRAINTS` when it has none, without a comment. See [`addMissingDomainRow`](../../../../../../nx/utils/src/lib/add-missing-domain-row.ts) for when it throws instead.
+- Lists a new domain in `domain-families.json`, which `DEP_CONSTRAINTS` builds its boundary row from. See [`addMissingDomainRow`](../../../../../../nx/utils/src/lib/add-missing-domain-row.ts).
 - After the files are written, runs `dotnet sln Platform.slnx add` to list the project in the root solution, in a solution folder that mirrors its directory. This needs the .NET SDK pinned in `global.json` on the path.
 - The schema accepts only `api`, `infra`, `services` or `utils` as `type`. Throws, writing nothing, when `domain` is missing, malformed or a subdomain whose boundary row cannot be added, when `group` is given outside the `shared` domain, when `app` is not an app folder under `apps/` that holds a backend `type:app` project, or when a project already exists at that directory.
 

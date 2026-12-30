@@ -5,8 +5,8 @@
  *
  * `eslint.config.mjs` uses it to ban an import of such an alias from code outside that app
  * (`@nx/enforce-module-boundaries` selects its rules by the importing project's tags and cannot
- * say "only this app"). Like `dep-constraints-const.mts`, it has no value imports and keeps the
- * `.mts` extension so that bare Node can load it.
+ * say "only this app"). It has no value imports and keeps the `.mts` extension so that bare Node
+ * can load it.
  *
  * @example
  * // Libs under `apps/<app>/` are grouped by app, with each app's aliases sorted.
@@ -92,8 +92,8 @@ interface RestrictedPath {
  * project's tags and has no negation. The base `no-restricted-imports` is free for it, because the
  * workspace's lodash and testing bans use the TypeScript-aware rule.
  *
- * Like `dep-constraints-const.mts`, this file has no value imports and keeps the `.mts` extension
- * so that bare Node can load it from `eslint.config.mjs`.
+ * This file has no value imports and keeps the `.mts` extension so that bare Node can load it from
+ * `eslint.config.mjs`.
  *
  * @param aliasesByApp - The import aliases of each app's libs, keyed by app name.
  * @param basePath - The workspace root, which pins the globs to it whichever project is linted.

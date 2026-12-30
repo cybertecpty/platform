@@ -1,8 +1,4 @@
-import {
-  createFakeLibraryGenerator,
-  createWorkspaceTreeFixture,
-  DEP_CONSTRAINTS_SOURCE_FIXTURE
-} from '@cybertecpty/nx-testing';
+import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import type { Tree } from '@nx/devkit';
@@ -51,7 +47,7 @@ describe('jsLibGenerator', () => {
     tree = createWorkspaceTreeFixture({
       tsConfigPaths: { '@cybertecpty/zzz-existing': ['./tools/zzz/existing/src/index.ts'] }
     });
-    tree.write(nxUtils.DEP_CONSTRAINTS_PATH, DEP_CONSTRAINTS_SOURCE_FIXTURE);
+    tree.write(nxUtils.DOMAIN_FAMILIES_PATH, '{ "domains": {} }');
     formatFiles = vi.spyOn(devkit, 'formatFiles').mockResolvedValue();
     loggerWarn = vi.spyOn(devkit.logger, 'warn').mockImplementation(() => undefined);
     nxJsLibraryGeneratorMock.mockImplementation(
@@ -159,9 +155,9 @@ describe('jsLibGenerator', () => {
     it('adds the boundary row a new domain is missing', async () => {
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
-      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toContain(
-        "...domainFamilyRows('billing', 'checkout')"
-      );
+      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({
+        domains: { billing: ['checkout'] }
+      });
     });
 
     it('leaves the boundary rows alone when the run is rejected', async () => {
@@ -169,7 +165,7 @@ describe('jsLibGenerator', () => {
         run(tree, { domain: 'billing', platform: 'shared', type: 'utils', group: 'cart' })
       ).rejects.toThrow();
 
-      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toBe(DEP_CONSTRAINTS_SOURCE_FIXTURE);
+      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({ domains: {} });
     });
 
     it('rejects a `group` in a product domain before delegating', async () => {

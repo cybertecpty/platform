@@ -1,4 +1,16 @@
 import type { DependencyConstraint } from '@cybertecpty/nx-types';
+// Projects that compile this file as `commonjs` reject the attribute, which Node requires.
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- `@ts-expect-error` fails where it compiles
+// @ts-ignore -- TS2823 under `module: commonjs`
+import * as familiesModule from './domain-families.json' with { type: 'json' };
+
+// Node gives a JSON module's content as `default`. The transpiler Nx runs executors with gives it
+// as the module itself. The domains sit under `domains`, so none can be taken for `default`.
+interface DomainFamiliesFile {
+  domains: Record<string, string[]>;
+}
+const imported = familiesModule as unknown as DomainFamiliesFile & { default?: DomainFamiliesFile };
+const { domains } = imported.default ?? imported;
 
 /**
  * ADR 0004's dependency-constraint matrix — the single source of truth for which `platform:`,
@@ -13,6 +25,7 @@ import type { DependencyConstraint } from '@cybertecpty/nx-types';
  * looks); non-erasable syntax such as an `enum` or a parameter property fails to parse; and a
  * `.ts` file here would be read as CommonJS, since this lib's `package.json` declares
  * `"type": "commonjs"`, leaving the named export invisible to an ESM importer.
+ * The relative JSON import is the one value import: every loader of this file can read it.
  *
  * It is also exported from the `@cybertecpty/nx-utils` barrel, so the .NET check imports it by name.
  * The barrel imports it as `./dep-constraints-const.mjs`, which Vitest and the transpiler Nx
@@ -23,8 +36,7 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     // domain:shared is the cross-domain fallback: not tied to any product
     // domain and importable by every domain. It may only depend on other
     // domain:shared code — never on a product domain. Each product domain
-    // adds its own `domain:<name>` rows below, which the library generators write (ADR 0004,
-    // 2026-12-29 amendment).
+    // gets its own `domain:<name>` rows below, built from `domain-families.json`.
     sourceTag: 'domain:shared',
     onlyDependOnLibsWithTags: ['domain:shared']
   },
@@ -47,10 +59,13 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     sourceTag: 'app:any',
     onlyDependOnLibsWithTags: ['app:any', 'domain:shared']
   },
+  // The product domains in `domain-families.json`, which the library generators add to. Each is
+  // isolated: it may depend on itself and domain:shared, whatever the lib's `type:`.
   // domain:gaming-collection: which games a user owns, plays and wants
-  // (`apps/gamers-source/gaming-collection/*`). Isolated: it may depend on its own domain and
-  // domain:shared, whatever the lib's `type:`.
-  ...domainFamilyRows('gaming-collection'),
+  // (`apps/gamers-source/gaming-collection/*`).
+  ...Object.entries(domains).flatMap(([domain, subdomains]) =>
+    domainFamilyRows(domain, ...subdomains)
+  ),
   {
     // Backend code. May use other backend libs and
     // environment-agnostic platform:shared libs, but never platform:frontend or

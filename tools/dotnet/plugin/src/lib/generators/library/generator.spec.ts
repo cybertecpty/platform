@@ -1,8 +1,5 @@
 import { jsLibGenerator } from '@cybertecpty/js-plugin';
-import {
-  createWorkspaceTreeFixture,
-  DEP_CONSTRAINTS_SOURCE_FIXTURE
-} from '@cybertecpty/nx-testing';
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration, readJson, readProjectConfiguration } from '@nx/devkit';
@@ -29,7 +26,7 @@ describe('dotnetLibGenerator', () => {
 
   beforeEach(() => {
     tree = createWorkspaceTreeFixture();
-    tree.write(nxUtils.DEP_CONSTRAINTS_PATH, DEP_CONSTRAINTS_SOURCE_FIXTURE);
+    tree.write(nxUtils.DOMAIN_FAMILIES_PATH, '{ "domains": {} }');
     addProjectConfiguration(tree, 'shop-api', {
       root: 'apps/shop/api',
       tags: ['platform:backend', 'type:app', 'app:shop']
@@ -371,9 +368,9 @@ describe('dotnetLibGenerator', () => {
     it('adds the boundary row a new domain is missing', async () => {
       await run({ domain: 'billing/checkout' });
 
-      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toContain(
-        "...domainFamilyRows('billing', 'checkout')"
-      );
+      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({
+        domains: { billing: ['checkout'] }
+      });
     });
 
     it('rejects a `group` in a product domain and writes nothing', async () => {

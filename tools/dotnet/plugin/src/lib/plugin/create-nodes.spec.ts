@@ -188,7 +188,7 @@ describe('createCheckBoundariesTarget', () => {
         'default',
         '^default',
         '{workspaceRoot}/tools/dotnet/plugin/src/**/*.ts',
-        '{workspaceRoot}/tools/nx/utils/src/**/*.{ts,mts}',
+        '{workspaceRoot}/tools/nx/utils/src/**/*.{ts,mts,json}',
         '{workspaceRoot}/libs/shared/utils/src/**/*.ts'
       ])
     );

@@ -755,17 +755,24 @@ A new subdomain was rejected until its row was added by hand.
 ### Considered options
 
 1. **Fail until the row exists.** Rejected: a hand edit per new domain, with nothing to decide.
-2. **The generators add the row.** **(chosen)**
+2. **The generators edit the rows in `dep-constraints-const.mts`.** Rejected: it takes a TypeScript
+   parser and has to work around hand-written rows.
+3. **The domains move to a JSON file the generators update.** **(chosen)**
 
 ### Decision
 
-- **`ts-lib`, `ng-lib` and `dotnet-lib` add a missing row** to `DEP_CONSTRAINTS`, for a domain or a
-  subdomain. This replaces the rejection of a subdomain with no row in the amendment on `--group`
-  and listed subdomains. They still fail where a row cannot be added safely.
+- **The product domains are data**, in `tools/nx/utils/src/lib/domain-families.json`, and
+  `DEP_CONSTRAINTS` builds their rows from it. `ts-lib`, `ng-lib` and `dotnet-lib` list a domain or
+  subdomain that is missing. This replaces the rejection of a subdomain with no row in the
+  amendment on `--group` and listed subdomains.
 - **The planned check that every `domain:` family has an ADR is dropped** (2026-10-14 amendment).
   ADR 0004's 2026-10-27 amendment removed that requirement.
 
 ### Consequences
 
 - A `domain:` tag added by hand, or through `--tags`, is still unrestricted until its row exists.
+- A product domain's row is added in the JSON file, never by hand in the matrix.
+- The JSON import needs a suppressed type error and a fallback for how the loaders differ. It is
+  the one value import in the constraints file, which ADR 0004 said had none.
+- The .NET boundary check's cache inputs include `nx-utils`' JSON files.
 - Deleting or moving a lib leaves its domain's rows behind.
