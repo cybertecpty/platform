@@ -22,10 +22,6 @@ function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
 }
 
 describe('signalStoreGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
 
   const generate = (options: Partial<SignalStoreGeneratorOptions> = {}) =>
@@ -267,6 +263,10 @@ describe('signalStoreGenerator', () => {
       expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
     }
   );
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
 });
 
 describe('schema.json name pattern', () => {

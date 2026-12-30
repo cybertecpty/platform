@@ -38,10 +38,6 @@ function run(
 }
 
 describe('jsLibGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let formatFiles: MockInstance;
   let loggerWarn: MockInstance;
@@ -584,5 +580,9 @@ describe('jsLibGenerator', () => {
 
       expect(task).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

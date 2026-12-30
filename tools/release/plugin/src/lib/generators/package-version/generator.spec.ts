@@ -6,10 +6,6 @@ import schema from './schema.json';
 const PACKAGE_PATH = 'pkg/package.json';
 
 describe('packageVersionGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
 
   const readVersion = (path = PACKAGE_PATH): string =>
@@ -80,5 +76,9 @@ describe('packageVersionGenerator', () => {
     });
 
     expect(readVersion()).toBe('1.2.4');
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

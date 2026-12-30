@@ -192,10 +192,6 @@ const options = (over: Partial<ReleaseGeneratorOptions> = {}): ReleaseGeneratorO
 });
 
 describe('releaseGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let gitClient: GitSpies;
 
@@ -1025,5 +1021,9 @@ describe('releaseGenerator', () => {
         expect.stringContaining('Failed to open the release pull request: rate limited')
       );
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

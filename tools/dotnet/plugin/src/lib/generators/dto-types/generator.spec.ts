@@ -6,10 +6,6 @@ import type { DtoTypesGeneratorOptions } from './schema';
 import schema from './schema.json';
 
 describe('dtoTypesGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
 
   const run = (options: Partial<DtoTypesGeneratorOptions> = {}) =>
@@ -167,5 +163,9 @@ describe('dtoTypesGenerator', () => {
     tree.delete('apps/shop/api/ShopApi.csproj');
 
     await expect(run()).rejects.toThrow('No .csproj in apps/shop/api.');
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

@@ -125,10 +125,6 @@ function setProjectTags(tree: Tree, tags: string[]): void {
 }
 
 describe('nxGenGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let formatFiles: MockInstance;
 
@@ -392,5 +388,9 @@ describe('nxGenGenerator', () => {
 
       expect(formatFiles).not.toHaveBeenCalled();
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

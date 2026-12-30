@@ -47,10 +47,6 @@ function seedLib(tree: Tree): void {
 }
 
 describe('releaseManifestGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let formatFiles: MockInstance;
 
@@ -287,5 +283,9 @@ describe('releaseManifestGenerator', () => {
 
       expect(formatFiles).not.toHaveBeenCalled();
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

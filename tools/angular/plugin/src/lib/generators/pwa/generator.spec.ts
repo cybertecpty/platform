@@ -12,10 +12,6 @@ const wrapAngularDevkitSchematicMock = wrapAngularDevkitSchematic as MockedFunct
 >;
 
 describe('ngPwaGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let installTask: GeneratorCallback;
   let fakeSchematic: MockedFunction<
@@ -78,5 +74,9 @@ describe('ngPwaGenerator', () => {
     await expect(ngPwaGenerator(tree, { project: 'missing' })).rejects.toThrow(
       'Project is not defined in this workspace.'
     );
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

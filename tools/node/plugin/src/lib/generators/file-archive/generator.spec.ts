@@ -44,10 +44,6 @@ function run(
 }
 
 describe('fileArchiveGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let warn: MockInstance;
 
@@ -160,5 +156,9 @@ describe('fileArchiveGenerator', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('already exists'));
       expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('No files found'));
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

@@ -15,10 +15,6 @@ async function run(
 }
 
 describe('packageJsonGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let warn: MockInstance;
 
@@ -198,5 +194,9 @@ describe('packageJsonGenerator', () => {
         packageJsonGenerator(tree, { dir: 'libs/tools', name: 'widget' })
       ).resolves.toBeUndefined();
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

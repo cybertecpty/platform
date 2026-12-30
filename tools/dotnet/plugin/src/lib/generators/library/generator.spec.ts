@@ -11,10 +11,6 @@ import schema from './schema.json';
 vi.mock('@cybertecpty/js-plugin', () => ({ jsLibGenerator: vi.fn() }));
 
 describe('dotnetLibGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
   let runCommand: ReturnType<typeof vi.spyOn>;
   const installTask = vi.fn();
@@ -432,5 +428,9 @@ describe('dotnetLibGenerator', () => {
 
       await expect(callback()).rejects.toThrow('could not be added to Platform.slnx');
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

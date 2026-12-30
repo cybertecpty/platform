@@ -22,10 +22,6 @@ function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
 }
 
 describe('signalStoreFeatureGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
 
   const generate = (options: Partial<SignalStoreFeatureGeneratorOptions> = {}) =>
@@ -162,6 +158,10 @@ describe('signalStoreFeatureGenerator', () => {
       'Leave off the "with-" prefix'
     );
     expect(tree.exists(`${ROOT}/src/lib`)).toBe(false);
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });
 

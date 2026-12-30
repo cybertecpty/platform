@@ -4,10 +4,6 @@ import { setupSwaGenerator } from './generator';
 import schema from './schema.json';
 
 describe('setupSwaGenerator', () => {
-  it('has a strict schema, so the CLI rejects an unlisted option', () => {
-    expect(schema.additionalProperties).toBe(false);
-  });
-
   let tree: Tree;
 
   beforeEach(() => {
@@ -83,5 +79,9 @@ describe('setupSwaGenerator', () => {
     await setupSwaGenerator(tree, { project: 'web', outputPath: 'dist/web' });
 
     expect(readProjectConfiguration(tree, 'web')).toEqual(first);
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });
