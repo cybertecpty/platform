@@ -1,6 +1,6 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import type { GeneratorCallback, Tree } from '@nx/devkit';
 import { wrapAngularDevkitSchematic } from '@nx/devkit/ngcli-adapter';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { vi, type MockedFunction } from 'vitest';
 import { ngPwaGenerator } from './generator';
 
@@ -18,7 +18,7 @@ describe('ngPwaGenerator', () => {
   >;
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     installTask = vi.fn();
     // Stand-in for the wrapped `@angular/pwa` schematic: it writes a file that needs formatting.
     fakeSchematic = vi.fn((host: Tree) => {
