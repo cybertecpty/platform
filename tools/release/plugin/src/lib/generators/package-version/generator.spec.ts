@@ -1,5 +1,5 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { readJson, type Tree, writeJson } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { packageVersionGenerator } from './generator';
 
 const PACKAGE_PATH = 'pkg/package.json';
@@ -11,7 +11,7 @@ describe('packageVersionGenerator', () => {
     readJson<{ version: string }>(tree, path).version;
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     writeJson(tree, PACKAGE_PATH, { name: 'pkg', version: '1.2.3' });
   });
 

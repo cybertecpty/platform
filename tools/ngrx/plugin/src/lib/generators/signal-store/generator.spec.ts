@@ -1,6 +1,6 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { NAME_PATTERN } from '@cybertecpty/nx-utils';
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signalStoreGenerator } from './generator';
@@ -27,7 +27,7 @@ describe('signalStoreGenerator', () => {
     signalStoreGenerator(tree, { name: 'book-search', project: 'demo', ...options });
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     addProject(tree);
   });
 
@@ -232,7 +232,7 @@ describe('signalStoreGenerator', () => {
   });
 
   it.each(['api', 'testing', 'types'])('rejects a %s project and writes nothing', async type => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     addProject(tree, [`type:${type}`]);
 
     await expect(generate()).rejects.toThrow(
@@ -242,7 +242,7 @@ describe('signalStoreGenerator', () => {
   });
 
   it('accepts a utils project', async () => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     addProject(tree, ['type:utils']);
 
     await generate();
