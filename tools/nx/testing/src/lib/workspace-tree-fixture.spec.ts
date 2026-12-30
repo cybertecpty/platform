@@ -19,6 +19,13 @@ describe('workspace-tree-fixture', () => {
       expect(readJson(tree, 'tsconfig.base.json').compilerOptions.paths).toEqual({});
     });
 
+    it('formats with Prettier, as this workspace does', () => {
+      const tree = createWorkspaceTreeFixture();
+
+      expect(tree.exists('.oxfmtrc.json')).toBe(false);
+      expect(readJson(tree, '.prettierrc')).toEqual({ singleQuote: true });
+    });
+
     it('is an otherwise empty workspace', () => {
       const tree = createWorkspaceTreeFixture();
 

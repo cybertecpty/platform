@@ -81,3 +81,4 @@ error.log
 
 # Types generated from the .NET API by `dto-types` (ADR 0017)
 **/src/lib/generated/
+.vitest

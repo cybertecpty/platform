@@ -1,12 +1,12 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { addProjectConfiguration, readProjectConfiguration, type Tree } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { setupSwaGenerator } from './generator';
 
 describe('setupSwaGenerator', () => {
   let tree: Tree;
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
   });
 
   it('rejects a project that is not an app', async () => {

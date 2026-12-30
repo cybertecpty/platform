@@ -1,5 +1,5 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { logger, readJson, writeJson, type Tree } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import type { PackageJson } from 'type-fest';
 import { vi, type MockInstance } from 'vitest';
 import { packageJsonGenerator } from './generator';
@@ -18,7 +18,7 @@ describe('packageJsonGenerator', () => {
   let warn: MockInstance;
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
   });
 

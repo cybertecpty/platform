@@ -42,22 +42,22 @@ The repo is a fresh rebuild (`dfc4c32 chore: first commit`, 2026-08-31). Some ru
 below describe the **intended** setup and are **not wired yet** — treated here as
 policy so they're in place when the tooling lands, but don't assume they're active:
 
-| Area                                                      | Now                                                                             | Planned |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------- | ------- |
-| Bot PR flow (`cybertec-bot`, `cybertecpty/bots` team)     | ✅ live                                                                         | —       |
-| CI (`lint-and-test-affected.yml`)                         | ✅ live — one runner, `NX_NO_CLOUD=true` (#188)                                 | —       |
-| Nx Cloud (distribution, remote cache, self-healing)       | ❌ none — org disabled over the free plan; not paid for (#188)                  | —       |
-| Branch protection on `develop` / `main`                   | ✅ live — rulesets `protect-develop` / `protect-main`                           | —       |
-| Reviewer routing (`.github/CODEOWNERS` → `@djmcgrath101`) | ✅ live — auto-requests maintainer review on every PR                           | —       |
-| Automated PR reviewer (e.g. Copilot code review)          | ❌ none — needs a paid plan; maintainer review only (#110)                      | later   |
-| Pre-commit hook (`husky` + `lint-staged`)                 | ✅ live — formats staged files (incl. C#), autofixes mechanical lint (#24)      | —       |
-| Claude Code hooks (`.claude/hooks/`, `settings.json`)     | ✅ live — bot-identity guard, `nx reset` guard, end-of-turn format (§1, §5, §8) | —       |
-| Commitlint / `commit-msg` hook                            | ✅ live — `commit-msg` hook + CI PR-title check (#32)                           | §3      |
-| `@cybertecpty/*` publish on merge to `main`               | ❌ no release flow, no packages                                                 | §2      |
-| `cybertec-back-merge` app                                 | ✅ live — `back-merge` job in `deploy-affected.yml` (ADR 0015)                  | —       |
-| pnpm (`pnpm-lock.yaml`, `pnpm exec nx`)                   | ✅ live — pnpm@10.34.5, `node-linker=isolated` (PR #17)                         | —       |
-| Frontend framework (Angular 22)                           | ✅ live — `@nx/angular`, path-alias TS (ADR 0005)                               | —       |
-| Backend stack (ASP.NET Core, .NET 10 LTS)                 | ✅ live — `@nx/dotnet`, `gamers-source-api` (ADR 0017)                          | —       |
+| Area                                                      | Now                                                                        | Planned |
+| --------------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
+| Bot PR flow (`cybertec-bot`, `cybertecpty/bots` team)     | ✅ live                                                                    | —       |
+| CI (`lint-and-test-affected.yml`)                         | ✅ live — one runner, `NX_NO_CLOUD=true` (#188)                            | —       |
+| Nx Cloud (distribution, remote cache, self-healing)       | ❌ none — org disabled over the free plan; not paid for (#188)             | —       |
+| Branch protection on `develop` / `main`                   | ✅ live — rulesets `protect-develop` / `protect-main`                      | —       |
+| Reviewer routing (`.github/CODEOWNERS` → `@djmcgrath101`) | ✅ live — auto-requests maintainer review on every PR                      | —       |
+| Automated PR reviewer (e.g. Copilot code review)          | ❌ none — needs a paid plan; maintainer review only (#110)                 | later   |
+| Pre-commit hook (`husky` + `lint-staged`)                 | ✅ live — formats staged files (incl. C#), autofixes mechanical lint (#24) | —       |
+| Claude Code hooks (`.claude/hooks/`, `settings.json`)     | ✅ live — bot-identity guard, end-of-turn format (§1, §5, §8)              | —       |
+| Commitlint / `commit-msg` hook                            | ✅ live — `commit-msg` hook + CI PR-title check (#32)                      | §3      |
+| `@cybertecpty/*` publish on merge to `main`               | ❌ no release flow, no packages                                            | §2      |
+| `cybertec-back-merge` app                                 | ✅ live — `back-merge` job in `deploy-affected.yml` (ADR 0015)             | —       |
+| pnpm (`pnpm-lock.yaml`, `pnpm exec nx`)                   | ✅ live — pnpm@10.34.5, `node-linker=isolated` (PR #17)                    | —       |
+| Frontend framework (Angular 22)                           | ✅ live — `@nx/angular`, path-alias TS (ADR 0005)                          | —       |
+| Backend stack (ASP.NET Core, .NET 10 LTS)                 | ✅ live — `@nx/dotnet`, `gamers-source-api` (ADR 0017)                     | —       |
 
 Where a rule depends on unwired tooling, it says so inline.
 
@@ -327,19 +327,12 @@ manual intervention. What to know:
 
 ### The shared Nx cache
 
-Nx keeps one task cache for the main clone and all its worktrees: `.nx/cache` in the main clone,
-indexed by a database in its `.nx/workspace-data`. If the cache is deleted and the database is not,
-Nx still reports a cache hit for each entry it has lost, and restores nothing.
+Nx keeps one task cache for every clone and worktree of this repo, outside all of them: `~/.nx/{id}/cache`,
+indexed by a database in `~/.nx/{id}/databases`. The id comes from `nxCloudId` in `nx.json`.
 
-- **Symptom:** a build fails with `TS2307: Cannot find module '@cybertecpty/…'` while the tasks it
-  depends on show as cache hits. It passes with `--skip-nx-cache`, which does not repair the cache.
-- **Cause (#554):** `nx reset` in a worktree deletes the main clone's cache. When a process holds
-  the main clone's database, as on Windows, it keeps the database and still reports success. A Claude
-  Code hook (`.claude/hooks/guard-nx-reset.cjs`) denies `nx reset` and its `clear-cache` alias, except
-  with `--only-daemon`.
-- **Recovery:** run `pnpm clean:nx` **from the main clone**. It discards the cache for every
-  worktree. If it fails with `EBUSY`, stop the daemon of the worktree that holds the database
-  (`pnpm --dir {worktree} exec nx daemon --stop`) and rerun until it succeeds.
+- **Clear it** with `pnpm exec nx reset --only-cache`. It affects every checkout, and a lost entry is a
+  miss, so the next build runs the task again. `pnpm clean:nx` and `pnpm clean` do not clear it.
+- A scratch clone shares it too. Give the clone another `nxCloudId` before an experiment on the cache.
 
 ### Clean up
 
@@ -604,14 +597,11 @@ name (§2).
   build check (`nx run-many -t build -p {affected}` or the narrowest equivalent) when
   declaration emit or compilation could be affected.
 - After Nx config changes, reset the Nx graph with `pnpm clean:nx` before trusting results.
-- **Reset with `pnpm clean:nx`, `pnpm clean` or `pnpm clean:modules`, not `nx reset`.** `pnpm clean:nx`
-  stops the Nx daemon, then removes only the Nx cache and workspace data: use it to refresh a stale
-  project graph, since it keeps `dist`. `pnpm clean` does the same and also removes the gitignored
-  build output (`dist`, `coverage`, `tmp`, `out-tsc`, `.angular`, `test-results`, `__screenshots__`).
-  `pnpm clean:modules` removes `node_modules`; run `pnpm install` afterwards. All three work with
-  `node_modules` absent. In the main clone `nx reset` fails on Windows with
-  `EBUSY`: it reopens its own workspace-data database and then cannot delete it. In a worktree the
-  clean scripts clear only that worktree's `.nx`, not the cache; to clear it, see
+- **Refresh a stale project graph with `pnpm clean:nx`.** It stops the Nx daemon, then removes this
+  checkout's `.nx/cache` and workspace data, and keeps `dist`. `pnpm clean` does the same and also
+  removes the gitignored build output (`dist`, `coverage`, `tmp`, `out-tsc`, `.angular`,
+  `test-results`, `__screenshots__`). `pnpm clean:modules` removes `node_modules`; run `pnpm install`
+  afterwards. All three work with `node_modules` absent. None clears the task cache: see
   [The shared Nx cache](#the-shared-nx-cache) (§5).
 - **A green `pnpm verify` served from the Nx cache proves nothing about a command that only runs on
   a cache miss.** After changing something Nx runs as a task's command (an MSBuild hook, a target,
@@ -622,7 +612,7 @@ name (§2).
 - **Nx caches a failed run of a flaky task and replays it.** After a one-off failure (a timeout
   under load) a rerun of `pnpm verify` reports `Nx detected a flaky task` and fails in seconds
   with 100% cache hits, even though the task passes alone. A `--skip-nx-cache` pass does not clear
-  it. Run `pnpm clean:nx` from the main clone (§5), then `pnpm verify` again.
+  it. Run `pnpm exec nx reset --only-cache` (§5), then `pnpm verify` again.
 - Diagnose CI failures from the real run log, not by guessing.
 - If your agent has no automatic format hook, run
   `nx format:write --files={paths}` after editing.

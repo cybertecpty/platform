@@ -1,7 +1,7 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { NAME_PATTERN } from '@cybertecpty/nx-utils';
 import { componentGenerator } from '@nx/angular/generators';
 import { addProjectConfiguration, type Tree } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vi, type MockedFunction } from 'vitest';
@@ -32,7 +32,7 @@ describe('ngCompGenerator', () => {
     ngCompGenerator(tree, { name: 'book-card', project: 'shop-feature', ...overrides });
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     addProject(tree, ['type:feature']);
     // Stand-in for the Nx component generator: it writes a file that needs formatting.
     componentGeneratorMock.mockReset();
@@ -44,7 +44,7 @@ describe('ngCompGenerator', () => {
   });
 
   it.each(['core', 'feature', 'ui'])('accepts a %s project', async type => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     addProject(tree, [`type:${type}`]);
 
     await generate();
@@ -56,7 +56,7 @@ describe('ngCompGenerator', () => {
     ['an app project', ['type:app'], 'has type "app"'],
     ['a project with no type', [], 'has no type tag']
   ])('rejects %s and generates nothing', async (_label, tags, message) => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
     addProject(tree, tags);
 
     await expect(generate()).rejects.toThrow(message);

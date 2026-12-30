@@ -1,10 +1,10 @@
+import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import {
   addProjectConfiguration,
   readProjectConfiguration,
   type ProjectConfiguration,
   type Tree
 } from '@nx/devkit';
-import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { setupWebappGenerator } from './generator';
 import type { SetupWebappGeneratorOptions } from './schema';
 
@@ -26,7 +26,7 @@ describe('setupWebappGenerator', () => {
     readProjectConfiguration(tree, 'web').targets ?? {};
 
   beforeEach(() => {
-    tree = createTreeWithEmptyWorkspace();
+    tree = createWorkspaceTreeFixture();
   });
 
   it('rejects a project that is not an app', async () => {
