@@ -24,7 +24,7 @@ left to each project — e.g. by adding it to the build target's `assets`.
 ## Usage
 
 ```bash
-pnpm nx g @cybertecpty/release-plugin:release-manifest <project> <vers> --sourceCommit <commit> [options]
+pnpm nx g @cybertecpty/release-plugin:release-manifest {project} {vers} --sourceCommit {commit} [options]
 ```
 
 `vers` can be passed positionally or as `--vers 1.2.3`. It is not called `version` because `nx` reserves
