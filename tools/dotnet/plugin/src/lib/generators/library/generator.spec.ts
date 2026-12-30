@@ -1,5 +1,8 @@
 import { jsLibGenerator } from '@cybertecpty/js-plugin';
-import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
+import {
+  createWorkspaceTreeFixture,
+  DEP_CONSTRAINTS_SOURCE_FIXTURE
+} from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration, readJson, readProjectConfiguration } from '@nx/devkit';
@@ -26,6 +29,7 @@ describe('dotnetLibGenerator', () => {
 
   beforeEach(() => {
     tree = createWorkspaceTreeFixture();
+    tree.write(nxUtils.DEP_CONSTRAINTS_PATH, DEP_CONSTRAINTS_SOURCE_FIXTURE);
     addProjectConfiguration(tree, 'shop-api', {
       root: 'apps/shop/api',
       tags: ['platform:backend', 'type:app', 'app:shop']
@@ -82,7 +86,6 @@ describe('dotnetLibGenerator', () => {
     });
 
     it('joins a subdomain into the name, path and domain tag', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run({ domain: 'billing/checkout', type: 'infra' });
 
       const project = readProjectConfiguration(tree, 'billing-checkout-infra');
@@ -247,7 +250,6 @@ describe('dotnetLibGenerator', () => {
     });
 
     it("writes the types lib's README with the domain's name and the host", async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run({ domain: 'billing/checkout' });
 
       const readme = tree.read('libs/billing/checkout/types/README.md', 'utf-8');
@@ -366,13 +368,12 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
-    it('rejects a subdomain with no boundary row and writes nothing', async () => {
-      const changes = tree.listChanges().length;
+    it('adds the boundary row a new domain is missing', async () => {
+      await run({ domain: 'billing/checkout' });
 
-      await expect(run({ domain: 'billing/checkout' })).rejects.toThrow(
-        'has no `domain:billing/checkout` boundary row'
+      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toContain(
+        "...domainFamilyRows('billing', 'checkout')"
       );
-      expect(tree.listChanges()).toHaveLength(changes);
     });
 
     it('rejects a `group` in a product domain and writes nothing', async () => {

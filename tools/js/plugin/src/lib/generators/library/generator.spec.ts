@@ -1,4 +1,8 @@
-import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
+import {
+  createFakeLibraryGenerator,
+  createWorkspaceTreeFixture,
+  DEP_CONSTRAINTS_SOURCE_FIXTURE
+} from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import type { Tree } from '@nx/devkit';
@@ -47,6 +51,7 @@ describe('jsLibGenerator', () => {
     tree = createWorkspaceTreeFixture({
       tsConfigPaths: { '@cybertecpty/zzz-existing': ['./tools/zzz/existing/src/index.ts'] }
     });
+    tree.write(nxUtils.DEP_CONSTRAINTS_PATH, DEP_CONSTRAINTS_SOURCE_FIXTURE);
     formatFiles = vi.spyOn(devkit, 'formatFiles').mockResolvedValue();
     loggerWarn = vi.spyOn(devkit.logger, 'warn').mockImplementation(() => undefined);
     nxJsLibraryGeneratorMock.mockImplementation(
@@ -94,7 +99,6 @@ describe('jsLibGenerator', () => {
     });
 
     it('derives the name and directory from a multi-segment (subdomain) domain', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions()).toMatchObject({
@@ -118,7 +122,6 @@ describe('jsLibGenerator', () => {
     });
 
     it('forwards the derived tags, with a multi-segment domain as one tag that keeps the `/`', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions().tags).toBe(
@@ -153,11 +156,20 @@ describe('jsLibGenerator', () => {
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
-    it('rejects a subdomain with no boundary row before delegating', async () => {
+    it('adds the boundary row a new domain is missing', async () => {
+      await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
+
+      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toContain(
+        "...domainFamilyRows('billing', 'checkout')"
+      );
+    });
+
+    it('leaves the boundary rows alone when the run is rejected', async () => {
       await expect(
-        run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' })
-      ).rejects.toThrow('has no `domain:billing/checkout` boundary row');
-      expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
+        run(tree, { domain: 'billing', platform: 'shared', type: 'utils', group: 'cart' })
+      ).rejects.toThrow();
+
+      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toBe(DEP_CONSTRAINTS_SOURCE_FIXTURE);
     });
 
     it('rejects a `group` in a product domain before delegating', async () => {
@@ -188,7 +200,6 @@ describe('jsLibGenerator', () => {
     });
 
     it('places the lib under `apps/<app>` and tags it `app:<app>`, keeping the derived name', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, {
         app: 'cybertec-io',
         domain: 'billing/checkout',

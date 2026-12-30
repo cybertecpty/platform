@@ -23,8 +23,8 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     // domain:shared is the cross-domain fallback: not tied to any product
     // domain and importable by every domain. It may only depend on other
     // domain:shared code — never on a product domain. Each product domain
-    // adds its own `domain:<name>` rows below, with a comment saying what it owns (ADR 0004,
-    // 2026-10-27 amendment).
+    // adds its own `domain:<name>` rows below, which the library generators write (ADR 0004,
+    // 2026-12-29 amendment).
     sourceTag: 'domain:shared',
     onlyDependOnLibsWithTags: ['domain:shared']
   },

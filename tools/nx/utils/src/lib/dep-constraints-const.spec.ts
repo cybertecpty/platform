@@ -9,6 +9,15 @@ const findRow = (sourceTag: string) =>
     constraint => isSingleSrcTagConstraint(constraint) && constraint.sourceTag === sourceTag
   );
 
+// For the specs with made-up domains. A real domain of the same name would add a second row for its
+// tag, and every row has to pass.
+const ROWS_WITHOUT_PRODUCT_DOMAINS = DEP_CONSTRAINTS.filter(
+  row =>
+    !isSingleSrcTagConstraint(row) ||
+    row.sourceTag === 'domain:shared' ||
+    !row.sourceTag.startsWith('domain:')
+);
+
 describe('dep-constraints-const', () => {
   describe('the `app:` rows', () => {
     const collectionLib = createProjectNodeFixture({
@@ -71,7 +80,7 @@ describe('dep-constraints-const', () => {
         tags: [scope, 'platform:shared', 'type:types']
       });
 
-      expect(checkDepConstraints(anyLib, target, DEP_CONSTRAINTS)).toEqual([]);
+      expect(checkDepConstraints(anyLib, target, ROWS_WITHOUT_PRODUCT_DOMAINS)).toEqual([]);
     });
 
     it('stops it depending on an app-owned lib', () => {
@@ -80,7 +89,7 @@ describe('dep-constraints-const', () => {
         tags: ['app:gamers-source', 'domain:games', 'platform:frontend', 'type:types']
       });
 
-      expect(checkDepConstraints(anyLib, ownedLib, DEP_CONSTRAINTS)).toEqual([
+      expect(checkDepConstraints(anyLib, ownedLib, ROWS_WITHOUT_PRODUCT_DOMAINS)).toEqual([
         expect.stringContaining('tagged with "app:any" can only depend')
       ]);
     });
@@ -88,7 +97,7 @@ describe('dep-constraints-const', () => {
 
   describe('a domain family', () => {
     const constraints = [
-      ...DEP_CONSTRAINTS,
+      ...ROWS_WITHOUT_PRODUCT_DOMAINS,
       ...domainFamilyRows('billing', 'checkout', 'checkout/express', 'invoices'),
       // An unrelated domain, spelled like the `billing/checkout` subdomain.
       ...domainFamilyRows('billing-checkout')

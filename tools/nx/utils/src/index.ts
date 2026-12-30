@@ -2,6 +2,7 @@ export {
   createProjectRootMappings,
   findProjectForPath
 } from 'nx/src/project-graph/utils/find-project-for-path';
+export * from './lib/add-missing-domain-row';
 export * from './lib/affected';
 export * from './lib/app-owned-libs.mjs';
 export * from './lib/apps';

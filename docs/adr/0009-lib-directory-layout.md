@@ -664,6 +664,9 @@ needs a hand edit that the generator cannot reproduce.
 
 ## Amendment (2026-12-29): `--group` is for the `shared` domain only, and subdomains are listed
 
+_The rejection of a subdomain with no row, the hand edit and listing rows by hand are superseded by
+the 2026-12-29 amendment on adding missing rows, below._
+
 - Status: accepted
 - Deciders: djmcgrath
 - Implemented by: issue #546
@@ -738,4 +741,31 @@ boundary and nothing reported it.
   finds the other's.
 - The hyphenated names can still be the same for two domains spelled alike.
 - A tag now tells a subdomain from a longer domain name. Family rows are still listed by hand, as
-  the amendment above decided.
+  the amendment above decided. _The generators now add them: see below._
+
+## Amendment (2026-12-29): the generators add a missing domain row
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #550
+
+A new top-level domain could be generated with no `domain:` row, so nothing restricted its libs.
+A new subdomain was rejected until its row was added by hand.
+
+### Considered options
+
+1. **Fail until the row exists.** Rejected: a hand edit per new domain, with nothing to decide.
+2. **The generators add the row.** **(chosen)**
+
+### Decision
+
+- **`ts-lib`, `ng-lib` and `dotnet-lib` add a missing row** to `DEP_CONSTRAINTS`, for a domain or a
+  subdomain. This replaces the rejection of a subdomain with no row in the amendment on `--group`
+  and listed subdomains. They still fail where a row cannot be added safely.
+- **The planned check that every `domain:` family has an ADR is dropped** (2026-10-14 amendment).
+  ADR 0004's 2026-10-27 amendment removed that requirement.
+
+### Consequences
+
+- A `domain:` tag added by hand, or through `--tags`, is still unrestricted until its row exists.
+- Deleting or moving a lib leaves its domain's rows behind.

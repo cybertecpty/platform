@@ -32,7 +32,7 @@
     },
     "domain": {
       "type": "string",
-      "description": "The product domain, with optional `/`-separated subdomains (e.g. `billing/checkout`). Becomes the `domain:` tag. A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`).",
+      "description": "The product domain, with optional `/`-separated subdomains (e.g. `billing/checkout`). Becomes the `domain:` tag. A domain with no boundary row in `DEP_CONSTRAINTS` gets one added.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
       "x-priority": "important"
     },

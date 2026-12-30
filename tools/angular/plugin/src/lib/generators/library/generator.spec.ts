@@ -1,4 +1,8 @@
-import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
+import {
+  createFakeLibraryGenerator,
+  createWorkspaceTreeFixture,
+  DEP_CONSTRAINTS_SOURCE_FIXTURE
+} from '@cybertecpty/nx-testing';
 import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import { libraryGenerator as nxAngularLibraryGenerator } from '@nx/angular/generators';
@@ -131,6 +135,7 @@ describe('ngLibGenerator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     tree = createWorkspaceTreeFixture();
+    tree.write(nxUtils.DEP_CONSTRAINTS_PATH, DEP_CONSTRAINTS_SOURCE_FIXTURE);
     formatFiles = vi.spyOn(devkit, 'formatFiles').mockResolvedValue();
     loggerWarn = vi.spyOn(devkit.logger, 'warn').mockImplementation(() => undefined);
     nxAngularLibraryGeneratorMock.mockImplementation(
@@ -140,7 +145,6 @@ describe('ngLibGenerator', () => {
 
   describe('project-option normalization', () => {
     it('derives the name, directory and tags from a subdomain', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { type: 'ui', domain: 'billing/checkout' });
 
       expect(forwardedOptions()).toMatchObject({
@@ -150,11 +154,18 @@ describe('ngLibGenerator', () => {
       });
     });
 
-    it('rejects a subdomain with no boundary row before delegating', async () => {
-      await expect(run(tree, { type: 'ui', domain: 'billing/checkout' })).rejects.toThrow(
-        'has no `domain:billing/checkout` boundary row'
+    it('adds the boundary row a new domain is missing', async () => {
+      await run(tree, { type: 'ui', domain: 'billing/checkout' });
+
+      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toContain(
+        "...domainFamilyRows('billing', 'checkout')"
       );
-      expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
+    });
+
+    it('leaves the boundary rows alone when the run is rejected', async () => {
+      await expect(run(tree, { type: 'ui', domain: 'billing', group: 'cart' })).rejects.toThrow();
+
+      expect(tree.read(nxUtils.DEP_CONSTRAINTS_PATH, 'utf-8')).toBe(DEP_CONSTRAINTS_SOURCE_FIXTURE);
     });
 
     it('rejects a `group` in a product domain before delegating', async () => {
@@ -229,7 +240,6 @@ describe('ngLibGenerator', () => {
     });
 
     it('places the lib under `apps/<app>` and tags it `app:<app>`, keeping the derived name', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, {
         type: 'feature',
         app: 'cybertec-io',
@@ -280,7 +290,6 @@ describe('ngLibGenerator', () => {
     });
 
     it('writes the lib files inside the app', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { type: 'utils', app: 'cybertec-io', domain: 'billing/format' });
 
       expect(tree.exists('apps/cybertec-io/billing/format/utils/src/lib/billing-format.ts')).toBe(
@@ -811,6 +820,7 @@ describe('ngLibGenerator', () => {
       tree = createWorkspaceTreeFixture({
         tsConfigPaths: { '@cybertecpty/zzz-existing': ['./libs/zzz/existing/src/index.ts'] }
       });
+      tree.write(nxUtils.DEP_CONSTRAINTS_PATH, DEP_CONSTRAINTS_SOURCE_FIXTURE);
 
       await run(tree, { type: 'ui' });
 

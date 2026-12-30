@@ -1,10 +1,10 @@
 import {
+  addMissingDomainRow,
   addTsConfigTypes,
   addTypecheckTarget,
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
   assertNotJestRunner,
-  assertSubdomainHasConstraint,
   configureVitestProject,
   forceTestingLibNotBuildable,
   formatProjectTags,
@@ -58,15 +58,16 @@ export async function jsLibGenerator(
   assertAppCanOwnLib(tree, projectOptions);
   assertGroupOnlyInSharedDomain(projectOptions);
 
-  if (options.domain) {
-    assertSubdomainHasConstraint(options.domain);
-  }
-
   const name = projectNameFromOpts(projectOptions);
   const directory = projectDirFromOpts(projectOptions);
   const tags = formatProjectTags(projectTagsFromOptions(projectOptions));
 
   assertNotJestRunner(options.unitTestRunner);
+
+  // `tools` projects have no domain.
+  if (options.domain) {
+    addMissingDomainRow(tree, options.domain);
+  }
 
   const unitTestRunner = options.unitTestRunner ?? 'vitest';
   const testEnvironment = options.testEnvironment ?? 'node';

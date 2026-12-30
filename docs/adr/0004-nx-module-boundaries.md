@@ -384,6 +384,9 @@ a whole and the alternatives it was weighed against.
 
 ## Amendment (2026-10-27): an app may depend on any domain, and a domain needs no ADR of its own
 
+_The comment above a domain's row is no longer required: see the 2026-12-29 amendment on rows
+needing no comment, below._
+
 - Status: accepted
 - Deciders: djmcgrath
 - Implemented by: issue #229
@@ -912,3 +915,24 @@ libs were tagged with each app by hand.
 - **A lib moved or hand-made under `libs/` needs the tag added by hand.** Without it, apps fail the
   check.
 - **A new app row must include `app:any`.** A spec checks every row.
+
+## Amendment (2026-12-29): a domain's rows need no comment, and the generators add them (#550)
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0009's 2026-12-29 amendment on adding rows
+
+The 2026-10-27 amendment asked for a comment above a domain's row saying what the domain owns. A
+generator cannot write that, so the requirement would force a hand edit after every new domain.
+
+### Decision
+
+- **A domain's rows need no comment.** `ts-lib`, `ng-lib` and `dotnet-lib` add a missing row.
+  Comments stay optional, and the existing ones stay. This replaces that part of the 2026-10-27
+  amendment; a new domain still needs no ADR.
+
+### Consequences
+
+- `DEP_CONSTRAINTS` no longer says what every domain owns.
+- A mistyped `--domain` gets its own row. Its libs are isolated, and the new row and folder show in
+  the PR diff.

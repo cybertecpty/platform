@@ -36,7 +36,7 @@
     },
     "domain": {
       "type": "string",
-      "description": "The product domain (and optional `/`-separated subdomains, e.g. `billing/checkout`) this library belongs to. A subdomain first needs its boundary row in `DEP_CONSTRAINTS` (`domainFamilyRows`).",
+      "description": "The product domain (and optional `/`-separated subdomains, e.g. `billing/checkout`) this library belongs to. A domain with no boundary row in `DEP_CONSTRAINTS` gets one added.",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
       "x-priority": "important"
     },
