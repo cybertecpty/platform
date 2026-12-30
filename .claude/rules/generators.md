@@ -68,6 +68,11 @@ statement)` for any other export statement. Neither sorts or formats, so run `fo
 - Change the `Tree` only in the generator body, including when running another generator. A returned
   `GeneratorCallback` runs after the files are written to disk, so its `Tree` edits are never saved.
   Keep callbacks for work that needs real files, such as installing packages or `dotnet add`.
+- Nx calls whatever a generator returns, so return nothing or a `GeneratorCallback`. When another
+  generator needs a value, such as a path, export a separate function for it. A spec that calls the
+  generator function directly does not catch a wrong return value, so run it through the CLI.
+- Don't name an option `version`: the `nx` CLI takes `--version` as its own flag, and the generator
+  receives `false`. Use `vers`.
 - Before the PR, run the generator for real, not only as a dry run, and run what it made through the
   project's own checks. A spec with a fake upstream generator, and `--dry-run`, show file names. They
   don't show whether the generated project passes `nx test`, `nx lint` and `nx typecheck`, or how it
