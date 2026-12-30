@@ -1,5 +1,4 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
-import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import type { Tree } from '@nx/devkit';
 import * as devkit from '@nx/devkit';
@@ -94,7 +93,6 @@ describe('jsLibGenerator', () => {
     });
 
     it('derives the name and directory from a multi-segment (subdomain) domain', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions()).toMatchObject({
@@ -118,7 +116,6 @@ describe('jsLibGenerator', () => {
     });
 
     it('forwards the derived tags, with a multi-segment domain as one tag that keeps the `/`', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
 
       expect(forwardedOptions().tags).toBe(
@@ -153,10 +150,10 @@ describe('jsLibGenerator', () => {
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
-    it('rejects a subdomain with no boundary row before delegating', async () => {
+    it('rejects a subdomain of `shared` before delegating', async () => {
       await expect(
-        run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' })
-      ).rejects.toThrow('has no `domain:billing/checkout` boundary row');
+        run(tree, { domain: 'shared/checkout', platform: 'shared', type: 'types' })
+      ).rejects.toThrow('has no subdomains');
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
@@ -195,7 +192,6 @@ describe('jsLibGenerator', () => {
     });
 
     it('places the lib under `apps/<app>` and tags it `app:<app>`, keeping the derived name', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, {
         app: 'cybertec-io',
         domain: 'billing/checkout',

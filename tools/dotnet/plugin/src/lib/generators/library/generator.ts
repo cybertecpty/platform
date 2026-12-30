@@ -3,7 +3,7 @@ import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
-  assertSubdomainHasConstraint,
+  assertSharedHasNoSubdomains,
   assertTagsSetNoDerivedKey,
   domainPathToName,
   getOwningApp,
@@ -42,7 +42,7 @@ import type { DotnetLibGeneratorOptions } from './schema';
  * references it and gains its lines in `{App}Endpoints.cs`. Outside the `shared` domain, the
  * domain's types lib is created if there is none, and `dto-types` configures it.
  *
- * @throws when `domain` is malformed or a subdomain with no boundary row, a `group` is given outside
+ * @throws when `domain` is malformed or a subdomain of `shared`, a `group` is given outside
  * the `shared` domain, `app` does not name a backend app of the workspace, or the
  * project already exists (`addProjectConfiguration` refuses a second project at the same root).
  * For an `api` library, also when no host can be chosen, the host has no endpoints file with its
@@ -60,7 +60,7 @@ export async function dotnetLibGenerator(
   assertAppCanOwnLib(tree, projectOptions);
   assertGroupOnlyInSharedDomain(projectOptions);
   assertTagsSetNoDerivedKey(projectOptions);
-  assertSubdomainHasConstraint(options.domain);
+  assertSharedHasNoSubdomains(options.domain);
 
   const name = projectNameFromOpts(projectOptions);
   const projectRoot = projectDirFromOpts(projectOptions);

@@ -27,7 +27,7 @@ It logs an error and fails when it runs without a project name, or on a project 
 
 ## The matrix
 
-The rules come from the shared `DEP_CONSTRAINTS` module in `nx-utils`, the same array the ESLint configuration uses. The executor imports it from the `nx-utils` barrel.
+The rules come from `createDepConstraints` in `nx-utils`, which the ESLint configuration uses too. The executor imports it from the `nx-utils` barrel and passes it the project's own tags, which give the rows of its `domain:` tag.
 
 ## Options
 

@@ -1,5 +1,4 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
-import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import { libraryGenerator as nxAngularLibraryGenerator } from '@nx/angular/generators';
 import type { Tree } from '@nx/devkit';
@@ -140,7 +139,6 @@ describe('ngLibGenerator', () => {
 
   describe('project-option normalization', () => {
     it('derives the name, directory and tags from a subdomain', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { type: 'ui', domain: 'billing/checkout' });
 
       expect(forwardedOptions()).toMatchObject({
@@ -150,9 +148,9 @@ describe('ngLibGenerator', () => {
       });
     });
 
-    it('rejects a subdomain with no boundary row before delegating', async () => {
-      await expect(run(tree, { type: 'ui', domain: 'billing/checkout' })).rejects.toThrow(
-        'has no `domain:billing/checkout` boundary row'
+    it('rejects a subdomain of `shared` before delegating', async () => {
+      await expect(run(tree, { type: 'ui', domain: 'shared/checkout' })).rejects.toThrow(
+        'has no subdomains'
       );
       expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
     });
@@ -236,7 +234,6 @@ describe('ngLibGenerator', () => {
     });
 
     it('places the lib under `apps/<app>` and tags it `app:<app>`, keeping the derived name', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, {
         type: 'feature',
         app: 'cybertec-io',
@@ -287,7 +284,6 @@ describe('ngLibGenerator', () => {
     });
 
     it('writes the lib files inside the app', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run(tree, { type: 'utils', app: 'cybertec-io', domain: 'billing/format' });
 
       expect(tree.exists('apps/cybertec-io/billing/format/utils/src/lib/billing-format.ts')).toBe(

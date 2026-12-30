@@ -1,4 +1,4 @@
-import { checkDepConstraints, DEP_CONSTRAINTS } from '@cybertecpty/nx-utils';
+import { checkDepConstraints, createDepConstraints } from '@cybertecpty/nx-utils';
 import { logger, type ProjectGraphProjectNode, type PromiseExecutor } from '@nx/devkit';
 import { isDotNetProjectNode } from '../../utils/is-dotnet-project-node';
 import type { CheckBoundariesExecutorOptions } from './schema';
@@ -34,6 +34,8 @@ const checkBoundariesExecutor: PromiseExecutor<CheckBoundariesExecutorOptions> =
 
   const dependencies = context.projectGraph.dependencies[projectName] || [];
   const violations: string[] = [];
+  // Only the source's rows apply, so its tags are all the matrix needs.
+  const constraints = createDepConstraints(srcNode.data.tags ?? []);
 
   for (const dependency of dependencies) {
     // An implicit dependency (`DependencyType.implicit`) comes from `implicitDependencies`, not
@@ -52,7 +54,7 @@ const checkBoundariesExecutor: PromiseExecutor<CheckBoundariesExecutorOptions> =
       continue;
     }
 
-    violations.push(...checkDepConstraints(srcNode, targetNode, DEP_CONSTRAINTS));
+    violations.push(...checkDepConstraints(srcNode, targetNode, constraints));
   }
 
   // Report every violation, across all of the project's dependencies, before failing.

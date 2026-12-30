@@ -82,7 +82,6 @@ describe('dotnetLibGenerator', () => {
     });
 
     it('joins a subdomain into the name, path and domain tag', async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run({ domain: 'billing/checkout', type: 'infra' });
 
       const project = readProjectConfiguration(tree, 'billing-checkout-infra');
@@ -255,7 +254,6 @@ describe('dotnetLibGenerator', () => {
     });
 
     it("writes the types lib's README with the domain's name and the host", async () => {
-      vi.spyOn(nxUtils, 'assertSubdomainHasConstraint').mockReturnValueOnce();
       await run({ domain: 'billing/checkout' });
 
       const readme = tree.read('libs/billing/checkout/types/README.md', 'utf-8');
@@ -374,12 +372,10 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
-    it('rejects a subdomain with no boundary row and writes nothing', async () => {
+    it('rejects a subdomain of `shared` and writes nothing', async () => {
       const changes = tree.listChanges().length;
 
-      await expect(run({ domain: 'billing/checkout' })).rejects.toThrow(
-        'has no `domain:billing/checkout` boundary row'
-      );
+      await expect(run({ domain: 'shared/checkout' })).rejects.toThrow('has no subdomains');
       expect(tree.listChanges()).toHaveLength(changes);
     });
 

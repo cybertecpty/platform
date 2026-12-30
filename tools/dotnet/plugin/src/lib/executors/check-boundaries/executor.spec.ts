@@ -122,6 +122,22 @@ describe('checkBoundariesExecutor', () => {
       ]);
     });
 
+    it.each([
+      ['billing/checkout', 'billing', true],
+      ['billing', 'billing/checkout', false]
+    ])('applies the row of its own `domain:` tag: %s on %s', async (from, to, success) => {
+      const createLib = (name: string, domain: string) =>
+        createDotnetNodeFixture(name, [`domain:${domain}`, 'platform:backend', 'type:utils']);
+
+      await expect(
+        runExecutor(
+          'source',
+          [createLib('source', from), createLib('target', to)],
+          [['source', 'target']]
+        )
+      ).resolves.toEqual({ success });
+    });
+
     it('reports a banned tag', async () => {
       const testing = createDotnetNodeFixture('checkout-tests', [
         'platform:backend',

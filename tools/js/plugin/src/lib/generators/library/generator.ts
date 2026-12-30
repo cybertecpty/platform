@@ -4,7 +4,7 @@ import {
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
   assertNotJestRunner,
-  assertSubdomainHasConstraint,
+  assertSharedHasNoSubdomains,
   assertTagsSetNoDerivedKey,
   configureVitestProject,
   forceTestingLibNotBuildable,
@@ -61,7 +61,7 @@ export async function jsLibGenerator(
   assertTagsSetNoDerivedKey(projectOptions);
 
   if (options.domain) {
-    assertSubdomainHasConstraint(options.domain);
+    assertSharedHasNoSubdomains(options.domain);
   }
 
   const name = projectNameFromOpts(projectOptions);

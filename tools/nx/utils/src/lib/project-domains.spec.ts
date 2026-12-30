@@ -1,6 +1,7 @@
 import { addProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
+  assertSharedHasNoSubdomains,
   doesProjectBelongToDomain,
   domainPathToName,
   domainTag,
@@ -97,6 +98,18 @@ describe('splitDomainPath', () => {
   it('throws for a segment that fails path-segment validation', () => {
     expect(() => splitDomainPath('billing/Checkout')).toThrow(
       '`domain` segment "Checkout" must be lowercase alphanumeric words joined by single hyphens.'
+    );
+  });
+});
+
+describe('assertSharedHasNoSubdomains', () => {
+  it.each(['shared', 'billing', 'billing/checkout'])('accepts %s', domain => {
+    expect(() => assertSharedHasNoSubdomains(domain)).not.toThrow();
+  });
+
+  it('points a `shared` subdomain to `--group`', () => {
+    expect(() => assertSharedHasNoSubdomains('shared/angular/logging')).toThrow(
+      'Use `--domain=shared --group=angular/logging`'
     );
   });
 });

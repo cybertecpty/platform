@@ -664,6 +664,9 @@ needs a hand edit that the generator cannot reproduce.
 
 ## Amendment (2026-12-29): `--group` is for the `shared` domain only, and subdomains are listed
 
+_The rejection of a subdomain with no row, the hand edit and listing rows by hand are superseded by
+the 2026-12-29 amendment on rows built from tags, below._
+
 - Status: accepted
 - Deciders: djmcgrath
 - Implemented by: issue #546
@@ -738,4 +741,42 @@ boundary and nothing reported it.
   finds the other's.
 - The hyphenated names can still be the same for two domains spelled alike.
 - A tag now tells a subdomain from a longer domain name. Family rows are still listed by hand, as
-  the amendment above decided.
+  the amendment above decided. _The rows are now built from the tags: see below._
+
+## Amendment (2026-12-29): domain rows are built from the project tags
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: issue #550
+
+A new top-level domain could be generated with no `domain:` row, so nothing restricted its libs.
+A new subdomain was rejected until its row was added by hand. Since a subdomain's tag keeps the
+`/`, a domain's whole row can be read from its own tag.
+
+### Considered options
+
+1. **Fail until the row exists.** Rejected: a hand edit per new domain, with nothing to decide.
+2. **The generators edit the rows in `dep-constraints-const.mts`.** Rejected: it takes a TypeScript
+   parser and has to work around hand-written rows.
+3. **The domains move to a JSON file the generators update.** Rejected: a second record of what the
+   tags already say, which misses a tag added by hand.
+4. **Build the rows from the project tags.** **(chosen)**
+
+### Decision
+
+- **Each product `domain:` tag gets a row** allowing itself, the domains above it and
+  `domain:shared`. No domain or subdomain is listed anywhere. This replaces the listed family and
+  the rejection of a subdomain with no row, in the amendment on `--group` and listed subdomains.
+- **ESLint reads the tags from the project files** (`listProjectTags`): the project graph may not
+  exist yet when ESLint loads its config. The .NET boundary check passes its source project's tags.
+- **The generators only reject a subdomain of `shared`** (`assertSharedHasNoSubdomains`).
+- **The planned check that every `domain:` family has an ADR is dropped** (2026-10-14 amendment).
+  ADR 0004's 2026-10-27 amendment removed that requirement.
+
+### Consequences
+
+- A `domain:` tag added by hand has a row too. A hand-added `shared/x` tag is not rejected, and
+  no other domain can import its libs.
+- A long-running ESLint process, such as an editor's, picks up a new domain's row when restarted.
+- A project whose tags are only inferred by an Nx plugin, outside its `project.json` and
+  `package.json`, would have no domain row in ESLint.

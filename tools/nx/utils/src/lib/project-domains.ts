@@ -6,6 +6,22 @@ import { isProjectOfType } from './project-types';
 
 export const DOMAIN_TAG_KEY = 'domain';
 
+/**
+ * `shared` is divided with groups, not subdomains: the `domain:shared` row would not cover a
+ * subdomain's libraries, and no other domain could import them.
+ *
+ * @throws when `domain` is a subdomain of `shared`.
+ */
+export function assertSharedHasNoSubdomains(domain: string): void {
+  const [root, ...subdomains] = splitDomainPath(domain);
+
+  if (root === 'shared' && subdomains.length > 0) {
+    throw new Error(
+      `The \`shared\` domain has no subdomains. Use \`--domain=shared --group=${subdomains.join('/')}\` instead.`
+    );
+  }
+}
+
 export function doesProjectBelongToDomain(project: ProjectConfiguration, domain: string): boolean {
   return hasProjectTag(project, domainTag(domain));
 }

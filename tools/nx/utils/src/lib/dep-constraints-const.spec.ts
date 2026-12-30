@@ -1,6 +1,6 @@
 import { createProjectNodeFixture } from '@cybertecpty/nx-testing';
 import { checkDepConstraints, isSingleSrcTagConstraint } from './dep-constraints';
-import { DEP_CONSTRAINTS, domainFamilyRows } from './dep-constraints-const.mjs';
+import { createDepConstraints } from './dep-constraints-const.mjs';
 
 const ANGULAR_HTTP_ENTRY_POINT = '@angular/common/http';
 
@@ -8,6 +8,10 @@ const findRow = (sourceTag: string) =>
   DEP_CONSTRAINTS.find(
     constraint => isSingleSrcTagConstraint(constraint) && constraint.sourceTag === sourceTag
   );
+
+const DEP_CONSTRAINTS = createDepConstraints(['domain:gaming-collection', 'domain:games']);
+// For specs where the source's own domain must not limit it.
+const NO_DOMAIN_ROWS = createDepConstraints([]);
 
 describe('dep-constraints-const', () => {
   describe('the `app:` rows', () => {
@@ -71,7 +75,7 @@ describe('dep-constraints-const', () => {
         tags: [scope, 'platform:shared', 'type:types']
       });
 
-      expect(checkDepConstraints(anyLib, target, DEP_CONSTRAINTS)).toEqual([]);
+      expect(checkDepConstraints(anyLib, target, NO_DOMAIN_ROWS)).toEqual([]);
     });
 
     it('stops it depending on an app-owned lib', () => {
@@ -80,19 +84,23 @@ describe('dep-constraints-const', () => {
         tags: ['app:gamers-source', 'domain:games', 'platform:frontend', 'type:types']
       });
 
-      expect(checkDepConstraints(anyLib, ownedLib, DEP_CONSTRAINTS)).toEqual([
+      expect(checkDepConstraints(anyLib, ownedLib, NO_DOMAIN_ROWS)).toEqual([
         expect.stringContaining('tagged with "app:any" can only depend')
       ]);
     });
   });
 
   describe('a domain family', () => {
-    const constraints = [
-      ...DEP_CONSTRAINTS,
-      ...domainFamilyRows('billing', 'checkout', 'checkout/express', 'invoices'),
-      // An unrelated domain, spelled like the `billing/checkout` subdomain.
-      ...domainFamilyRows('billing-checkout')
-    ];
+    const constraints = createDepConstraints(
+      [
+        'billing',
+        'billing/checkout',
+        'billing/checkout/express',
+        'billing/invoices',
+        // An unrelated domain, spelled like the `billing/checkout` subdomain.
+        'billing-checkout'
+      ].map(domain => `domain:${domain}`)
+    );
     const createLib = (domain: string) =>
       createProjectNodeFixture({
         name: `${domain}-types`,
@@ -111,13 +119,7 @@ describe('dep-constraints-const', () => {
       expect(check(source, target)).toEqual([]);
     });
 
-    it('rejects a nested subdomain whose parent is not listed', () => {
-      expect(() => domainFamilyRows('billing', 'checkout/express')).toThrow(
-        "lists 'checkout/express' without 'checkout'"
-      );
-    });
-
-    // `billing-reports` shares the prefix but is not listed, so it is a domain of its own.
+    // `billing-reports` shares the prefix but is a domain of its own.
     it.each([
       ['billing', 'billing/checkout'],
       ['billing/checkout', 'billing/checkout/express'],
@@ -130,6 +132,30 @@ describe('dep-constraints-const', () => {
     ])('stops %s depending on %s', (source, target) => {
       expect(check(source, target)).toEqual([
         expect.stringContaining(`tagged with "domain:${source}" can only`)
+      ]);
+    });
+  });
+
+  describe('the `domain:` rows', () => {
+    const domainRows = (tags: string[]) =>
+      createDepConstraints(tags)
+        .filter(isSingleSrcTagConstraint)
+        .filter(row => row.sourceTag.startsWith('domain:'));
+
+    it('has one row for each product domain tag, and none added for `domain:shared`', () => {
+      const tags = ['domain:billing', 'domain:billing', 'domain:shared', 'type:ui'];
+
+      expect(domainRows(tags).map(row => row.sourceTag)).toEqual([
+        'domain:shared',
+        'domain:billing'
+      ]);
+    });
+
+    it('allows a subdomain the domains above it, even one no project is tagged with', () => {
+      expect(domainRows(['domain:billing/checkout'])[1]?.onlyDependOnLibsWithTags).toEqual([
+        'domain:billing',
+        'domain:billing/checkout',
+        'domain:shared'
       ]);
     });
   });

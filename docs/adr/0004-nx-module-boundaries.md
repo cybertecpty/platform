@@ -384,6 +384,9 @@ a whole and the alternatives it was weighed against.
 
 ## Amendment (2026-10-27): an app may depend on any domain, and a domain needs no ADR of its own
 
+_The comment above a domain's row is no longer required: see the 2026-12-29 amendment on rows
+needing no comment, below._
+
 - Status: accepted
 - Deciders: djmcgrath
 - Implemented by: issue #229
@@ -912,3 +915,25 @@ libs were tagged with each app by hand.
 - **A lib moved or hand-made under `libs/` needs the tag added by hand.** Without it, apps fail the
   check.
 - **A new app row must include `app:any`.** A spec checks every row.
+
+## Amendment (2026-12-29): a domain's rows are built from tags and need no comment (#550)
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: ADR 0009's 2026-12-29 amendment on rows built from tags
+
+The 2026-10-27 amendment asked for a comment above a domain's row saying what the domain owns. A
+product domain's row is no longer written by hand, so there is nowhere to put it.
+
+### Decision
+
+- **A product domain's row needs no comment.** This replaces that part of the 2026-10-27
+  amendment; a new domain still needs no ADR.
+- **The matrix is `createDepConstraints(tags)`**, which replaces the `DEP_CONSTRAINTS` array that
+  earlier amendments name: the fixed rows, and a row for each product domain among `tags`.
+
+### Consequences
+
+- The matrix no longer says what each domain owns.
+- A mistyped `--domain` gets its own row. Its libs are isolated, and the new folder and tag show in
+  the PR diff.
