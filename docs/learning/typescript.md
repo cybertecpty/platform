@@ -513,6 +513,34 @@ override or call `super`, or when the method is never passed around as a callbac
 
 ## Regular expressions
 
+### A string passed to `match` becomes a pattern
+
+`String.prototype.match`, `matchAll` and `search` turn a string argument into a regular expression, so
+`.`, `$`, `(` and `\` keep their pattern meanings. `includes`, `indexOf` and `split` read a string
+literally.
+
+```ts
+const line = 'total (net): $5';
+
+line.match('(net)')?.[0]; // 'net', because the parentheses made a group
+line.includes('(net)'); // true
+line.search('$5'); // -1: `$` means "end of input"
+line.indexOf('$5'); // 13
+```
+
+Use `includes` or `indexOf` to look for text you did not write as a pattern, such as a line of code, a
+path or user input.
+
+**Check yourself**
+
+<details>
+<summary>What does <code>'abc'.search('.')</code> return?</summary>
+
+<code>0</code>. The string becomes the pattern <code>/./</code>, which matches any character, so it
+matches the first one.
+
+</details>
+
 ### Skipping strings while matching comments
 
 A regular expression reads text left to right and knows nothing about the language in it. A pattern for
