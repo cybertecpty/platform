@@ -310,6 +310,68 @@ time.
 
 </details>
 
+### `Pick` lists what stays, `Omit` lists what goes
+
+`Pick<T, K>` builds a type from the properties you name. `Omit<T, K>` (built in since TypeScript
+3.5) builds it from everything except the ones you name. They can give the same type today and
+differ tomorrow: a property added to `T` joins the `Omit` result and stays out of the `Pick` one.
+
+```ts
+interface Order {
+  id: string;
+  total: number;
+  internalNote: string;
+}
+
+type ByOmit = Omit<Order, 'internalNote'>; // id, total
+type ByPick = Pick<Order, 'id' | 'total'>; // id, total
+// Add `costPrice` to Order: ByOmit gains it, ByPick does not.
+```
+
+Use `Pick` where a new property must not be exposed until someone decides it should be, such as a
+public request or response shape. Use `Omit` where the new type should follow the old one.
+
+**Check yourself**
+
+<details>
+<summary>A property is added to the source type. Which of the two results gains it?</summary>
+
+The one built with `Omit`.
+
+</details>
+
+### Extra properties are only checked on object literals
+
+TypeScript rejects an unknown property in an object literal written where a type is expected. It
+does not reject the same object once it has been stored in a variable, because a type with more
+properties is still assignable to one with fewer.
+
+```ts
+interface Query {
+  id: string;
+}
+
+declare function find(query: Query): void;
+
+find({ id: '1', limit: 5 }); // error: 'limit' does not exist in type 'Query'
+
+const wider = { id: '1', limit: 5 };
+find(wider); // no error
+```
+
+So a type that leaves a property out does not stop it arriving. Where that matters, check the
+value while the program runs, for example with a strict schema.
+
+**Check yourself**
+
+<details>
+<summary>Why does passing <code>wider</code> compile when the literal does not?</summary>
+
+The extra-property check applies only to a fresh object literal. A variable is checked for
+assignability, and it has every property that `Query` needs.
+
+</details>
+
 ## Functions and `this`
 
 ### Arrow function class fields

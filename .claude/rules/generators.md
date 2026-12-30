@@ -38,6 +38,12 @@ below applies to it.
   (`skipLogger`, `skipFormat`). A feature most runs want is on by default and gets a `skip…`
   option, not an `add…` that defaults to `true`. Never a `skip…` that defaults to `true`, because
   turning it off reads as a double negative (`--skipEvents=false`).
+- A generator accepts only the options it lists (#571). `schema.json` sets
+  `additionalProperties: false`, and the options type takes what it needs from a shared or upstream
+  type with `Pick`, not `Except`, so a new option there is not accepted unnoticed. Don't also
+  check in code for an option that the schema and type exclude. A check on the value of a listed
+  option stays, since a direct call skips the schema. Some existing generators don't do this yet
+  (#573).
 - A generator that builds identifiers from its `name` option (`{Name}State`, `with{Name}`) allows
   only kebab-case starting with a letter, because a leading digit gives an identifier that does not
   compile. Put the pattern in `schema.json`, and check it in code as well (`assertValidName` from
