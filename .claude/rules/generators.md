@@ -44,6 +44,10 @@ below applies to it.
   check in code for an option that the schema and type exclude. A check on the value of a listed
   option stays, since a direct call skips the schema. Some existing generators don't do this yet
   (#573).
+- Each generator checks its own options before it writes anything (`assertValidAppOption` or
+  `assertAppCanOwnLib` for `app`). Helpers that derive or normalize values, such as
+  `projectDirFromOpts` and `projectTagsFromOptions`, don't reject them, so a new generator can't
+  rely on one to (#551).
 - A generator that builds identifiers from its `name` option (`{Name}State`, `with{Name}`) allows
   only kebab-case starting with a letter, because a leading digit gives an identifier that does not
   compile. Put the pattern in `schema.json`, and check it in code as well (`assertValidName` from

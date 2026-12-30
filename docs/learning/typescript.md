@@ -271,6 +271,35 @@ an annotation.
 
 </details>
 
+### `as const` keeps a literal type
+
+A string property in an object stored in a variable gets the type `string`, because the property
+could be reassigned later. `as const` (TypeScript 3.4) on the value keeps the literal type.
+
+```ts
+declare function ship(order: { method: 'air' | 'sea' }): void;
+
+const wide = { method: 'air' };
+ship(wide); // error: 'string' is not assignable to '"air" | "sea"'
+
+const narrow = { method: 'air' as const };
+ship(narrow); // OK
+
+ship({ method: 'air' }); // OK: a literal written in place is checked against the parameter type
+```
+
+So moving an object literal out of a call and into a variable can stop it compiling.
+
+**Check yourself**
+
+<details>
+<summary>Why does the call with a literal written in place compile without <code>as const</code>?</summary>
+
+The parameter type is known where the literal is written, so the compiler infers `'air'` rather than
+`string`.
+
+</details>
+
 ### A `boolean` type that yields `undefined`
 
 `a && b` returns one of its operands, not a new `boolean`. TypeScript trusts the declared types of
