@@ -732,6 +732,38 @@ One loads it as an ES module, where the content is the default export. The other
 
 </details>
 
+### Default imports of a CommonJS module
+
+A CommonJS module that assigns a function to `module.exports` has no `default` property. A default
+import of it works only if the compiler adds an interop helper, which TypeScript controls with
+`esModuleInterop`.
+
+```ts
+// sum.js (CommonJS):  module.exports = (a, b) => a + b;
+import sum from './sum';
+
+sum(1, 2);
+// without the helper it compiles to: require('./sum').default(1, 2), and `default` is undefined
+```
+
+- **The type check can pass and the code still fail**, because the types and the emitted code are
+  produced separately.
+- **Tools differ.** A project can be built by one compiler, tested by a second and loaded at run time
+  by a third. Each may default the setting differently when the config leaves it out, so write it down.
+- **Test the way it runs.** A test runner that loads files as ES modules supplies the default export
+  itself, so it cannot show the failure.
+
+**Check yourself**
+
+<details>
+<summary>Tests pass, but the built tool throws "cannot read properties of undefined" at a default
+import. What would you check first?</summary>
+
+Whether the module is CommonJS with no `default` export, and whether the compiler that produced the
+failing code adds the interop helper. The test runner probably loads modules differently.
+
+</details>
+
 ## Linting
 
 ### A new `files` glob in ESLint flat config brings in a new file type

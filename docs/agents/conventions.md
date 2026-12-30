@@ -252,6 +252,9 @@ sharing the repository, so there is nothing to race over. Sharing a clone is the
   and the stash. A stash made in one worktree shows up in `git stash list` in all of them.
   **Never** stash, reset, or delete a branch, stash or worktree you did not create — it may be
   another session's in-flight work.
+  Don't use `git stash` to set a change aside, for example to run a test without it: another
+  session's lint-staged puts a backup on top while it commits, and a bare `git stash pop` takes it.
+  Edit the line and put it back.
 - **Per worktree:** `HEAD`, the index, the working files, and everything gitignored —
   `node_modules`, `.nx`, `.env`. The Nx cache is the exception (see
   [The shared Nx cache](#the-shared-nx-cache)).
