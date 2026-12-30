@@ -175,6 +175,13 @@ describe('jsLibGenerator', () => {
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
+    it('rejects a derived tag key in `tags` before delegating', async () => {
+      await expect(
+        run(tree, { domain: 'billing', platform: 'shared', type: 'utils', tags: 'domain:shared' })
+      ).rejects.toThrow('`--tags` cannot set `domain:shared`');
+      expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
+    });
+
     it('rejects a malformed `group` before delegating', async () => {
       await expect(
         run(tree, { domain: 'shared', platform: 'shared', type: 'utils', group: 'Bad_Group' })

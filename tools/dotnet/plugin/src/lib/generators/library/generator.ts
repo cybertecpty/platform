@@ -4,6 +4,7 @@ import {
   addMissingDomainRow,
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
+  assertTagsSetNoDerivedKey,
   domainPathToName,
   getOwningApp,
   getWorkspaceScope,
@@ -58,6 +59,7 @@ export async function dotnetLibGenerator(
 
   assertAppCanOwnLib(tree, projectOptions);
   assertGroupOnlyInSharedDomain(projectOptions);
+  assertTagsSetNoDerivedKey(projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
   const projectRoot = projectDirFromOpts(projectOptions);

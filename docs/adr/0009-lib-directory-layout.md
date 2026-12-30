@@ -770,7 +770,7 @@ A new subdomain was rejected until its row was added by hand.
 
 ### Consequences
 
-- A `domain:` tag added by hand, or through `--tags`, is still unrestricted until its row exists.
+- A `domain:` tag added by hand is still unrestricted until its row exists. `--tags` cannot set one.
 - A product domain's row is added in the JSON file, never by hand in the matrix.
 - The JSON import needs a suppressed type error and a fallback for how the loaders differ. It is
   the one value import in the constraints file, which ADR 0004 said had none.

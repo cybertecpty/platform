@@ -84,7 +84,7 @@
     },
     "tags": {
       "type": "string",
-      "description": "Additional freeform tags appended to the generated `platform:`/`type:`/`domain:` tags, comma-separated.",
+      "description": "Additional freeform tags appended to the generated `platform:`/`type:`/`domain:` tags, comma-separated. An `app:`, `domain:`, `platform:` or `type:` tag is rejected.",
       "alias": "t"
     },
     "publishable": {

@@ -99,7 +99,7 @@ pnpm nx g @cybertecpty/angular-plugin:ng-lib {type} --domain={domain} [options]
 | `style`          | string  | no       | `scss`          | `css` \| `scss` \| `sass` \| `less` \| `none`. Applies to a starter standalone component.                                                                                          |
 | `linter`         | string  | no       | `eslint`        | `eslint` \| `none`.                                                                                                                                                                |
 | `strict`         | boolean | no       | `true`          | Stricter type checking and build optimization options.                                                                                                                             |
-| `tags`           | string  | no       | —               | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags.                                                                                                       |
+| `tags`           | string  | no       | —               | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags. An `app:`, `domain:`, `platform:` or `type:` tag is rejected.                                         |
 | `skipFormat`     | boolean | no       | `false`         |                                                                                                                                                                                    |
 
 The component options of `@nx/angular:library` (`displayBlock`, `inlineStyle`, `inlineTemplate`,
