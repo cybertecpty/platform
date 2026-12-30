@@ -14,6 +14,11 @@ and open pull requests under a separate bot identity, and each of their pull req
   own workflow, such as `commit-push-pr`, `review-pr` and `session-retrospect`; the `nx-*`,
   `monitor-ci` and `link-workspace-packages` skills come from Nx.
 
+I also use [Matt Pocock's skills](https://github.com/mattpocock/skills) for parts of the workflow,
+such as turning plans into tickets and reviewing changes. I close sessions with a retrospective
+(`session-retrospect`) that records durable lessons in the docs, decision records or issues, with
+my approval for each write.
+
 ## Prerequisites
 
 - **Node 24** (the version CI runs).
