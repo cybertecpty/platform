@@ -2,6 +2,23 @@
 
 The CyberTec platform monorepo — an [Nx](https://nx.dev) workspace.
 
+## How I build with agents
+
+Most code here is written by coding agents (Claude Code) working under my direction. Agents commit
+and open pull requests under a separate bot identity, and each of their pull requests into
+`develop` needs my approval before it merges. Agents have no way around that gate.
+
+- [ADR 0014](docs/adr/0014-agentic-development-workflow.md) records the workflow and why it is
+  built this way.
+- [`.claude/skills/`](.claude/skills/) holds the agent skills. I maintain the ones for this repo's
+  own workflow, such as `commit-push-pr`, `review-pr` and `session-retrospect`; the `nx-*`,
+  `monitor-ci` and `link-workspace-packages` skills come from Nx.
+
+I also use [Matt Pocock's skills](https://github.com/mattpocock/skills) for parts of the workflow,
+such as turning plans into tickets and reviewing changes. I close sessions with a retrospective
+(`session-retrospect`) that records durable lessons in the docs, decision records or issues, with
+my approval for each write.
+
 ## Prerequisites
 
 - **Node 24** (the version CI runs).
