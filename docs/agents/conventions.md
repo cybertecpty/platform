@@ -95,6 +95,11 @@ same command switches to it first. `gh pr review` (maintainer approval) is not t
 `CLAUDE_BOT_GUARD=off` (e.g. in `.claude/settings.local.json` `env`) to bypass. Tests:
 `node --test .claude/hooks/*.test.cjs`.
 
+**Changing a command guard.** A change to what a `PreToolUse` guard matches can let through commands
+it used to deny, while its tests stay green. Before shipping one, run probe commands (multi-line,
+unbalanced and escaped quotes, heredocs) through both `develop`'s hook and yours, and check that
+everything `develop` denies is still denied unless the change means to allow it.
+
 ### Post-merge cleanup
 
 After one of the agent's own PRs merges and its remote branch is auto-deleted, prune

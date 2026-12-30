@@ -361,6 +361,10 @@ Replacing a comment with the same number of spaces keeps every index, so a posit
 text is the same position in the original. This is enough for simple edits; for anything that depends on
 nesting or grammar, use a parser.
 
+Think about what a wrong match can reach before letting one span lines. With `[^'\n]`, a stray
+apostrophe can only upset its own line. With `[^']`, it pairs with the next apostrophe anywhere in the
+text and swallows everything between them.
+
 **Check yourself**
 
 <details>
@@ -374,6 +378,42 @@ So that a string is consumed as a whole, and a `/*` inside it cannot start a mat
 <summary>Why replace a comment with spaces rather than with nothing?</summary>
 
 The length stays the same, so match positions still apply to the original text.
+
+</details>
+
+### Catastrophic backtracking
+
+When a match fails, the engine goes back and tries every other way of matching the same text. If two
+alternatives inside a repeated group can both match it, the number of ways doubles with each
+occurrence. Here a `{…}` block can be taken whole or one character at a time, so a quoted string that
+is never closed, followed by a couple of dozen blocks, can take about a minute:
+
+```ts
+const slow = /"(?:\{[\s\S]*?\}|[^"])*"/;
+```
+
+The fix is to leave only one way. A negative lookahead stops the single-character branch where a block
+starts. JavaScript has no atomic groups, but a lookahead that captures, followed by a backreference,
+acts as one: once matched, it is not retried with a longer block.
+
+```ts
+const fast = /"(?:(?=(\{[\s\S]*?\}))\1|(?!\{[\s\S]*?\})[^"])*"/;
+```
+
+**Check yourself**
+
+<details>
+<summary>Why does the slow pattern only hurt on input that does not match?</summary>
+
+A successful match stops at the first way that works. A failure is only certain after every way has
+been tried.
+
+</details>
+
+<details>
+<summary>What does <code>(?=(x))\1</code> add over plain <code>(x)</code>?</summary>
+
+The engine does not backtrack into a lookahead, so the captured text cannot be re-matched another way.
 
 </details>
 
