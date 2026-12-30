@@ -613,6 +613,8 @@ name (§2).
   under load) a rerun of `pnpm verify` reports `Nx detected a flaky task` and fails in seconds
   with 100% cache hits, even though the task passes alone. A `--skip-nx-cache` pass does not clear
   it. Run `pnpm exec nx reset --only-cache` (§5), then `pnpm verify` again.
+- **Before a destructive experiment in a scratch copy, print what it will delete**, and stop if
+  that is the real one. A clone can share state kept outside it, such as the Nx task cache (§5).
 - Diagnose CI failures from the real run log, not by guessing.
 - If your agent has no automatic format hook, run
   `nx format:write --files={paths}` after editing.
@@ -642,6 +644,9 @@ path → tier table is in the `review-pr` skill.
 - Run Nx through pnpm (`pnpm exec nx`), not a global CLI.
 - Prefer Nx targets over underlying tools (`nx test` over `vitest` directly).
 - Use the Nx MCP server / `nx-workspace` / `nx-generate` skills when available.
+- After `nx migrate`, bump the `nx` and `@nx/*` versions in `tools/*/*/package.json` by hand:
+  the migration leaves them behind. Check the root `package.json` diff too, for a `^` range it
+  replaced with an exact version.
 - Don't guess generator flags — check `schema.json`, `--help`, or Nx docs.
 - To move a project, use `nx g @nx/workspace:move --project={name}
 --destination={new/path}` — never `git mv` (the generator also fixes

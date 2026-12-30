@@ -354,3 +354,8 @@ An `ng-lib` run keeps these versions and adds the rest of its dependencies besid
   `@angular/build` declares.
 - `@angular/*` is pinned in the root, so an Angular upgrade changes those lines by hand until the
   generators stop pinning their own.
+
+## Amendment 2026-12-30: Nx 23.3.3 allows Vitest 5 in `@nx/vitest`
+
+`@nx/vitest` 23.3.3 declares `vitest@^3.0.0 || ^4.0.0 || ^5.0.0`, so the unmet peer range accepted
+above is gone. `@nx/angular` 23.3.3 still pins its Vitest range to `^4.0.8`.

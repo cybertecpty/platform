@@ -114,6 +114,32 @@ The lookup continues to the prototype, where names such as <code>constructor</co
 
 </details>
 
+### `$` patterns in a replacement string
+
+When the second argument of `String.prototype.replace` (or `replaceAll`) is a string, some `$`
+sequences in it are expanded instead of copied: `$&` is the match, `` $` `` is the text before it,
+`$'` is the text after it and `$$` is a single `$`. A function's return value is inserted as is.
+
+```ts
+const template = 'run: TODO;';
+const command = "echo $'done'";
+
+template.replace('TODO', command); // "run: echo ;done';"
+template.replace('TODO', () => command); // "run: echo $'done';"
+```
+
+Pass a function whenever the replacement is text you did not write as a pattern, such as code, a
+path or user input.
+
+**Check yourself**
+
+<details>
+<summary>What does <code>'a-b'.replace('-', '$$')</code> return?</summary>
+
+<code>a$b</code>: <code>$$</code> stands for one dollar sign.
+
+</details>
+
 ## Types
 
 ### `Parameters<F>` on an overloaded function

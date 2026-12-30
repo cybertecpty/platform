@@ -106,6 +106,9 @@ exactly what each one rewrites.
 - `name` must start with a letter, because it becomes part of TypeScript identifiers
   (`{name}Generator`, `{Name}ExecutorOptions`). `directory` is only a folder, so it may start with
   a digit.
+- A generator spec builds its tree with `createWorkspaceTreeFixture` from `@cybertecpty/nx-testing`.
+  Nx's `createTreeWithEmptyWorkspace` sets the tree up for `oxfmt`, which we don't install, so
+  `formatFiles` leaves the output unformatted and only warns.
 - File names are fixed: `generator.ts` / `generator.spec.ts` or `executor.ts` /
   `executor.spec.ts`.
 - `schema.d.ts` becomes a type-checked `schema.ts`, and its interface is named
