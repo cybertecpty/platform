@@ -136,4 +136,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { evaluate };
+module.exports = { evaluate, stripLiterals };
