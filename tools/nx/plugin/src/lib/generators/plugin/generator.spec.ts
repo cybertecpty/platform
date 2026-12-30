@@ -78,6 +78,13 @@ describe('pluginGenerator', () => {
       );
       expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
     });
+
+    it('rejects `app`, which a tools project cannot have, before delegating', async () => {
+      await expect(run(tree, { group: 'demo', app: 'cybertec-io' })).rejects.toThrow(
+        '`app` cannot be set for a `platform:tools` project.'
+      );
+      expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
+    });
   });
 
   describe('unit-test runner', () => {

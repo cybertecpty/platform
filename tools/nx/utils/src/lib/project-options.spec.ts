@@ -222,17 +222,6 @@ describe('project-options', () => {
       ).toBe('apps/cybertec-io/billing/ui');
     });
 
-    it('rejects an app-owned lib in the shared domain before deriving a directory', () => {
-      expect(() =>
-        projectDirFromOpts({
-          app: 'cybertec-io',
-          domain: 'shared',
-          platform: 'frontend',
-          type: 'ui'
-        })
-      ).toThrow('`app` cannot be set for the `shared` domain');
-    });
-
     it('places a tools project under tools/<group>/<type>', () => {
       expect(projectDirFromOpts({ group: 'git', platform: 'tools', type: 'utils' })).toBe(
         'tools/git/utils'
@@ -425,12 +414,6 @@ describe('project-options', () => {
       expect(
         projectTagsFromOptions({ app: 'vault', name: 'vault', platform: 'frontend', type: 'app' })
       ).toEqual(['app:vault', 'platform:frontend', 'type:app']);
-    });
-
-    it('rejects `app` with the `shared` domain', () => {
-      expect(() =>
-        projectTagsFromOptions({ app: 'cybertec-io', name: 'x', platform: 'frontend', type: 'ui' })
-      ).toThrow('`app` cannot be set for the `shared` domain');
     });
 
     it('compounds a multi-segment (subdomain) domain into one domain tag that keeps the `/`', () => {
