@@ -19,6 +19,7 @@ e.g. `nx g @cybertecpty/nx-plugin:nx-plugin release` generates `release-plugin` 
 - Always tags the project `platform:tools` and `type:plugin`, which `nx-gen` and `nx-exec` require.
 - Adds a `typecheck` target stub, so the plugin's specs are type-checked in CI from the start
   (issue #48).
+- Rejects `--app` and `--domain`: a tools project has neither.
 - Takes no `bundler` or `buildable`: a plugin's build is driven by `compiler`.
 
 ## Options
@@ -27,7 +28,8 @@ e.g. `nx g @cybertecpty/nx-plugin:nx-plugin release` generates `release-plugin` 
   prefix.
 - `name`: overrides the derived `{group}-plugin` project name. The directory still comes from
   `group`.
-- `tags`: extra comma-separated tags, appended to `platform:tools` / `type:plugin`.
+- `tags`: extra comma-separated tags, appended to `platform:tools` / `type:plugin`. An `app:`,
+  `domain:`, `platform:` or `type:` tag is rejected.
 
 Every other option (`importPath`, `linter`, `unitTestRunner`, `compiler`, `e2eTestRunner`,
 `publishable`, …) is forwarded to `@nx/plugin:plugin` unchanged; `--help` lists them.

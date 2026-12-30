@@ -85,6 +85,25 @@ describe('pluginGenerator', () => {
       );
       expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
     });
+
+    it('rejects `domain`, which a tools project cannot have, before delegating', async () => {
+      const options = { group: 'demo', domain: 'billing' } as NxPluginGeneratorOptions;
+
+      await expect(run(tree, options)).rejects.toThrow(
+        '`domain` cannot be set for `platform:tools`'
+      );
+      expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
+    });
+
+    it.each(['app:any', 'domain:billing', 'platform:frontend', 'type:utils'])(
+      'rejects the derived tag `%s` in `tags` before delegating',
+      async tag => {
+        await expect(run(tree, { group: 'demo', tags: `lint:strict,${tag}` })).rejects.toThrow(
+          `\`--tags\` cannot set \`${tag}\``
+        );
+        expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
+      }
+    );
   });
 
   describe('unit-test runner', () => {
