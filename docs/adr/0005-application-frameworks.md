@@ -135,7 +135,7 @@ C. **Split the setup** — project references for backend libs, path-alias for f
   stack (a CLI, a worker runtime, a second frontend framework) requires a new ADR and,
   per ADR 0004, new `type:` tag values.
 - **Framework tooling is the Nx plugins** — `@nx/angular` and `@nx/nest`, pinned to the
-  workspace Nx version (currently `23.1.1`, matched exactly, consistent with the other
+  workspace Nx version (matched exactly, consistent with the other
   `@nx/*` packages). Adding Angular or Nest capability goes through the plugin
   (`nx g @nx/angular:*` / `@nx/nest:*`, `nx add`), not hand-installed `@angular/*` /
   `@nestjs/*` packages.
