@@ -18,12 +18,21 @@ const GH_PR_WRITE = /\bgh\s+pr\s+(create|merge|comment|edit|close|reopen|ready)\
 const GH_SWITCH_TO_BOT = new RegExp(
   `\\bgh\\s+auth\\s+switch\\b[^;&|\\n]*--user[\\s=]+${BOT_ACCOUNT}\\b`
 );
-const GIT_PUSH = /\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*push\b([^;&|\n]*)/g;
+// `-C` and `-c` take a value; other options before `push` are skipped on their own. The lookahead
+// leaves one way to match each, so a long run of options can't backtrack exponentially.
+const GIT_PUSH = /\bgit\s+(?:-[Cc]\s+\S+\s+|(?!-[Cc]\s)-\S+\s+)*push\b([^;&|\n]*)/g;
+
+// A `#` starts a comment only at the start of a word.
+const COMMENT_START = String.raw`(?<![^\s;&|()])#`;
+
+// The rest of the opening line, including the lines a trailing backslash continues it onto. A
+// backslash inside a comment continues nothing.
+const OPENING_LINE_REST = String.raw`(?:\\(?:\r\n|(?!\r\n)[\s\S])|(?!${COMMENT_START})[^\\\n])*(?:${COMMENT_START}[^\n]*)?`;
 
 // Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings and
 // comments. A PR body that mentions `git push origin` must not trip the guard.
 const heredoc = tag =>
-  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>[^\n]*)\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
+  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>${OPENING_LINE_REST})\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
 
 // A string that runs onto more lines must also close where an argument can end. Otherwise one
 // misread quote would swallow the commands below it.
@@ -52,14 +61,14 @@ const LITERAL = [
   DOUBLE_QUOTED,
   // Comments, so an apostrophe in one opens no string.
   /<#[\s\S]*?#>/.source,
-  /(?<![^\s;&|()])#[^\n]*/.source
+  String.raw`${COMMENT_START}[^\n]*`
 ].join('|');
 
 // One pattern, so whichever starts first in the command wins.
 const ESCAPE_OR_LITERAL = new RegExp(`(?<escape>${ESCAPE})|${LITERAL}`, 'g');
 
 // A quoted word such as `"origin"` means the same as the bare word, so it has to be matched.
-const QUOTED_WORD = /^(["'])([\w./:@-]+)\1$/;
+const QUOTED_WORD = /^\$?(["'])([\w./:@-]+)\1$/;
 
 /** Returns what stands in for one match of `ESCAPE_OR_LITERAL`. */
 function replaceLiteral(match, { escape, bareRest }) {
@@ -77,12 +86,12 @@ function stripLiterals(command) {
   return command.replace(ESCAPE_OR_LITERAL, (match, ...args) => replaceLiteral(match, args.at(-1)));
 }
 
-/** Returns the remote a `git push` argument string targets, or undefined if implicit. */
-function pushRemote(args) {
-  return args
-    .trim()
-    .split(/\s+/)
-    .find(arg => arg && !arg.startsWith('-'));
+/**
+ * Whether any word of a `git push` argument string is `origin`. The remote's position isn't worked
+ * out, since that needs to know which options take a value.
+ */
+function namesOrigin(args) {
+  return args.split(/\s+/).includes('origin');
 }
 
 /**
@@ -94,7 +103,7 @@ function pushRemote(args) {
 function evaluate(rawCommand, getActiveAccount) {
   const command = stripLiterals(rawCommand);
   for (const match of command.matchAll(GIT_PUSH)) {
-    if (pushRemote(match[1]) === 'origin') {
+    if (namesOrigin(match[1])) {
       return {
         decision: 'deny',
         reason:

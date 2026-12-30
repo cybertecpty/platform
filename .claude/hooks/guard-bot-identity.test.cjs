@@ -169,6 +169,39 @@ describe('evaluate', () => {
     }
   });
 
+  it('denies a push to origin after an option that takes a value', () => {
+    assert.equal(evaluate('git push -o ci.skip origin x', unreachable).decision, 'deny');
+    assert.equal(evaluate('git push -o ci.skip cybertec-bot x', unreachable).decision, 'allow');
+  });
+
+  it('denies a push to origin with other git options before push', () => {
+    assert.equal(evaluate('git --no-pager push origin x', unreachable).decision, 'deny');
+    assert.equal(evaluate('git --no-pager push cybertec-bot x', unreachable).decision, 'allow');
+  });
+
+  it('gives up quickly on a long run of git options with no push', () => {
+    const command = 'git ' + '-c '.repeat(40) + 'status';
+    const start = Date.now();
+    evaluate(command, unreachable);
+    assert.ok(Date.now() - start < 1000);
+  });
+
+  it('denies a push to an ANSI-C quoted origin', () => {
+    assert.equal(evaluate("git push $'origin' x", unreachable).decision, 'deny');
+  });
+
+  it('denies a push on a continued heredoc opening line', () => {
+    for (const newline of ['\n', '\r\n']) {
+      const command = ['cat <<EOF && \\', 'git push origin x', 'body', 'EOF'].join(newline);
+      assert.equal(evaluate(command, unreachable).decision, 'deny', command);
+    }
+  });
+
+  it('does not continue a heredoc opening line from inside a comment', () => {
+    const command = ['cat <<EOF # \\', 'hi', 'EOF', 'git push origin x', 'cat <<EOF', 'hi', 'EOF'];
+    assert.equal(evaluate(command.join('\n'), unreachable).decision, 'deny');
+  });
+
   it('leaves maintainer-only gh pr actions alone', () => {
     assert.equal(evaluate('gh pr review 12 --approve', unreachable).decision, 'allow');
   });
