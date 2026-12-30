@@ -1,6 +1,8 @@
 # platform
 
-The CyberTec platform monorepo — an [Nx](https://nx.dev) workspace.
+The CyberTec platform monorepo, built by Daniel McGrath: an [Nx](https://nx.dev) workspace with a
+web site, an early-stage video game collection manager and the shared libraries and tooling behind
+them. The main stack is Angular with NgRx Signals, .NET, Astro, Tailwind CSS and Azure.
 
 ## How I build with agents
 
@@ -18,6 +20,30 @@ I also use [Matt Pocock's skills](https://github.com/mattpocock/skills) for part
 such as turning plans into tickets and reviewing changes. I close sessions with a retrospective
 (`session-retrospect`) that records durable lessons in the docs, decision records or issues, with
 my approval for each write.
+
+## What's here
+
+| Project                               | What it is                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [`cybertec-io`](https://cybertec.io)  | My personal site, built with Astro and Tailwind CSS and hosted on Azure Static Web Apps.        |
+| [`gamers-source`](apps/gamers-source) | A video game collection manager, at an early stage: an Angular app shell and a .NET API.        |
+| [Shared libraries](libs/shared)       | Angular configuration, logging, routing and data access, .NET API utilities and test helpers.   |
+| Nx plugins, under [`tools/`](tools)   | Generators and executors for Angular, NgRx, .NET, Azure, Tailwind CSS, releases and Nx plugins. |
+
+## Engineering highlights
+
+- **Custom Nx generators and executors** ([`tools/`](tools)) scaffold projects, stores and
+  components, and run deploys and boundary checks.
+- **Types generated from .NET** ([ADR 0017](docs/adr/0017-dotnet-backend.md)): TypeScript types
+  come from the API's OpenAPI document, so the C# code is their one source.
+- **Enforced module boundaries** for [TypeScript](docs/adr/0004-nx-module-boundaries.md) and
+  [.NET](docs/adr/0019-dotnet-module-boundaries.md) projects.
+- **Testing and quality gates**: [Vitest](docs/adr/0018-vitest-test-runner.md) for unit tests, and
+  [Playwright with accessibility and Lighthouse checks](docs/adr/0016-e2e-and-quality-gates.md) on
+  `cybertec-io`.
+- **Releases and deploys**: [a custom release flow](docs/adr/0011-release-flow.md) that goes
+  through a reviewed pull request, and a
+  [workflow that deploys only the affected apps](.github/workflows/deploy-affected.yml).
 
 ## Prerequisites
 
