@@ -230,6 +230,11 @@ describe('evaluate', () => {
     assert.ok(Date.now() - start < 1000);
   });
 
+  it('does not read a here-string as a heredoc', () => {
+    const command = ['cat <<<word', 'git push origin x', 'word'].join('\n');
+    assert.equal(evaluate(command, unreachable).decision, 'deny');
+  });
+
   it('leaves maintainer-only gh pr actions alone', () => {
     assert.equal(evaluate('gh pr review 12 --approve', unreachable).decision, 'allow');
   });
