@@ -90,7 +90,8 @@ project by an inferred target, reading the ADR 0004 matrix from its shared modul
 - **The check itself** is `checkDepConstraints(source, target, constraints)` in `nx-utils`: pure,
   with the constraints passed in, so `nx-utils` never loads the matrix.
 - **The matrix** is `DEP_CONSTRAINTS` in `dep-constraints-const.mts`. The executor imports it from
-  the `nx-utils` barrel (ADR 0004, 2026-11-10 amendment).
+  the `nx-utils` barrel (ADR 0004, 2026-11-10 amendment). _`createDepConstraints(tags)` has since
+  replaced `DEP_CONSTRAINTS` (ADR 0004, 2026-12-29 amendment on rows built from tags)._
 - **The plugin** is registered in `nx.json` as `@cybertecpty/dotnet-plugin`, with the target name
   as its option, **in the change that adds the workspace's first .NET project**. Until then it
   stays unregistered, so the Node warning below does not print on every command for a check that
@@ -361,6 +362,9 @@ The Negative consequence "Nothing fails at `dotnet build`" no longer holds where
 Live feedback while typing is still a separate matter (see the 2026-10-29 amendment).
 
 ## Amendment (2026-11-10): the executor imports the matrix from the barrel
+
+_`createDepConstraints(tags)` has since replaced `DEP_CONSTRAINTS`: see ADR 0004's 2026-12-29
+amendment on rows built from tags._
 
 - Status: accepted
 - Deciders: djmcgrath
