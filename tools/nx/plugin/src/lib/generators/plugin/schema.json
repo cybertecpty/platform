@@ -104,5 +104,6 @@
       "description": "Do not add eslint configuration for plugin json files."
     }
   },
-  "required": ["group"]
+  "required": ["group"],
+  "additionalProperties": false
 }

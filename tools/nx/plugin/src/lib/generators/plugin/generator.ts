@@ -2,7 +2,6 @@ import {
   addTypecheckTarget,
   assertNotJestRunner,
   assertTagsSetNoDerivedKey,
-  assertValidAppOption,
   configureVitestProject,
   formatProjectTags,
   projectDirFromOpts,
@@ -36,8 +35,6 @@ export async function pluginGenerator(
   options: NxPluginGeneratorOptions
 ): Promise<GeneratorCallback> {
   const projectOptions = { ...options, platform: 'tools' as const, type: 'plugin' as const };
-  assertValidAppOption(projectOptions);
-  assertNoDomain(options);
   assertTagsSetNoDerivedKey(projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
@@ -92,15 +89,3 @@ export async function pluginGenerator(
 }
 
 export default pluginGenerator;
-
-/**
- * A tools project is domain-exempt (ADR 0009). The options type has no `domain`, but the schema
- * lets an unlisted option through.
- */
-function assertNoDomain(options: object): void {
-  if ('domain' in options && options.domain) {
-    throw new Error(
-      '`domain` cannot be set for `platform:tools` — tools projects are domain-exempt. Omit `--domain`.'
-    );
-  }
-}

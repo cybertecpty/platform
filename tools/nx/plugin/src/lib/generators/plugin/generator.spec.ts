@@ -7,6 +7,7 @@ import { pluginGenerator as nxPluginGenerator } from '@nx/plugin/generators';
 import { MockInstance, vi, type MockedFunction } from 'vitest';
 import { pluginGenerator } from './generator';
 import type { NxPluginGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@nx/plugin/generators', () => ({
   pluginGenerator: vi.fn()
@@ -39,6 +40,10 @@ describe('pluginGenerator', () => {
     nxPluginGeneratorMock.mockImplementation(
       fakeNxPluginGenerator as unknown as typeof nxPluginGenerator
     );
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option such as `--app` or `--domain`', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 
   describe('project-option normalization', () => {
@@ -75,22 +80,6 @@ describe('pluginGenerator', () => {
     it('rejects a malformed `group` before delegating', async () => {
       await expect(run(tree, { group: 'Bad_Group' })).rejects.toThrow(
         'must be lowercase alphanumeric words joined by single hyphens'
-      );
-      expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
-    });
-
-    it('rejects `app`, which a tools project cannot have, before delegating', async () => {
-      await expect(run(tree, { group: 'demo', app: 'cybertec-io' })).rejects.toThrow(
-        '`app` cannot be set for a `platform:tools` project.'
-      );
-      expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
-    });
-
-    it('rejects `domain`, which a tools project cannot have, before delegating', async () => {
-      const options = { group: 'demo', domain: 'billing' } as NxPluginGeneratorOptions;
-
-      await expect(run(tree, options)).rejects.toThrow(
-        '`domain` cannot be set for `platform:tools`'
       );
       expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
     });
