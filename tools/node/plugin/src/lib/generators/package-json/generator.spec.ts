@@ -4,6 +4,7 @@ import type { PackageJson } from 'type-fest';
 import { vi, type MockInstance } from 'vitest';
 import { packageJsonGenerator } from './generator';
 import type { PackageJsonGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 async function run(
   tree: Tree,
@@ -193,5 +194,9 @@ describe('packageJsonGenerator', () => {
         packageJsonGenerator(tree, { dir: 'libs/tools', name: 'widget' })
       ).resolves.toBeUndefined();
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

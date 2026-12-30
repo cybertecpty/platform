@@ -4,6 +4,7 @@ import * as devkit from '@nx/devkit';
 import {
   addProjectConfiguration,
   names,
+  readJson,
   readProjectConfiguration,
   updateProjectConfiguration
 } from '@nx/devkit';
@@ -12,6 +13,7 @@ import { generatorGenerator as nxGeneratorGenerator } from '@nx/plugin/generator
 import { MockInstance, vi, type MockedFunction } from 'vitest';
 import { nxGenGenerator } from './generator';
 import type { NxGenGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@nx/plugin/generators', () => ({
   generatorGenerator: vi.fn()
@@ -198,6 +200,17 @@ describe('nxGenGenerator', () => {
       expect(schema).not.toContain('GeneratorSchema');
     });
 
+    it('writes a strict `schema.json` that lists the starter option', async () => {
+      await run(tree, { name: 'release-manifest', description: 'Writes a "manifest".' });
+
+      expect(readJson(tree, `${genDir}/schema.json`)).toMatchObject({
+        description: 'Writes a "manifest".',
+        properties: { name: { type: 'string' } },
+        required: ['name'],
+        additionalProperties: false
+      });
+    });
+
     it('replaces the boilerplate `generator.ts` with a minimal starter', async () => {
       await run(tree, { name: 'release-manifest' });
 
@@ -375,5 +388,9 @@ describe('nxGenGenerator', () => {
 
       expect(formatFiles).not.toHaveBeenCalled();
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

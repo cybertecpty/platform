@@ -5,7 +5,6 @@ import type {
   SharedLibType
 } from '@cybertecpty/nx-types';
 import type { libraryGenerator } from '@nx/js';
-import type { Except } from 'type-fest';
 
 /**
  * Inputs to the `js-plugin` `ts-lib` generator — a thin wrapper over `@nx/js:library`.
@@ -14,8 +13,26 @@ import type { Except } from 'type-fest';
  * `testing` library is rejected at runtime in favor of the `angular-plugin` `ng-lib` generator.
  * `domain` is required for every platform except `tools` (ADR 0009).
  */
-export type JsLibGeneratorOptions = NxProjectOptions<JsLibPlatform, JsLibType> &
-  Except<NxJsLibraryGeneratorSchema, 'directory' | 'js' | 'linter' | 'unitTestRunner'> & {
+export type JsLibGeneratorOptions = Pick<
+  NxProjectOptions<JsLibPlatform, JsLibType>,
+  'app' | 'domain' | 'group' | 'name' | 'platform' | 'tags' | 'type'
+> &
+  Pick<
+    NxJsLibraryGeneratorSchema,
+    | 'bundler'
+    | 'enableTypedLinting'
+    | 'importPath'
+    | 'includeBabelRc'
+    | 'minimal'
+    | 'publishable'
+    | 'skipFormat'
+    | 'skipPackageJson'
+    | 'skipTsConfig'
+    | 'skipTypeCheck'
+    | 'strict'
+    | 'testEnvironment'
+    | 'useProjectJson'
+  > & {
     /**
      * The type from the `@nx/js:library` schema is busted, so redeclare it here.
      */

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "<%= className %>",
+  "title": "<%= name %> generator",
+  "description": <%- JSON.stringify(summary) %>,
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "TODO: describe what `name` names.",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What name would you like to use?"
+    }
+  },
+  "additionalProperties": false,
+  "required": ["name"]
+}

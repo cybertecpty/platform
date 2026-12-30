@@ -75,5 +75,6 @@
       "description": "Explicit semantic version written to `version`."
     }
   },
+  "additionalProperties": false,
   "required": ["dir", "name"]
 }

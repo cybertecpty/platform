@@ -3,6 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration, readProjectConfiguration } from '@nx/devkit';
 import { dtoTypesGenerator } from './generator';
 import type { DtoTypesGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 describe('dtoTypesGenerator', () => {
   let tree: Tree;
@@ -162,5 +163,9 @@ describe('dtoTypesGenerator', () => {
     tree.delete('apps/shop/api/ShopApi.csproj');
 
     await expect(run()).rejects.toThrow('No .csproj in apps/shop/api.');
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });
