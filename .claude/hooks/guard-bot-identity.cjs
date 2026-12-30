@@ -22,17 +22,29 @@ const GIT_PUSH = /\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*push\b([^;&|\n]*)/g;
 
 // Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings.
 // A PR body that mentions `git push origin` must not trip the guard.
-const LITERALS = [
-  /<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2[ \t]*(?=\n|$)/g,
-  /@'\r?\n[\s\S]*?\n'@/g,
-  /@"\r?\n[\s\S]*?\n"@/g,
-  /'[^'\n]*'/g,
-  /"(?:\\.|[^"\\\n])*"/g
-];
+const heredoc = tag =>
+  String.raw`<<-?\s*(?<${tag}Quote>['"]?)(?<${tag}>\w+)\k<${tag}Quote>[^\n]*\n[\s\S]*?\n\s*\k<${tag}>[ \t]*(?=\n|$)`;
 
-/** Blanks out heredocs, here-strings and quoted strings so only command text is matched. */
+// An escaped quote or `#` outside a string opens nothing.
+const ESCAPE = /\\[\s\S]|`["'#]/.source;
+const LITERAL = [
+  heredoc('bare'),
+  /@'\r?\n[\s\S]*?\n'@/.source,
+  /@"\r?\n[\s\S]*?\n"@/.source,
+  /'[^']*'/.source,
+  // A heredoc inside `"$(…)"` is taken whole, so its quotes don't end the string.
+  String.raw`"(?:${heredoc('nested')}|\\[\s\S]|[^"\\])*"`,
+  // Comments, so an apostrophe in one opens no string.
+  /<#[\s\S]*?#>/.source,
+  /(?<![^\s;&|()])#[^\n]*/.source
+].join('|');
+
+// One pattern, so whichever starts first in the command wins.
+const ESCAPE_OR_LITERAL = new RegExp(`(?<escape>${ESCAPE})|${LITERAL}`, 'g');
+
+/** Blanks out heredocs, strings and comments so only command text is matched. */
 function stripLiterals(command) {
-  return LITERALS.reduce((text, pattern) => text.replace(pattern, '""'), command);
+  return command.replace(ESCAPE_OR_LITERAL, (match, escape) => (escape ? match : '""'));
 }
 
 /** Returns the remote a `git push` argument string targets, or undefined if implicit. */

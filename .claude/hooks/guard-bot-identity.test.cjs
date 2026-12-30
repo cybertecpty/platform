@@ -88,6 +88,42 @@ describe('evaluate', () => {
     assert.equal(evaluate(command, unreachable).decision, 'deny');
   });
 
+  it('sees a push between double-quoted apostrophes', () => {
+    const command = `echo "don't"; git push origin x; echo "can't"`;
+    assert.equal(evaluate(command, unreachable).decision, 'deny');
+  });
+
+  it('ignores commands mentioned inside a multi-line quoted message', () => {
+    for (const command of [
+      'git commit -m "docs: pushing\n\nnever git push origin x"',
+      "git commit -m 'docs: pushing\n\nnever git push origin x'"
+    ]) {
+      assert.equal(evaluate(command, unreachable).decision, 'allow', command);
+    }
+  });
+
+  it('ignores commands in a quoted heredoc substitution that itself has quotes', () => {
+    const command = [
+      `git commit -m "$(cat <<'EOF'`,
+      'never "git push origin" here',
+      'EOF',
+      ')"'
+    ].join('\n');
+    assert.equal(evaluate(command, unreachable).decision, 'allow');
+  });
+
+  it('does not let a quote in a comment or an escaped quote open a string', () => {
+    for (const command of [
+      "# don't\ngit push origin x\n# can't",
+      "git status # don't\ngit push origin x # can't",
+      "<# don't #>\ngit push origin x\n<# can't #>",
+      "echo don\\'t; git push origin x; echo can\\'t",
+      'echo `"; git push origin x; echo `"'
+    ]) {
+      assert.equal(evaluate(command, unreachable).decision, 'deny', command);
+    }
+  });
+
   it('leaves maintainer-only gh pr actions alone', () => {
     assert.equal(evaluate('gh pr review 12 --approve', unreachable).decision, 'allow');
   });
