@@ -4,7 +4,7 @@ import { ensureTypescript } from '@nx/js/internal';
 import type { ArrayLiteralExpression, CallExpression, Expression, Node } from 'typescript';
 import { isSingleSrcTagConstraint } from './dep-constraints';
 import { domainFamilyRows } from './dep-constraints-const.mjs';
-import { domainTag, splitDomainPath } from './project-domains';
+import { domainTag, listDomainLevels } from './project-domains';
 
 export const DEP_CONSTRAINTS_PATH = 'tools/nx/utils/src/lib/dep-constraints-const.mts';
 
@@ -135,19 +135,6 @@ function findDomainRow(
   const tag = domainTag(domain);
 
   return constraints.filter(isSingleSrcTagConstraint).find(row => row.sourceTag === tag);
-}
-
-/**
- * Lists a domain path level by level, from the top domain down to the domain itself.
- *
- * @example
- * listDomainLevels('billing/checkout/express');
- * // ['billing', 'billing/checkout', 'billing/checkout/express']
- */
-function listDomainLevels(domain: string): string[] {
-  const segments = splitDomainPath(domain);
-
-  return segments.map((_, level) => segments.slice(0, level + 1).join('/'));
 }
 
 /**

@@ -67,6 +67,19 @@ export function getProjectDomain(
 }
 
 /**
+ * Lists a domain path level by level, from the top domain down to the domain itself.
+ *
+ * @example
+ * listDomainLevels('billing/checkout/express');
+ * // ['billing', 'billing/checkout', 'billing/checkout/express']
+ */
+export function listDomainLevels(domain: string): string[] {
+  const segments = splitDomainPath(domain);
+
+  return segments.map((_, level) => segments.slice(0, level + 1).join('/'));
+}
+
+/**
  * Normalizes the domain path for a project based on its options.
  * - If the project is a tool, it should not have a domain.
  * - If the project has a domain, return it.

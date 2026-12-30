@@ -7,6 +7,7 @@ import {
   findDomainProjectsOfType,
   findProjectsBelongingToDomain,
   getProjectDomain,
+  listDomainLevels,
   normalizeDomainPath,
   splitDomainPath
 } from './project-domains';
@@ -98,6 +99,24 @@ describe('splitDomainPath', () => {
     expect(() => splitDomainPath('billing/Checkout')).toThrow(
       '`domain` segment "Checkout" must be lowercase alphanumeric words joined by single hyphens.'
     );
+  });
+});
+
+describe('listDomainLevels', () => {
+  it('returns only the domain when it has no subdomains', () => {
+    expect(listDomainLevels('billing')).toEqual(['billing']);
+  });
+
+  it('lists each level from the top domain down', () => {
+    expect(listDomainLevels('billing/checkout/express')).toEqual([
+      'billing',
+      'billing/checkout',
+      'billing/checkout/express'
+    ]);
+  });
+
+  it('throws for a malformed segment', () => {
+    expect(() => listDomainLevels('billing/Checkout')).toThrow('`domain` segment "Checkout"');
   });
 });
 
