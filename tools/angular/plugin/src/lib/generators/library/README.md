@@ -68,7 +68,7 @@ Creates an Angular library under `libs/<domain>[/<subdomain>...]/[<group>/]<type
   since its own source (mocks, fixtures) commonly uses Vitest globals outside `*.spec.ts`.
 - Re-sorts `tsconfig.base.json`'s `paths` map alphabetically after delegating.
 - Adds the `typecheck` target stub (issue #48) unless `--unitTestRunner=none`.
-- Forwards every other option to `@nx/angular:library`.
+- Forwards every other listed option to `@nx/angular:library`.
 - Formats generated files unless `--skipFormat` is passed.
 
 ## Usage

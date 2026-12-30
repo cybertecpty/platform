@@ -92,7 +92,8 @@ export async function nxGenGenerator(tree: Tree, options: NxGenGeneratorOptions)
 /**
  * Overwrites the delegated `generator.ts` (and `generator.spec.ts`, when a
  * unit-test runner is configured) with the workspace's minimal starter, adds a
- * type-checked `schema.ts` exporting `<Name>GeneratorOptions` and a `README.md`, and drops
+ * strict `schema.json`, a type-checked `schema.ts` exporting `<Name>GeneratorOptions` and a
+ * `README.md`, and drops
  * `@nx/plugin`'s placeholder `files/` template so the folder starts clean.
  */
 function writeStarterFiles(

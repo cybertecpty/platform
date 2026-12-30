@@ -27,7 +27,7 @@ directory, and tag conventions (ADR 0009).
   `app:<app>` tag. The name is unchanged. `<app>` is the app's folder under `apps/`, not a project name, and it must hold a
   `type:app` project that shares the library's platform (a `shared` library fits any app). `--app` is rejected with `--platform=tools`
   and the `shared` domain, and nothing is written when it is rejected.
-- Forwards every other option to `@nx/js:library` unchanged, with workspace defaults applied
+- Forwards every other listed option to `@nx/js:library` unchanged, with workspace defaults applied
   where the native generator's own default doesn't match this workspace's conventions
   (`unitTestRunner: vitest`, `linter: eslint`, `testEnvironment: node`, `strict: true`).
 - Forces a `type:testing` library to `bundler: none` even if a buildable bundler is requested
