@@ -4,17 +4,22 @@ import type {
   NxProjectType
 } from '@cybertecpty/nx-types';
 import { joinPathFragments, logger } from '@nx/devkit';
-import { ANY_APP, appTag, assertValidAppOption } from './apps';
+import { ANY_APP, APP_TAG_KEY, appTag, assertValidAppOption } from './apps';
 import { splitGroupPath } from './path-segments';
-import { domainTag, normalizeDomainPath, splitDomainPath } from './project-domains';
+import { DOMAIN_TAG_KEY, domainTag, normalizeDomainPath, splitDomainPath } from './project-domains';
 import { projectNameFromOpts } from './project-names';
-import { platformTag } from './project-platforms';
+import { PLATFORM_TAG_KEY, platformTag } from './project-platforms';
 import {
   formatProjectTags,
   parseProjectTags,
   PROJECT_TAGS_SEPARATOR,
-  projectTag
+  projectTag,
+  projectTagValues
 } from './project-tags';
+import { TYPE_TAG_KEY } from './project-types';
+
+/** The keys of the tags `projectTagsFromOptions` derives, each of which the boundary rules read. */
+const DERIVED_TAG_KEYS = [APP_TAG_KEY, DOMAIN_TAG_KEY, PLATFORM_TAG_KEY, TYPE_TAG_KEY];
 
 export interface ForceTestingLibNotBuildableOptions<V extends boolean | string | undefined> {
   /** The project name, used in the warning. */
@@ -51,6 +56,25 @@ export function assertGroupOnlyInSharedDomain(options: NxProjectOptions): void {
   throw new Error(
     `\`--group\` is only allowed in the \`shared\` domain. Use \`${suggestion}\` instead.`
   );
+}
+
+/**
+ * A second tag of a derived key would widen which projects may depend on the library, or have a
+ * generator take it for another kind of project.
+ *
+ * @throws when `tags` holds an `app:`, `domain:`, `platform:` or `type:` tag.
+ */
+export function assertTagsSetNoDerivedKey({ tags }: Pick<NxProjectOptions, 'tags'>): void {
+  const parsedTags = parseProjectTags(tags ?? '');
+  const derivedTags = DERIVED_TAG_KEYS.flatMap(key =>
+    projectTagValues(parsedTags, key).map(value => projectTag(key, value))
+  );
+
+  if (derivedTags.length > 0) {
+    throw new Error(
+      `\`--tags\` cannot set \`${derivedTags.join('`, `')}\`. The generator derives these tags from its other options, such as \`--app\` and \`--domain\`.`
+    );
+  }
 }
 
 /**
@@ -187,7 +211,7 @@ export function projectTagsFromOptions(options: NxProjectOptions): string[] {
     ...(tags ? tags.split(PROJECT_TAGS_SEPARATOR) : []),
     ...(appTagValue ? [appTag(appTagValue)] : []),
     platformTag(platform),
-    projectTag('type', type),
+    projectTag(TYPE_TAG_KEY, type),
     ...(domainPath ? [domainTag(domainPath)] : [])
   ]);
 }

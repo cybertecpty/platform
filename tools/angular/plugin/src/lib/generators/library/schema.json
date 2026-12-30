@@ -114,7 +114,7 @@
     },
     "tags": {
       "type": "string",
-      "description": "Add tags to the library (used for linting)."
+      "description": "Add tags to the library (used for linting). An `app:`, `domain:`, `platform:` or `type:` tag is rejected."
     },
     "unitTestRunner": {
       "type": "string",

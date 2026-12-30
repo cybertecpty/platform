@@ -4,6 +4,7 @@ import {
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
   assertSubdomainHasConstraint,
+  assertTagsSetNoDerivedKey,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
   removeRedundantLintTarget,
@@ -53,6 +54,7 @@ export async function ngLibGenerator(
   rawOptions: NgLibGeneratorOptions
 ): Promise<GeneratorCallback> {
   assertGroupOnlyInSharedDomain({ ...rawOptions, platform: 'frontend' });
+  assertTagsSetNoDerivedKey(rawOptions);
   assertSubdomainHasConstraint(rawOptions.domain);
 
   const options = normalizeOptions(tree, rawOptions);
