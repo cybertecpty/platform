@@ -53,7 +53,7 @@
     },
     "tags": {
       "type": "string",
-      "description": "Additional freeform tags appended to the generated `platform:tools` / `type:plugin` tags, comma-separated.",
+      "description": "Additional freeform tags appended to the generated `platform:tools` / `type:plugin` tags, comma-separated. An `app:`, `domain:`, `platform:` or `type:` tag is rejected.",
       "alias": "t"
     },
     "compiler": {
@@ -104,5 +104,6 @@
       "description": "Do not add eslint configuration for plugin json files."
     }
   },
-  "required": ["group"]
+  "required": ["group"],
+  "additionalProperties": false
 }

@@ -7,6 +7,7 @@ import { pluginGenerator as nxPluginGenerator } from '@nx/plugin/generators';
 import { MockInstance, vi, type MockedFunction } from 'vitest';
 import { pluginGenerator } from './generator';
 import type { NxPluginGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@nx/plugin/generators', () => ({
   pluginGenerator: vi.fn()
@@ -39,6 +40,10 @@ describe('pluginGenerator', () => {
     nxPluginGeneratorMock.mockImplementation(
       fakeNxPluginGenerator as unknown as typeof nxPluginGenerator
     );
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option such as `--app` or `--domain`', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 
   describe('project-option normalization', () => {
@@ -79,12 +84,15 @@ describe('pluginGenerator', () => {
       expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
     });
 
-    it('rejects `app`, which a tools project cannot have, before delegating', async () => {
-      await expect(run(tree, { group: 'demo', app: 'cybertec-io' })).rejects.toThrow(
-        '`app` cannot be set for a `platform:tools` project.'
-      );
-      expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
-    });
+    it.each(['app:any', 'domain:billing', 'platform:frontend', 'type:utils'])(
+      'rejects the derived tag `%s` in `tags` before delegating',
+      async tag => {
+        await expect(run(tree, { group: 'demo', tags: `lint:strict,${tag}` })).rejects.toThrow(
+          `\`--tags\` cannot set \`${tag}\``
+        );
+        expect(nxPluginGeneratorMock).not.toHaveBeenCalled();
+      }
+    );
   });
 
   describe('unit-test runner', () => {

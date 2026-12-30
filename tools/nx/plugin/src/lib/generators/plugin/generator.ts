@@ -1,7 +1,7 @@
 import {
   addTypecheckTarget,
   assertNotJestRunner,
-  assertValidAppOption,
+  assertTagsSetNoDerivedKey,
   configureVitestProject,
   formatProjectTags,
   projectDirFromOpts,
@@ -35,7 +35,7 @@ export async function pluginGenerator(
   options: NxPluginGeneratorOptions
 ): Promise<GeneratorCallback> {
   const projectOptions = { ...options, platform: 'tools' as const, type: 'plugin' as const };
-  assertValidAppOption(projectOptions);
+  assertTagsSetNoDerivedKey(projectOptions);
 
   const name = projectNameFromOpts(projectOptions);
   const directory = projectDirFromOpts(projectOptions);

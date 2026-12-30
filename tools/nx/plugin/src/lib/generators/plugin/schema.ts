@@ -1,44 +1,46 @@
-import type { NormalizedNxProjectOptions, NxProjectOptions } from '@cybertecpty/nx-types';
+import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import type { pluginGenerator } from '@nx/plugin/generators';
-import type { Except, SetRequired } from 'type-fest';
+import type { SetRequired } from 'type-fest';
 
 /**
  * `NxPluginGeneratorOptions` after the generator has resolved `name`,
  * `directory`, and `tags` and pinned `platform` / `type`.
- *
- * `domain` is omitted from the shared `NormalizedNxProjectOptions` shape: a `tools/`
- * project carries no `domain`.
  */
-export type NormalizedNxPluginGeneratorOptions = NxPluginGeneratorOptions &
-  Except<NormalizedNxProjectOptions<'tools', 'plugin'>, 'domain'>;
+export type NormalizedNxPluginGeneratorOptions = NxPluginGeneratorOptions & {
+  directory: string;
+  name: string;
+  platform: 'tools';
+  tags: string;
+  type: 'plugin';
+};
 
 /**
  * Inputs to the workspace `nx-plugin` generator — a thin wrapper over
  * `@nx/plugin:plugin`.
  *
- * `platform` (`tools`) and `type` (`plugin`) are fixed by the generator, and
- * `domain` doesn't apply to a `tools/` project (ADR 0009), so all
- * three are dropped from `NxProjectOptions`. `directory` is derived from
- * `group` per the `tools/<group>/<type>` convention rather than supplied;
- * `rootProject` / `addPlugin` are internal Nx flags a tools plugin never sets;
- * and `setParserOptionsProject` is a deprecated alias for `enableTypedLinting`.
- * All four are dropped from the passthrough schema. `unitTestRunner` and
- * `linter` are re-narrowed to their `schema.json` enums — `unitTestRunner`
- * loses `jest` (the workspace is Vitest-only, ADR 0018), `linter` loses the deprecated `Linter` enum
- * members. Everything else is forwarded to `@nx/plugin:plugin` unchanged.
+ * The options are picked by name, so that one added to `NxProjectOptions` or to
+ * `@nx/plugin:plugin` is not accepted until it is added here and to `schema.json`.
+ * `platform` (`tools`) and `type` (`plugin`) are fixed by the generator, a `tools/` project has
+ * no `app` or `domain` (ADR 0009, ADR 0023), and `directory` is derived from `group`.
+ * `unitTestRunner` and `linter` are narrowed to their `schema.json` enums: the workspace is
+ * Vitest-only (ADR 0018), and the deprecated `Linter` enum members are left out.
  */
 export type NxPluginGeneratorOptions = SetRequired<
-  Except<NxProjectOptions, 'platform' | 'type' | 'domain'>,
+  Pick<NxProjectOptions, 'group' | 'name' | 'tags'>,
   'group'
 > &
-  Except<
+  Pick<
     NxPluginGeneratorSchema,
-    | 'directory'
-    | 'rootProject'
-    | 'addPlugin'
-    | 'setParserOptionsProject'
-    | 'unitTestRunner'
-    | 'linter'
+    | 'compiler'
+    | 'e2eProjectDirectory'
+    | 'e2eTestRunner'
+    | 'enableTypedLinting'
+    | 'importPath'
+    | 'publishable'
+    | 'skipFormat'
+    | 'skipLintChecks'
+    | 'skipTsConfig'
+    | 'useProjectJson'
   > & {
     /** Tool for running lint checks. */
     linter?: 'eslint' | 'none';
