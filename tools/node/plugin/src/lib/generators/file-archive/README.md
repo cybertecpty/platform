@@ -18,9 +18,6 @@ built on `FileBufferArchiver` from [`@cybertecpty/node-fs-utils`](../../../../..
   gzips by default, but this generator's `.tar` extension should always match plain tar bytes.
 - No `formatFiles` call — the output is a binary archive, not source text.
 
-Returns the workspace-relative archive path, whether or not it was written this run, so a caller
-composing this generator programmatically can always locate the output.
-
 ## Usage
 
 ```bash
