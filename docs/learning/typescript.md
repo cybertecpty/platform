@@ -87,6 +87,33 @@ An empty object. Spreading a non-object such as `false` adds no properties.
 
 </details>
 
+### A plain object already has some keys
+
+An object literal inherits properties from `Object.prototype`, so using one as a lookup table finds
+names that were never added:
+
+```ts
+const stock: Record<string, number> = {};
+
+stock['constructor']; // a function, not undefined
+'constructor' in stock; // true
+Object.hasOwn(stock, 'constructor'); // false
+```
+
+- **Ask about own properties** with `Object.hasOwn` (ES2022) when the key comes from outside the code.
+- **Or avoid the problem:** a `Map` has no inherited entries, and `Object.create(null)` makes an object
+  with no prototype.
+
+**Check yourself**
+
+<details>
+<summary>Why can <code>if (stock[name])</code> be true for a name nobody added?</summary>
+
+The lookup continues to the prototype, where names such as <code>constructor</code> and
+<code>toString</code> exist.
+
+</details>
+
 ## Types
 
 ### `Parameters<F>` on an overloaded function
@@ -520,6 +547,35 @@ begins.
 <summary>What makes <code>/</code> a safe separator here?</summary>
 
 No part is allowed to contain it. The safety comes from that rule, not from the character.
+
+</details>
+
+### Importing a JSON file across module systems
+
+Node's ES modules load JSON only when the import says what it is, and give the content as the default
+export:
+
+```ts
+import prices from './prices.json' with { type: 'json' };
+```
+
+The same source compiled to CommonJS can behave differently:
+
+- **The attribute may be rejected.** TypeScript reports error TS2823 for `with` when `module` is
+  `commonjs`.
+- **The shape depends on the compiler.** Code that loads JSON with `require` gets the object itself.
+  A `default` property exists only if an interop helper adds one.
+- **So one source file read by both** has to be tested under both. Reading `default` alone can give
+  `undefined` under one of them. A top-level JSON key named `default` also makes the two cases
+  impossible to tell apart.
+
+**Check yourself**
+
+<details>
+<summary>Why can a default import of JSON work in one tool and give <code>undefined</code> in another?</summary>
+
+One loads it as an ES module, where the content is the default export. The other turns it into a
+`require` with no interop helper, so there is no `default` property.
 
 </details>
 
