@@ -23,7 +23,7 @@ const GIT_PUSH = /\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*push\b([^;&|\n]*)/g;
 // Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings and
 // comments. A PR body that mentions `git push origin` must not trip the guard.
 const heredoc = tag =>
-  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>[^\n]*\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
+  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>[^\n]*)\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
 
 // A string that runs onto more lines must also close where an argument can end. Otherwise one
 // misread quote would swallow the commands below it.
@@ -58,9 +58,23 @@ const LITERAL = [
 // One pattern, so whichever starts first in the command wins.
 const ESCAPE_OR_LITERAL = new RegExp(`(?<escape>${ESCAPE})|${LITERAL}`, 'g');
 
-/** Blanks out heredocs, strings and comments so only command text is matched. */
+// A quoted word such as `"origin"` means the same as the bare word, so it has to be matched.
+const QUOTED_WORD = /^(["'])([\w./:@-]+)\1$/;
+
+/** Returns what stands in for one match of `ESCAPE_OR_LITERAL`. */
+function replaceLiteral(match, { escape, bareRest }) {
+  if (escape) return match;
+  // The rest of a heredoc's opening line is still command text.
+  if (bareRest !== undefined) return `""${stripLiterals(bareRest)}`;
+  return QUOTED_WORD.exec(match)?.[2] ?? '""';
+}
+
+/**
+ * Blanks out heredoc bodies, strings and comments, and unquotes single words, so only command
+ * text is matched.
+ */
 function stripLiterals(command) {
-  return command.replace(ESCAPE_OR_LITERAL, (match, escape) => (escape ? match : '""'));
+  return command.replace(ESCAPE_OR_LITERAL, (match, ...args) => replaceLiteral(match, args.at(-1)));
 }
 
 /** Returns the remote a `git push` argument string targets, or undefined if implicit. */
