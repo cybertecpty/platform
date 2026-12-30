@@ -88,6 +88,72 @@ describe('evaluate', () => {
     assert.equal(evaluate(command, unreachable).decision, 'deny');
   });
 
+  it('sees a push between double-quoted apostrophes', () => {
+    const command = `echo "don't"; git push origin x; echo "can't"`;
+    assert.equal(evaluate(command, unreachable).decision, 'deny');
+  });
+
+  it('ignores commands mentioned inside a multi-line quoted message', () => {
+    for (const command of [
+      'git commit -m "docs: pushing\n\nnever git push origin x"',
+      "git commit -m 'docs: pushing\n\nnever git push origin x'"
+    ]) {
+      assert.equal(evaluate(command, unreachable).decision, 'allow', command);
+    }
+  });
+
+  it('ignores commands in a quoted heredoc substitution that itself has quotes', () => {
+    const command = [
+      `git commit -m "$(cat <<'EOF'`,
+      'never "git push origin" here',
+      'EOF',
+      ')"'
+    ].join('\n');
+    assert.equal(evaluate(command, unreachable).decision, 'allow');
+  });
+
+  it('does not let a quote in a comment or an escaped quote open a string', () => {
+    for (const command of [
+      "# don't\ngit push origin x\n# can't",
+      "git status # don't\ngit push origin x # can't",
+      "<# don't #>\ngit push origin x\n<# can't #>",
+      "echo don\\'t; git push origin x; echo can\\'t",
+      'echo `"; git push origin x; echo `"'
+    ]) {
+      assert.equal(evaluate(command, unreachable).decision, 'deny', command);
+    }
+  });
+
+  it('does not let a misread quote hide a push', () => {
+    for (const command of [
+      'cd "C:\\repo\\"\ngit push origin x\nWrite-Host "done"',
+      'echo "a `" b"\ngit push origin x\necho "c"',
+      "echo $'don\\'t'\ngit push origin x\necho 'a'",
+      `x="$(grep '"' f)"; git push origin x; echo "y"`
+    ]) {
+      assert.equal(evaluate(command, unreachable).decision, 'deny', command);
+    }
+  });
+
+  it('reads heredocs with other delimiter forms and line endings', () => {
+    for (const [opener, end, newline] of [
+      ["<<'END-MSG'", 'END-MSG', '\n'],
+      ['<<\\EOF', 'EOF', '\n'],
+      ['<<EOF', 'EOF', '\r\n']
+    ]) {
+      const heredoc = [`cat ${opener}`, "don't", end];
+      const push = [...heredoc, 'git push origin x', "echo 'a'"].join(newline);
+      assert.equal(evaluate(push, unreachable).decision, 'deny', push);
+    }
+  });
+
+  it('gives up quickly on an unclosed string full of heredocs', () => {
+    const command = 'echo "' + 'cat <<E\nx\nE\n'.repeat(22);
+    const start = Date.now();
+    evaluate(command, unreachable);
+    assert.ok(Date.now() - start < 1000);
+  });
+
   it('leaves maintainer-only gh pr actions alone', () => {
     assert.equal(evaluate('gh pr review 12 --approve', unreachable).decision, 'allow');
   });
