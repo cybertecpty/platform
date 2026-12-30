@@ -512,6 +512,10 @@ marker fails the required check. C# is formatted by the inferred `format` target
 project, not by `nx format:write`: the root `format` and `affected:format` scripts run it first, and
 `nx format:write` must stay last because pnpm appends the extra arguments to the last command.
 
+`.prettierrc.json` sets `embeddedLanguageFormatting` to `off` so Markdown code blocks stay as
+authored, and back to `auto` for `*.astro`: `prettier-plugin-astro` prints the frontmatter through
+that step, and with it off the frontmatter comments are deleted.
+
 In Claude Code, `.claude/hooks/format-edited.cjs` formats for you: a PostToolUse hook records
 each file the session writes or edits, and a Stop hook runs Prettier over that list once at
 the end of the turn. It runs per turn, not per edit, because `prettier-plugin-organize-imports`
