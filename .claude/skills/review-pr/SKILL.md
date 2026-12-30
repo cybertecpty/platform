@@ -36,7 +36,7 @@ touches** — not its line count — and state it in the PR's Test plan
 ## Priorities
 
 First, check the PR against its issue's acceptance criteria (`conventions.md` §3) —
-`gh issue view {n} --comments` for the issue the PR closes. Every criterion is ticked in the PR
+`gh issue view {n} --json title,body,labels,comments` for the issue the PR closes. Every criterion is ticked in the PR
 body with evidence the diff actually provides, unticked ones carry a reason or a follow-up issue,
 and the diff does not wander into the issue's "Out of scope". A criterion ticked without evidence,
 or scope creep, is a finding. If the issue has no testable criteria, say so — the PR's scope

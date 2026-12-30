@@ -443,6 +443,42 @@ The engine does not backtrack into a lookahead, so the captured text cannot be r
 
 </details>
 
+### Matching an empty block
+
+A pattern for a delimited block often asks for one newline after the opening line and another before the
+end marker. An empty block has only one newline between the two, and one character cannot match both:
+
+```ts
+const block = /^BEGIN\n[\s\S]*?\nEND$/m;
+
+block.test('BEGIN\nEND'); // false
+```
+
+It can be worse than a missed match. If another `END` appears further down, the match runs on to it and
+takes everything in between. Match the body as zero or more whole lines, each with its own newline:
+
+```ts
+const lineBlock = /^BEGIN\n(?:.*\n)*?END$/m;
+
+lineBlock.test('BEGIN\nEND'); // true
+```
+
+**Check yourself**
+
+<details>
+<summary>What does <code>/^BEGIN\n[\s\S]*?\nEND$/m</code> match in <code>'BEGIN\nEND\nkeep\nEND'</code>?</summary>
+
+The whole string. The first `END` cannot close the block, so the lazy body carries on to the second.
+
+</details>
+
+<details>
+<summary>Why can <code>(?:.*\n)*?</code> match an empty body?</summary>
+
+It may repeat zero times, and the newline belongs to each body line rather than to the end marker.
+
+</details>
+
 ## Modules and paths
 
 ### `import.meta.dirname` for paths in config files
