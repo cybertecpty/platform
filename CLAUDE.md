@@ -36,7 +36,8 @@ before any commit, push, PR, or scaffolding task.
 
 `/implement {n}` commits to whatever branch is checked out. Before it, do the check, claim and
 worktree steps in `.claude/skills/commit-push-pr` ("Before you start"), and implement inside the
-new worktree, never on `develop` in the main clone.
+new worktree, never on `develop` in the main clone. At its review step, take the tier from the
+`review-pr` skill's table rather than a default level.
 
 ### Issue tracker
 

@@ -412,7 +412,11 @@ find({ id: '1', limit: 5 }); // error: 'limit' does not exist in type 'Query'
 
 const wider = { id: '1', limit: 5 };
 find(wider); // no error
+
+find({ ...wider }); // no error either
 ```
+
+Properties that arrive by spread are not checked, even inside a literal.
 
 So a type that leaves a property out does not stop it arriving. Where that matters, check the
 value while the program runs, for example with a strict schema.
