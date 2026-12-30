@@ -73,7 +73,6 @@ statement)` for any other export statement. Neither sorts or formats, so run `fo
   generator ran is stale, so `@nx/dependency-checks` reports the wrong packages and `lint --fix`
   writes them. Don't `rm -rf dist` while cleaning up: builds that depend on the removed outputs fail
   with `Cannot find module '@cybertecpty/...'`. Rebuild with `nx build {project} --skip-nx-cache`.
-  If it happens without that, see "The shared Nx cache" in `docs/agents/conventions.md` §5.
   A generator that wraps an upstream schematic with `wrapAngularDevkitSchematic` makes Nx write the
   whole workspace back, so the run rewrites unrelated projects' `project.json` files: check
   `git status` after it and revert what the generator did not mean to change.
