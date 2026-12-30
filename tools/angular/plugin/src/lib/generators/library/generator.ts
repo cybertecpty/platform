@@ -53,11 +53,13 @@ export async function ngLibGenerator(
   tree: Tree,
   rawOptions: NgLibGeneratorOptions
 ): Promise<GeneratorCallback> {
-  assertGroupOnlyInSharedDomain({ ...rawOptions, platform: 'frontend' });
+  const projectOptions = { ...rawOptions, platform: 'frontend' as const };
+  assertAppCanOwnLib(tree, projectOptions);
+  assertGroupOnlyInSharedDomain(projectOptions);
   assertTagsSetNoDerivedKey(rawOptions);
   assertSharedHasNoSubdomains(rawOptions.domain);
 
-  const options = normalizeOptions(tree, rawOptions);
+  const options = normalizeOptions(rawOptions);
   const { name, type, unitTestRunner } = options;
 
   const buildable = forceTestingLibNotBuildable({
@@ -189,14 +191,7 @@ function normalizeFeatureOptions(
   };
 }
 
-function normalizeOptions(
-  tree: Tree,
-  rawOptions: NgLibGeneratorOptions
-): NormalizedNgLibGeneratorOptions {
-  // Check `app` before anything is written: the options, then the workspace (the app exists and
-  // shares the platform).
-  assertAppCanOwnLib(tree, { ...rawOptions, platform: 'frontend' });
-
+function normalizeOptions(rawOptions: NgLibGeneratorOptions): NormalizedNgLibGeneratorOptions {
   let options: NormalizedNgLibGeneratorOptions = normalizeProjectOptions({
     ...rawOptions,
     platform: 'frontend',

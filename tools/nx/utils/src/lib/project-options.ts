@@ -4,7 +4,7 @@ import type {
   NxProjectType
 } from '@cybertecpty/nx-types';
 import { joinPathFragments, logger } from '@nx/devkit';
-import { ANY_APP, APP_TAG_KEY, appTag, assertValidAppOption } from './apps';
+import { ANY_APP, APP_TAG_KEY, appTag } from './apps';
 import { splitGroupPath } from './path-segments';
 import { DOMAIN_TAG_KEY, domainTag, normalizeDomainPath, splitDomainPath } from './project-domains';
 import { projectNameFromOpts } from './project-names';
@@ -155,13 +155,9 @@ export function normalizeProjectOptions<T extends NxProjectOptions>(
  *
  * A lib owned by an app (`app`, ADR 0023) gets `apps/<app>/<domain>/...` instead
  * of `libs/<domain>/...`; the rest of the path is unchanged.
- *
- * @throws if `app` is not valid for these options (`assertValidAppOption`).
  */
 export function projectDirFromOpts(opts: NxProjectOptions): string {
   const { domain, group, name, type } = opts;
-
-  assertValidAppOption(opts);
 
   const topLevelDir = determineTopLevelProjectDir(opts);
 
@@ -196,12 +192,9 @@ export function projectDirFromOpts(opts: NxProjectOptions): string {
  * Derives a project's tags from its generator options: the explicit `tags`, plus `platform`,
  * `type` and, when the project has one, `domain` (a subdomain keeps its `/`) and
  * `app` (the app that owns the lib, ADR 0023). A product-domain lib under `libs/` gets `app:any`.
- *
- * @throws if `app` is not valid for these options (`assertValidAppOption`).
  */
 export function projectTagsFromOptions(options: NxProjectOptions): string[] {
   const { app, platform, tags, type } = options;
-  assertValidAppOption(options);
   const domainPath = normalizeDomainPath(options);
   const isProductDomainLib =
     determineTopLevelProjectDir(options) === 'libs' && domainPath !== 'shared';
