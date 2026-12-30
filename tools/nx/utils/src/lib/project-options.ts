@@ -72,7 +72,7 @@ export function assertTagsSetNoDerivedKey({ tags }: Pick<NxProjectOptions, 'tags
 
   if (derivedTags.length > 0) {
     throw new Error(
-      `\`--tags\` cannot set \`${derivedTags.join('`, `')}\`. The generator derives these tags from its other options, such as \`--app\` and \`--domain\`.`
+      `\`--tags\` cannot set \`${derivedTags.join('`, `')}\`. The generator derives these tags itself. Where it accepts options such as \`--app\` and \`--domain\`, use those instead.`
     );
   }
 }
