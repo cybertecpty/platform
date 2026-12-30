@@ -160,3 +160,30 @@ build), and its result need not be committed.
 A cached task that depends on the build.
 
 </details>
+
+### Unlisted generator options
+
+A generator's `schema.json` lists its options. The Nx command line still passes an option that is
+not listed on to the generator, unless the schema sets `"additionalProperties": false`. With that
+line, the run fails instead.
+
+```json
+{
+  "type": "object",
+  "properties": { "name": { "type": "string" } },
+  "additionalProperties": false
+}
+```
+
+Without it, a mistyped or unsupported option can change the output if the code, or a helper it
+calls, reads it. The schema applies to the command line only: code that calls the generator function
+directly skips it.
+
+**Check yourself**
+
+<details>
+<summary>A schema lists only <code>name</code>. What decides whether <code>--folder=x</code> reaches the generator?</summary>
+
+Whether the schema sets `additionalProperties` to `false`. If it does not, the option is passed on.
+
+</details>
