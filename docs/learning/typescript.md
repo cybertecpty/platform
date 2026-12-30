@@ -175,6 +175,32 @@ Properties the object does not have at all. They produce no entry.
 
 </details>
 
+A declared type is not a check either. Types are erased when the code is compiled, so annotating
+input from outside the program changes nothing about what arrives. A command-line parser, for
+instance, may hand an option declared as a `string` to your code as `true` when it has no value, or
+as an array when it is repeated (this depends on the parser):
+
+```ts
+interface Options {
+  region?: string;
+}
+
+function normalise({ region }: Options) {
+  return region?.trim(); // compiles; throws a TypeError if `region` is `true` or an array
+}
+```
+
+Where the value can really be something else, type it as `unknown` and narrow it before use.
+
+**Check yourself**
+
+<details>
+<summary>An option is typed <code>string</code>. Why can <code>.trim()</code> on it still throw?</summary>
+
+The annotation is only a claim made to the compiler. Nothing checks it when the program runs.
+
+</details>
+
 ### `satisfies` versus a type annotation
 
 Both check a value against a type, but they differ in what the variable's type becomes. A
