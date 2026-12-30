@@ -48,6 +48,14 @@ describe('evaluate', () => {
     assert.equal(decision('nx reset --only-daemon --only-cache'), 'deny');
   });
 
+  it('sees a reset between double-quoted apostrophes', () => {
+    assert.equal(decision(`echo "don't"; nx reset; echo "can't"`), 'deny');
+  });
+
+  it('allows a multi-line message that mentions nx reset', () => {
+    assert.equal(decision('git commit -m "docs: caches\n\nnever run nx reset here"'), 'allow');
+  });
+
   it('allows a command that only mentions nx reset', () => {
     assert.equal(decision('git commit -m "docs: never run nx reset"'), 'allow');
     assert.equal(decision("git grep -n 'nx reset'"), 'allow');
