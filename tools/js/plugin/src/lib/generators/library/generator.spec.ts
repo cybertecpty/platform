@@ -7,6 +7,7 @@ import { libraryGenerator as nxJsLibraryGenerator } from '@nx/js';
 import { MockInstance, vi, type MockedFunction } from 'vitest';
 import { jsLibGenerator } from './generator';
 import type { JsLibGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@nx/js', () => ({
   libraryGenerator: vi.fn()
@@ -579,5 +580,9 @@ describe('jsLibGenerator', () => {
 
       expect(task).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

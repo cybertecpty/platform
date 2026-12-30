@@ -24,5 +24,6 @@
       "default": false
     }
   },
+  "additionalProperties": false,
   "required": ["project"]
 }

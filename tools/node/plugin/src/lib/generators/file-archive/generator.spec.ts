@@ -8,6 +8,7 @@ import * as tar from 'tar';
 import { vi, type MockInstance } from 'vitest';
 import { fileArchiveGenerator } from './generator';
 import type { FileArchiveGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 const extractZipEntries = (buffer: Buffer): Record<string, string> =>
   Object.fromEntries(
@@ -155,5 +156,9 @@ describe('fileArchiveGenerator', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('already exists'));
       expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('No files found'));
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

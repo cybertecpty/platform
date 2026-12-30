@@ -27,7 +27,7 @@ const GENERATORS_DIR = 'src/lib/generators';
  * writes to `src/lib/generators/<directory>/generator.ts`. After the upstream
  * generator runs it aligns the output with the workspace conventions: the
  * ambient `schema.d.ts` is replaced with a type-checked `schema.ts` exporting
- * `<Name>GeneratorOptions` (the `typecheck` target, issue #48), the
+ * `<Name>GeneratorOptions` (the `typecheck` target, issue #48), `schema.json` with a strict one, the
  * `libs/${name}` starter is replaced with a minimal one, a README is added, the
  * generator is re-exported from the plugin's `src/index.ts`, and the plugin's
  * `generators.json` collection and `package.json` dependencies are
@@ -92,7 +92,8 @@ export async function nxGenGenerator(tree: Tree, options: NxGenGeneratorOptions)
 /**
  * Overwrites the delegated `generator.ts` (and `generator.spec.ts`, when a
  * unit-test runner is configured) with the workspace's minimal starter, adds a
- * type-checked `schema.ts` exporting `<Name>GeneratorOptions` and a `README.md`, and drops
+ * strict `schema.json`, a type-checked `schema.ts` exporting `<Name>GeneratorOptions` and a
+ * `README.md`, and drops
  * `@nx/plugin`'s placeholder `files/` template so the folder starts clean.
  */
 function writeStarterFiles(

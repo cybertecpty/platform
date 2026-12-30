@@ -1,5 +1,4 @@
 import type { generatorGenerator } from '@nx/plugin/generators';
-import type { Except } from 'type-fest';
 
 /**
  * Inputs to the workspace `nx-gen` generator — a thin wrapper over
@@ -11,13 +10,13 @@ import type { Except } from 'type-fest';
  * generator at an arbitrary location. `name` stays (the collection key) but is
  * additionally constrained to a single kebab path segment. `unitTestRunner` is
  * re-narrowed to its `schema.json` enum — it loses `jest`, since the
- * workspace is Vitest-only (ADR 0018). Everything else (`description`,
- * `skipLintChecks`, `skipFormat`) is forwarded to `@nx/plugin:generator`
- * unchanged.
+ * workspace is Vitest-only (ADR 0018). The options picked from upstream
+ * (`description`, `skipLintChecks`, `skipFormat`) are forwarded to
+ * `@nx/plugin:generator` unchanged.
  */
-export type NxGenGeneratorOptions = Except<
+export type NxGenGeneratorOptions = Pick<
   NxPluginGeneratorGeneratorSchema,
-  'path' | 'name' | 'unitTestRunner'
+  'description' | 'skipFormat' | 'skipLintChecks'
 > & {
   /**
    * The generator name: its key in the target plugin's generators collection

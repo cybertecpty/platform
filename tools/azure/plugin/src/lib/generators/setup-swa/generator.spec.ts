@@ -1,6 +1,7 @@
 import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { addProjectConfiguration, readProjectConfiguration, type Tree } from '@nx/devkit';
 import { setupSwaGenerator } from './generator';
+import schema from './schema.json';
 
 describe('setupSwaGenerator', () => {
   let tree: Tree;
@@ -78,5 +79,9 @@ describe('setupSwaGenerator', () => {
     await setupSwaGenerator(tree, { project: 'web', outputPath: 'dist/web' });
 
     expect(readProjectConfiguration(tree, 'web')).toEqual(first);
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

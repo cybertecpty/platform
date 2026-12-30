@@ -19,6 +19,8 @@ e.g. `nx g @cybertecpty/nx-plugin:nx-gen release-manifest --project=release-plug
 - Replaces the ambient `schema.d.ts` with a type-checked `schema.ts` exporting
   `{Name}GeneratorOptions`, written from a template. It fails loudly if upstream stops emitting
   `schema.d.ts`.
+- Overwrites upstream's `schema.json` with a strict one (`additionalProperties: false`) that lists
+  the starter's `name` option.
 - Replaces the `libs/{name}` starter and its spec with minimal ones, and drops upstream's example
   `files/` template.
 - Adds a generator-local `README.md`: the description (or a TODO), a usage command and options.

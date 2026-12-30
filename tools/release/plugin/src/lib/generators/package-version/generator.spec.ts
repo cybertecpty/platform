@@ -1,6 +1,7 @@
 import { createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
 import { readJson, type Tree, writeJson } from '@nx/devkit';
 import { packageVersionGenerator } from './generator';
+import schema from './schema.json';
 
 const PACKAGE_PATH = 'pkg/package.json';
 
@@ -75,5 +76,9 @@ describe('packageVersionGenerator', () => {
     });
 
     expect(readVersion()).toBe('1.2.4');
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signalStoreGenerator } from './generator';
 import type { SignalStoreGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 const ROOT = 'libs/demo';
 const STORE_DIR = `${ROOT}/src/lib`;
@@ -262,6 +263,10 @@ describe('signalStoreGenerator', () => {
       expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/existing';\n");
     }
   );
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
 });
 
 describe('schema.json name pattern', () => {

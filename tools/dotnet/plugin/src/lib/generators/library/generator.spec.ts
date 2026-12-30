@@ -6,6 +6,7 @@ import { addProjectConfiguration, readJson, readProjectConfiguration } from '@nx
 import { vi } from 'vitest';
 import { dotnetLibGenerator } from './generator';
 import type { DotnetLibGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@cybertecpty/js-plugin', () => ({ jsLibGenerator: vi.fn() }));
 
@@ -150,14 +151,6 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('project.json', () => {
-    // The schema declares no `tags` option, but Nx passes it through.
-    it('rejects a derived tag key in `tags` before writing anything', async () => {
-      const options = { type: 'services' as const, tags: 'domain:shared' };
-
-      await expect(run(options)).rejects.toThrow('`--tags` cannot set `domain:shared`');
-      expect(tree.exists('libs/gaming-collection/services/project.json')).toBe(false);
-    });
-
     it('carries the explicit kebab-case name and the derived tags', async () => {
       await run();
 
@@ -435,5 +428,9 @@ describe('dotnetLibGenerator', () => {
 
       await expect(callback()).rejects.toThrow('could not be added to Platform.slnx');
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });
