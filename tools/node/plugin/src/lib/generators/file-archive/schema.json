@@ -50,5 +50,6 @@
       "description": "Replace an existing archive at the resolved output path. Without this, an existing archive is left untouched (with a warning)."
     }
   },
+  "additionalProperties": false,
   "required": ["source"]
 }

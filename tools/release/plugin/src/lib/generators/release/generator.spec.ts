@@ -30,6 +30,7 @@ import { packageVersionGenerator } from '../package-version/generator';
 import releaseManifestGenerator from '../release-manifest/generator';
 import { releaseGenerator } from './generator';
 import type { ReleaseGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@cybertecpty/git-utils', () => ({
   lastGitCommitHash: vi.fn()
@@ -1020,5 +1021,9 @@ describe('releaseGenerator', () => {
         expect.stringContaining('Failed to open the release pull request: rate limited')
       );
     });
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });

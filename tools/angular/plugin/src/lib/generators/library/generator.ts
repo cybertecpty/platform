@@ -47,7 +47,7 @@ import type { NgLibGeneratorOptions, NormalizedNgLibGeneratorOptions } from './s
  * ADR 0018 layout. Adds the files for the library's type, and the `typecheck` stub, and
  * sets a buildable library's `@angular/*` peer dependencies from what it imports and gives it an
  * entrypoint ng-packagr can build.
- * Every other option is forwarded to `@nx/angular:library` unchanged.
+ * Every other listed option is forwarded to `@nx/angular:library` unchanged.
  */
 export async function ngLibGenerator(
   tree: Tree,

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signalStoreFeatureGenerator } from './generator';
 import type { SignalStoreFeatureGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 const ROOT = 'libs/demo';
 const FEATURE_DIR = `${ROOT}/src/lib`;
@@ -157,6 +158,10 @@ describe('signalStoreFeatureGenerator', () => {
       'Leave off the "with-" prefix'
     );
     expect(tree.exists(`${ROOT}/src/lib`)).toBe(false);
+  });
+
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
   });
 });
 

@@ -31,7 +31,7 @@ import type { JsLibGeneratorOptions } from './schema';
  *
  * Derives the project's name, directory (`libs/<domain>[/<subdomain>...]/[<group>/]<type>`,
  * or `tools/[<group>/]<type>` for `platform:tools`, ADR 0009), and tags from the shared `nx-utils` helpers rather than taking a raw
- * `directory`, then forwards every other option to `@nx/js:library` unchanged.
+ * `directory`, then forwards the other listed options to `@nx/js:library`.
  *
  * With `--app` the lib is owned by that app (ADR 0023): it goes under `apps/<app>` instead of
  * `libs`, and is tagged `app:<app>`. The app must exist, be a `type:app` project and share the

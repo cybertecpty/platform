@@ -4,7 +4,6 @@ import {
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
   assertSharedHasNoSubdomains,
-  assertTagsSetNoDerivedKey,
   domainPathToName,
   getOwningApp,
   getWorkspaceScope,
@@ -59,7 +58,6 @@ export async function dotnetLibGenerator(
 
   assertAppCanOwnLib(tree, projectOptions);
   assertGroupOnlyInSharedDomain(projectOptions);
-  assertTagsSetNoDerivedKey(projectOptions);
   assertSharedHasNoSubdomains(options.domain);
 
   const name = projectNameFromOpts(projectOptions);
