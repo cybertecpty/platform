@@ -202,6 +202,34 @@ describe('evaluate', () => {
     assert.equal(evaluate(command.join('\n'), unreachable).decision, 'deny');
   });
 
+  it('ends a heredoc with an empty body at its first terminator', () => {
+    const command = ['cat <<EOF', 'EOF', 'git push origin x', 'cat <<EOF', 'hi', 'EOF'];
+    assert.equal(evaluate(command.join('\n'), unreachable).decision, 'deny');
+  });
+
+  it('denies a push to a locale quoted origin', () => {
+    assert.equal(evaluate('git push $"origin" x', unreachable).decision, 'deny');
+  });
+
+  it('denies a push after a git option with a separate value', () => {
+    assert.equal(evaluate('git --work-tree . push origin x', unreachable).decision, 'deny');
+    assert.equal(evaluate('git --work-tree . push cybertec-bot x', unreachable).decision, 'allow');
+  });
+
+  it('continues a heredoc opening line past a quoted #', () => {
+    for (const target of ['"a #b"', "'a #b'"]) {
+      const command = [`cat <<EOF > ${target} && \\`, 'git push origin x', 'body', 'EOF'];
+      assert.equal(evaluate(command.join('\n'), unreachable).decision, 'deny', target);
+    }
+  });
+
+  it('gives up quickly on an unterminated heredoc with many quotes on its opening line', () => {
+    const command = 'cat <<EOF ' + `"a" 'b' `.repeat(40) + '\n\n'.repeat(2000);
+    const start = Date.now();
+    evaluate(command, unreachable);
+    assert.ok(Date.now() - start < 1000);
+  });
+
   it('leaves maintainer-only gh pr actions alone', () => {
     assert.equal(evaluate('gh pr review 12 --approve', unreachable).decision, 'allow');
   });

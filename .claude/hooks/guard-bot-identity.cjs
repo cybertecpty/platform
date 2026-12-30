@@ -18,21 +18,27 @@ const GH_PR_WRITE = /\bgh\s+pr\s+(create|merge|comment|edit|close|reopen|ready)\
 const GH_SWITCH_TO_BOT = new RegExp(
   `\\bgh\\s+auth\\s+switch\\b[^;&|\\n]*--user[\\s=]+${BOT_ACCOUNT}\\b`
 );
-// `-C` and `-c` take a value; other options before `push` are skipped on their own. The lookahead
-// leaves one way to match each, so a long run of options can't backtrack exponentially.
-const GIT_PUSH = /\bgit\s+(?:-[Cc]\s+\S+\s+|(?!-[Cc]\s)-\S+\s+)*push\b([^;&|\n]*)/g;
+// Any option before `push` may take the next word as its value, so no list of those that do is
+// needed. A value can't start with `-`, which leaves one way to match and no runaway backtracking.
+const GIT_PUSH = /\bgit\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*push\b([^;&|\n]*)/g;
 
 // A `#` starts a comment only at the start of a word.
 const COMMENT_START = String.raw`(?<![^\s;&|()])#`;
 
+// A quoted string on one line, or a quote that opens none.
+const LINE_STRING = [`'[^'\\n]*'`, `"(?:\\\\.|[^"\\\\\\n])*"`];
+const LINE_STRING_OR_QUOTE = LINE_STRING.map(
+  string => `${string}|${string[0]}(?!${string.slice(1)})`
+);
+
 // The rest of the opening line, including the lines a trailing backslash continues it onto. A
-// backslash inside a comment continues nothing.
-const OPENING_LINE_REST = String.raw`(?:\\(?:\r\n|(?!\r\n)[\s\S])|(?!${COMMENT_START})[^\\\n])*(?:${COMMENT_START}[^\n]*)?`;
+// backslash inside a comment continues nothing, and a `#` inside a string starts no comment.
+const OPENING_LINE_REST = String.raw`(?:\\(?:\r\n|(?!\r\n)[\s\S])|${LINE_STRING_OR_QUOTE.join('|')}|(?!${COMMENT_START})[^\\\n'"])*(?:${COMMENT_START}[^\n]*)?`;
 
 // Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings and
 // comments. A PR body that mentions `git push origin` must not trip the guard.
 const heredoc = tag =>
-  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>${OPENING_LINE_REST})\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
+  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>${OPENING_LINE_REST})\n(?:[^\n]*\n)*?[^\S\n]*\k<${tag}>[ \t\r]*(?=\n|$)`;
 
 // A string that runs onto more lines must also close where an argument can end. Otherwise one
 // misread quote would swallow the commands below it.
@@ -58,7 +64,8 @@ const LITERAL = [
   /@"\r?\n[\s\S]*?\n"@/.source,
   /\$'(?:\\[\s\S]|[^'\\])*'/.source,
   quoted("'", "[^'\\n]", "[^']"),
-  DOUBLE_QUOTED,
+  // `$"…"` is read like `"…"`.
+  String.raw`\$?${DOUBLE_QUOTED}`,
   // Comments, so an apostrophe in one opens no string.
   /<#[\s\S]*?#>/.source,
   String.raw`${COMMENT_START}[^\n]*`
