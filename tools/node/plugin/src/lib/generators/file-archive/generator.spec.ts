@@ -38,7 +38,7 @@ const isGzipped = (buffer: Buffer): boolean =>
 function run(
   tree: Tree,
   options: Partial<FileArchiveGeneratorOptions> & { source: string }
-): Promise<string> {
+): Promise<void> {
   return fileArchiveGenerator(tree, options);
 }
 
@@ -59,31 +59,27 @@ describe('fileArchiveGenerator', () => {
 
   describe('output location', () => {
     it('defaults the archive into the source directory as `<basename>.zip`', async () => {
-      const archivePath = await run(tree, { source: 'dist/web' });
+      await run(tree, { source: 'dist/web' });
 
-      expect(archivePath).toBe('dist/web/web.zip');
-      expect(tree.exists(archivePath)).toBe(true);
+      expect(tree.exists('dist/web/web.zip')).toBe(true);
     });
 
     it('honours an explicit `destination`', async () => {
-      const archivePath = await run(tree, { source: 'dist/web', destination: 'dist/archives' });
+      await run(tree, { source: 'dist/web', destination: 'dist/archives' });
 
-      expect(archivePath).toBe('dist/archives/web.zip');
-      expect(tree.exists(archivePath)).toBe(true);
+      expect(tree.exists('dist/archives/web.zip')).toBe(true);
     });
 
     it('honours an explicit `filename`', async () => {
-      const archivePath = await run(tree, { source: 'dist/web', filename: 'build.zip' });
+      await run(tree, { source: 'dist/web', filename: 'build.zip' });
 
-      expect(archivePath).toBe('dist/web/build.zip');
-      expect(tree.exists(archivePath)).toBe(true);
+      expect(tree.exists('dist/web/build.zip')).toBe(true);
     });
 
     it('normalizes an OS-native (backslash) `source` before computing entry names', async () => {
-      const archivePath = await run(tree, { source: 'dist\\web' });
+      await run(tree, { source: 'dist\\web' });
 
-      expect(archivePath).toBe('dist/web/web.zip');
-      expect(extractZipEntries(tree.read(archivePath) as Buffer)).toEqual({
+      expect(extractZipEntries(tree.read('dist/web/web.zip') as Buffer)).toEqual({
         'index.html': '<html></html>',
         'assets/logo.svg': '<svg></svg>'
       });
@@ -92,19 +88,18 @@ describe('fileArchiveGenerator', () => {
 
   describe('archive contents', () => {
     it('includes every file under source, preserving nested structure', async () => {
-      const archivePath = await run(tree, { source: 'dist/web' });
+      await run(tree, { source: 'dist/web' });
 
-      expect(extractZipEntries(tree.read(archivePath) as Buffer)).toEqual({
+      expect(extractZipEntries(tree.read('dist/web/web.zip') as Buffer)).toEqual({
         'index.html': '<html></html>',
         'assets/logo.svg': '<svg></svg>'
       });
     });
 
     it('produces an uncompressed tar for `format: tar`', async () => {
-      const archivePath = await run(tree, { source: 'dist/web', format: 'tar' });
+      await run(tree, { source: 'dist/web', format: 'tar' });
 
-      expect(archivePath).toBe('dist/web/web.tar');
-      const buffer = tree.read(archivePath) as Buffer;
+      const buffer = tree.read('dist/web/web.tar') as Buffer;
       expect(isGzipped(buffer)).toBe(false);
       expect(await listTarEntryNames(buffer)).toEqual(
         expect.arrayContaining(['index.html', 'assets/logo.svg'])
@@ -117,28 +112,28 @@ describe('fileArchiveGenerator', () => {
       tree.delete('dist/web/index.html');
       tree.delete('dist/web/assets/logo.svg');
 
-      const archivePath = await run(tree, { source: 'dist/web' });
+      await run(tree, { source: 'dist/web' });
 
-      expect(tree.exists(archivePath)).toBe(false);
+      expect(tree.exists('dist/web/web.zip')).toBe(false);
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('No files found'));
     });
 
     it('warns and leaves an existing archive untouched without `--overwrite`', async () => {
       tree.write('dist/web/web.zip', 'stale archive bytes');
 
-      const archivePath = await run(tree, { source: 'dist/web' });
+      await run(tree, { source: 'dist/web' });
 
-      expect(tree.read(archivePath, 'utf-8')).toBe('stale archive bytes');
+      expect(tree.read('dist/web/web.zip', 'utf-8')).toBe('stale archive bytes');
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('already exists'));
     });
 
     it('replaces an existing archive when `--overwrite` is set', async () => {
       tree.write('dist/web/web.zip', 'stale archive bytes');
 
-      const archivePath = await run(tree, { source: 'dist/web', overwrite: true });
+      await run(tree, { source: 'dist/web', overwrite: true });
 
-      expect(tree.read(archivePath, 'utf-8')).not.toBe('stale archive bytes');
-      expect(extractZipEntries(tree.read(archivePath) as Buffer)).toEqual({
+      expect(tree.read('dist/web/web.zip', 'utf-8')).not.toBe('stale archive bytes');
+      expect(extractZipEntries(tree.read('dist/web/web.zip') as Buffer)).toEqual({
         'index.html': '<html></html>',
         'assets/logo.svg': '<svg></svg>'
       });
@@ -149,9 +144,9 @@ describe('fileArchiveGenerator', () => {
       tree.delete('dist/web/assets/logo.svg');
       tree.write('dist/web/web.zip', 'stale archive bytes');
 
-      const archivePath = await run(tree, { source: 'dist/web' });
+      await run(tree, { source: 'dist/web' });
 
-      expect(tree.read(archivePath, 'utf-8')).toBe('stale archive bytes');
+      expect(tree.read('dist/web/web.zip', 'utf-8')).toBe('stale archive bytes');
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('already exists'));
       expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('No files found'));
     });

@@ -47,6 +47,7 @@
     "moduleResolution": "bundler",
     "lib": ["es2022", "dom"],
     "importHelpers": true,
+    "esModuleInterop": true,
     "isolatedModules": true,
     "declaration": false,
     "sourceMap": true,

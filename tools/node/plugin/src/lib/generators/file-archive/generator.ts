@@ -11,14 +11,11 @@ import type { FileArchiveGeneratorOptions } from './schema';
  * Guard conditions (an empty `source`; an existing archive without `--overwrite`)
  * warn and no-op rather than throwing, so this composes safely in scripts. No
  * `formatFiles` call — the output is a binary archive, not source text.
- *
- * Returns the workspace-relative archive path, whether or not it was written
- * this run, so callers can locate the (possibly pre-existing) output.
  */
 export async function fileArchiveGenerator(
   tree: Tree,
   options: FileArchiveGeneratorOptions
-): Promise<string> {
+): Promise<void> {
   // Normalize up front: `Tree` paths (and `joinPathFragments`, used for `archivePath`
   // below) are always forward-slash, but a CLI-supplied `source` may arrive with
   // OS-native separators (backslashes on Windows) — left as-is, that mismatch would
@@ -39,7 +36,7 @@ export async function fileArchiveGenerator(
     logger.warn(
       `"${archivePath}" already exists; pass --overwrite to replace it. Skipping archive creation.`
     );
-    return archivePath;
+    return;
   }
 
   // Exclude the archive's own output path from the walk: `destination` defaults to
@@ -49,7 +46,7 @@ export async function fileArchiveGenerator(
 
   if (filePaths.length === 0) {
     logger.warn(`No files found under "${source}"; skipping archive creation.`);
-    return archivePath;
+    return;
   }
 
   logger.info(`Creating archive file from source path: ${options.source} ...`);
@@ -67,8 +64,6 @@ export async function fileArchiveGenerator(
   tree.write(archivePath, buffer);
 
   logger.info(`Archive created: ${archivePath} (${buffer.length} bytes)`);
-
-  return archivePath;
 }
 
 export default fileArchiveGenerator;
