@@ -26,9 +26,9 @@
         "index": 0
       }
     },
-    "version": {
+    "vers": {
       "type": "string",
-      "description": "Semantic version written to the manifest as `version`. Pass it positionally — `nx` reserves `--version` as a named flag.",
+      "description": "Semantic version written to the manifest as `version`. Pass it positionally or as `--vers`; `nx` reserves `--version`.",
       "x-priority": "important",
       "$default": {
         "$source": "argv",
@@ -60,5 +60,5 @@
       "x-priority": "internal"
     }
   },
-  "required": ["project", "version", "sourceCommit"]
+  "required": ["project", "vers", "sourceCommit"]
 }

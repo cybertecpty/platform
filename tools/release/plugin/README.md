@@ -19,7 +19,7 @@ options.
   `release-manifest.json` at a project's root.
 
   ```sh
-  pnpm nx g @cybertecpty/release-plugin:release-manifest {project} {version} --sourceCommit={commit}
+  pnpm nx g @cybertecpty/release-plugin:release-manifest {project} {vers} --sourceCommit={commit}
   ```
 
 - [`package-version`](src/lib/generators/package-version/README.md): set the version field of an

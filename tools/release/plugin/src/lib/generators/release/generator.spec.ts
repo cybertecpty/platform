@@ -27,7 +27,7 @@ import {
 } from '../../utils/release-projects';
 import { resolveWorkspaceReleaseType } from '../../utils/release-versions';
 import { packageVersionGenerator } from '../package-version/generator';
-import releaseManifestGenerator from '../release-manifest/generator';
+import { writeReleaseManifest } from '../release-manifest/generator';
 import { releaseGenerator } from './generator';
 import type { ReleaseGeneratorOptions } from './schema';
 
@@ -117,7 +117,7 @@ vi.mock('../package-version/generator', () => ({
 
 vi.mock('../release-manifest/generator', () => ({
   __esModule: true,
-  default: vi.fn()
+  writeReleaseManifest: vi.fn()
 }));
 
 const mockLastGitCommitHash = vi.mocked(lastGitCommitHash);
@@ -141,7 +141,7 @@ const mockAssertBaseIncludesTarget = vi.mocked(assertBaseIncludesTarget);
 const mockAssertReleaseTagsAvailable = vi.mocked(assertReleaseTagsAvailable);
 const mockFormatFiles = vi.mocked(formatFiles);
 const mockPackageVersionGenerator = vi.mocked(packageVersionGenerator);
-const mockReleaseManifestGenerator = vi.mocked(releaseManifestGenerator);
+const mockWriteReleaseManifest = vi.mocked(writeReleaseManifest);
 
 /** Subject line the generator uses for its own release commit. */
 const RELEASE_COMMIT_MESSAGE = 'chore(release): generate release artifacts';
@@ -216,7 +216,7 @@ describe('releaseGenerator', () => {
     mockReleaseChangelog.mockResolvedValue(changelogResult(undefined));
     mockResolveWorkspaceReleaseType.mockReturnValue(null);
     mockPackageVersionGenerator.mockResolvedValue(undefined);
-    mockReleaseManifestGenerator.mockImplementation((_tree, manifestOpts) =>
+    mockWriteReleaseManifest.mockImplementation((_tree, manifestOpts) =>
       Promise.resolve(`${manifestOpts.project}/release-manifest.json`)
     );
     mockLastGitCommitHash.mockResolvedValue('abc1234567');
@@ -648,7 +648,7 @@ describe('releaseGenerator', () => {
       );
       await callback();
 
-      expect(mockReleaseManifestGenerator).not.toHaveBeenCalled();
+      expect(mockWriteReleaseManifest).not.toHaveBeenCalled();
       expect(gitClient.add).not.toHaveBeenCalled();
     });
 
@@ -659,8 +659,8 @@ describe('releaseGenerator', () => {
 
       await releaseGenerator(tree, options());
 
-      expect(mockReleaseManifestGenerator).toHaveBeenCalledTimes(1);
-      expect(mockReleaseManifestGenerator).toHaveBeenCalledWith(
+      expect(mockWriteReleaseManifest).toHaveBeenCalledTimes(1);
+      expect(mockWriteReleaseManifest).toHaveBeenCalledWith(
         tree,
         expect.objectContaining({ project: 'pkg-a' })
       );
@@ -673,11 +673,11 @@ describe('releaseGenerator', () => {
       await releaseGenerator(tree, options({ author: 'Jane Doe' }));
 
       expect(mockLastGitCommitHash).toHaveBeenCalledWith({ length: 10 }, gitClient);
-      expect(mockReleaseManifestGenerator).toHaveBeenCalledWith(tree, {
+      expect(mockWriteReleaseManifest).toHaveBeenCalledWith(tree, {
         author: 'Jane Doe',
         project: 'pkg-a',
         sourceCommit: 'deadbeef12',
-        version: '1.1.0',
+        vers: '1.1.0',
         skipFormat: true
       });
     });

@@ -22,20 +22,31 @@ const MANIFEST_FILENAME = 'release-manifest.json';
  * its output (e.g. via the build target's `assets`). All inputs are validated
  * before anything is written.
  *
- * Returns the workspace-relative path the manifest was written to.
+ * Returns nothing: Nx calls whatever a generator returns as its post-run task.
  */
 export async function releaseManifestGenerator(
   tree: Tree,
   options: ReleaseManifestGeneratorOptions
+): Promise<void> {
+  await writeReleaseManifest(tree, options);
+}
+
+/**
+ * Does the work of {@link releaseManifestGenerator} and returns the
+ * workspace-relative path the manifest was written to.
+ */
+export async function writeReleaseManifest(
+  tree: Tree,
+  options: ReleaseManifestGeneratorOptions
 ): Promise<string> {
-  const { project, version, sourceCommit, dirPath, skipFormat } = options;
+  const { project, vers: version, sourceCommit, dirPath, skipFormat } = options;
 
   const projectConfig = readProjectConfiguration(tree, project);
 
   if (validSemver(version) === null) {
     throw new Error(
-      `"${version}" is not a valid semantic version. Pass the release version positionally, ` +
-        `e.g. \`nx g @cybertecpty/release-plugin:release-manifest ${project} 1.2.3\`.`
+      `"${version}" is not a valid semantic version. Pass the release version positionally or ` +
+        `as \`--vers\`, e.g. \`nx g @cybertecpty/release-plugin:release-manifest ${project} 1.2.3\`.`
     );
   }
 
