@@ -4,7 +4,7 @@ import * as devkit from '@nx/devkit';
 import { addProjectConfiguration, readJson, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { MockInstance, vi, type MockedFunction } from 'vitest';
-import { releaseManifestGenerator } from './generator';
+import { releaseManifestGenerator, writeReleaseManifest } from './generator';
 import type { ReleaseManifestGeneratorOptions } from './schema';
 import schema from './schema.json';
 
@@ -22,9 +22,9 @@ const APP_ROOT = 'apps/web';
 function run(
   tree: Tree,
   options: Partial<ReleaseManifestGeneratorOptions> & { project: string }
-): Promise<string> {
+): Promise<void> {
   return releaseManifestGenerator(tree, {
-    version: '1.2.3',
+    vers: '1.2.3',
     sourceCommit: 'abc123def4',
     ...options
   });
@@ -62,6 +62,31 @@ describe('releaseManifestGenerator', () => {
     vi.restoreAllMocks();
   });
 
+  describe('return value', () => {
+    it('gives Nx no post-run task from the generator', async () => {
+      seedLib(tree);
+
+      await expect(run(tree, { project: 'shared-thing' })).resolves.toBeUndefined();
+    });
+
+    it.each([
+      [undefined, `${LIB_ROOT}/release-manifest.json`],
+      ['public', `${LIB_ROOT}/public/release-manifest.json`]
+    ])('returns the written path when `dirPath` is %s', async (dirPath, expected) => {
+      seedLib(tree);
+
+      const path = await writeReleaseManifest(tree, {
+        project: 'shared-thing',
+        vers: '1.2.3',
+        sourceCommit: 'abc123def4',
+        dirPath
+      });
+
+      expect(path).toBe(expected);
+      expect(tree.exists(expected)).toBe(true);
+    });
+  });
+
   describe('manifest location', () => {
     it('writes to the project root for a library', async () => {
       seedLib(tree);
@@ -92,7 +117,7 @@ describe('releaseManifestGenerator', () => {
       seedLib(tree);
       tree.write(`${LIB_ROOT}/release-manifest.json`, '{"stale":true}');
 
-      await run(tree, { project: 'shared-thing', version: '9.9.9' });
+      await run(tree, { project: 'shared-thing', vers: '9.9.9' });
 
       expect(readJson(tree, `${LIB_ROOT}/release-manifest.json`)).toMatchObject({
         version: '9.9.9'
@@ -113,7 +138,7 @@ describe('releaseManifestGenerator', () => {
     it('records project identity, commit and version', async () => {
       seedLib(tree);
 
-      await run(tree, { project: 'shared-thing', version: '1.4.0', sourceCommit: 'deadbeef' });
+      await run(tree, { project: 'shared-thing', vers: '1.4.0', sourceCommit: 'deadbeef' });
 
       expect(readJson(tree, `${LIB_ROOT}/release-manifest.json`)).toMatchObject({
         project: 'shared-thing',
@@ -139,7 +164,7 @@ describe('releaseManifestGenerator', () => {
     it('stores the version verbatim', async () => {
       seedLib(tree);
 
-      await run(tree, { project: 'shared-thing', version: '2.0.0-rc.1' });
+      await run(tree, { project: 'shared-thing', vers: '2.0.0-rc.1' });
 
       expect(readJson(tree, `${LIB_ROOT}/release-manifest.json`)).toMatchObject({
         version: '2.0.0-rc.1'
@@ -241,9 +266,9 @@ describe('releaseManifestGenerator', () => {
     it('rejects a non-semver version before writing anything', async () => {
       seedLib(tree);
 
-      await expect(
-        run(tree, { project: 'shared-thing', version: 'not-a-version' })
-      ).rejects.toThrow(/version/i);
+      await expect(run(tree, { project: 'shared-thing', vers: 'not-a-version' })).rejects.toThrow(
+        /version/i
+      );
       expect(tree.exists(`${LIB_ROOT}/release-manifest.json`)).toBe(false);
     });
 

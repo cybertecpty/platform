@@ -25,5 +25,5 @@ export interface ReleaseManifestGeneratorOptions {
    */
   sourceCommit: string;
   /** Semantic version written to the manifest as `version`. */
-  version: string;
+  vers: string;
 }

@@ -6,7 +6,7 @@ alongside the built output.
 ## What it does
 
 - Resolves the target project from the workspace configuration (errors if it does not exist).
-- Validates `version` as a semantic version and `releaseDate` as a parseable date **before** writing
+- Validates `vers` as a semantic version and `releaseDate` as a parseable date **before** writing
   anything.
 - Writes a `release-manifest.json` containing `author`, `project`, `releaseDate`,
   `sourceCommit`, and `version`, with the keys in alphabetical order.
@@ -24,10 +24,11 @@ left to each project — e.g. by adding it to the build target's `assets`.
 ## Usage
 
 ```bash
-pnpm nx g @cybertecpty/release-plugin:release-manifest <project> <version> --sourceCommit <commit> [options]
+pnpm nx g @cybertecpty/release-plugin:release-manifest {project} {vers} --sourceCommit {commit} [options]
 ```
 
-`version` is positional — `nx` reserves `--version` as a named flag, so it cannot be passed that way.
+`vers` can be passed positionally or as `--vers 1.2.3`. It is not called `version` because `nx` reserves
+`--version` as its own flag.
 
 ## Output
 
@@ -53,7 +54,7 @@ libraries that read the manifest at runtime should import it from there.
 | Option         | Type    | Required | Default      | Notes                                                                                |
 | -------------- | ------- | -------- | ------------ | ------------------------------------------------------------------------------------ |
 | `project`      | string  | yes      | —            | Positional 0. Workspace project name to generate the manifest for.                   |
-| `version`      | string  | yes      | —            | Positional 1. Semantic version, stored verbatim as `version`.                        |
+| `vers`         | string  | yes      | —            | Positional 1. Semantic version, stored verbatim as `version`.                        |
 | `sourceCommit` | string  | yes      | —            | The commit the release was built from. Stored verbatim; a short hash is recommended. |
 | `releaseDate`  | string  | no       | current time | Any value `Date` can parse. Normalized to ISO 8601 UTC.                              |
 | `author`       | string  | no       | see above    | Release author.                                                                      |

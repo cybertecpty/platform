@@ -31,7 +31,7 @@ import {
 } from '../../utils/release-projects';
 import { pickVersionData, resolveWorkspaceReleaseType } from '../../utils/release-versions';
 import { packageVersionGenerator } from '../package-version/generator';
-import releaseManifestGenerator from '../release-manifest/generator';
+import { writeReleaseManifest } from '../release-manifest/generator';
 import type { NormalizedReleaseGeneratorOptions, ReleaseGeneratorOptions } from './schema';
 
 /**
@@ -317,11 +317,11 @@ async function generateReleaseManifests(
 
     const sourceCommit = await lastGitCommitHash({ length: 10 }, git);
 
-    const path = await releaseManifestGenerator(tree, {
+    const path = await writeReleaseManifest(tree, {
       author: opts.author,
       project,
       sourceCommit,
-      version: vers,
+      vers,
       skipFormat: true
     });
 
