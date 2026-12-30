@@ -1,5 +1,4 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
-import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import type { Tree } from '@nx/devkit';
 import * as devkit from '@nx/devkit';
@@ -47,7 +46,6 @@ describe('jsLibGenerator', () => {
     tree = createWorkspaceTreeFixture({
       tsConfigPaths: { '@cybertecpty/zzz-existing': ['./tools/zzz/existing/src/index.ts'] }
     });
-    tree.write(nxUtils.DOMAIN_FAMILIES_PATH, '{ "domains": {} }');
     formatFiles = vi.spyOn(devkit, 'formatFiles').mockResolvedValue();
     loggerWarn = vi.spyOn(devkit.logger, 'warn').mockImplementation(() => undefined);
     nxJsLibraryGeneratorMock.mockImplementation(
@@ -152,20 +150,11 @@ describe('jsLibGenerator', () => {
       expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
-    it('adds the boundary row a new domain is missing', async () => {
-      await run(tree, { domain: 'billing/checkout', platform: 'shared', type: 'types' });
-
-      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({
-        domains: { billing: ['checkout'] }
-      });
-    });
-
-    it('leaves the boundary rows alone when the run is rejected', async () => {
+    it('rejects a subdomain of `shared` before delegating', async () => {
       await expect(
-        run(tree, { domain: 'billing', platform: 'shared', type: 'utils', group: 'cart' })
-      ).rejects.toThrow();
-
-      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({ domains: {} });
+        run(tree, { domain: 'shared/checkout', platform: 'shared', type: 'types' })
+      ).rejects.toThrow('has no subdomains');
+      expect(nxJsLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
     it('rejects a `group` in a product domain before delegating', async () => {

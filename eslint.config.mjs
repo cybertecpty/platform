@@ -17,7 +17,8 @@ import {
   appOwnedLibAliases,
   appOwnedLibFolders
 } from './tools/nx/utils/src/lib/app-owned-libs.mts';
-import { DEP_CONSTRAINTS } from './tools/nx/utils/src/lib/dep-constraints-const.mts';
+import { createDepConstraints } from './tools/nx/utils/src/lib/dep-constraints-const.mts';
+import { listProjectTags } from './tools/nx/utils/src/lib/list-project-tags.mts';
 
 // type:e2e projects (ADR 0010): Playwright, not Vitest. Flat config globs can't read
 // project tags, so they are listed by path. e2e projects are nested at `apps/<app>/e2e`
@@ -181,7 +182,7 @@ export default [
         {
           enforceBuildableLibDependency: true,
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$', '^.*/vitest\\.base\\.mts$'],
-          depConstraints: DEP_CONSTRAINTS
+          depConstraints: createDepConstraints(listProjectTags(import.meta.dirname))
         }
       ]
     }

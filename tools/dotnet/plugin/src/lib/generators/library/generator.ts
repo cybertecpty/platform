@@ -1,9 +1,9 @@
 import { jsLibGenerator } from '@cybertecpty/js-plugin';
 import type { NxProjectOptions } from '@cybertecpty/nx-types';
 import {
-  addMissingDomainRow,
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
+  assertSharedHasNoSubdomains,
   assertTagsSetNoDerivedKey,
   domainPathToName,
   getOwningApp,
@@ -42,7 +42,7 @@ import type { DotnetLibGeneratorOptions } from './schema';
  * references it and gains its lines in `{App}Endpoints.cs`. Outside the `shared` domain, the
  * domain's types lib is created if there is none, and `dto-types` configures it.
  *
- * @throws when `domain` is malformed or its boundary row cannot be added, a `group` is given outside
+ * @throws when `domain` is malformed or a subdomain of `shared`, a `group` is given outside
  * the `shared` domain, `app` does not name a backend app of the workspace, or the
  * project already exists (`addProjectConfiguration` refuses a second project at the same root).
  * For an `api` library, also when no host can be chosen, the host has no endpoints file with its
@@ -60,6 +60,7 @@ export async function dotnetLibGenerator(
   assertAppCanOwnLib(tree, projectOptions);
   assertGroupOnlyInSharedDomain(projectOptions);
   assertTagsSetNoDerivedKey(projectOptions);
+  assertSharedHasNoSubdomains(options.domain);
 
   const name = projectNameFromOpts(projectOptions);
   const projectRoot = projectDirFromOpts(projectOptions);
@@ -67,7 +68,6 @@ export async function dotnetLibGenerator(
   const assemblyName = names(name).className;
 
   addProjectConfiguration(tree, name, { name, root: projectRoot, tags: [...tags] });
-  addMissingDomainRow(tree, options.domain);
 
   const isApi = options.type === 'api';
 

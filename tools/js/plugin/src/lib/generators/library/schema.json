@@ -36,7 +36,7 @@
     },
     "domain": {
       "type": "string",
-      "description": "The product domain (and optional `/`-separated subdomains, e.g. `billing/checkout`) this library belongs to. A domain with no boundary row in `DEP_CONSTRAINTS` gets one added. Required for every `--platform` except `tools` — a `libs/` project is never domain-exempt, while a `tools/` project always is, so `--domain` is rejected for `--platform=tools` (ADR 0009).",
+      "description": "The product domain (and optional `/`-separated subdomains, e.g. `billing/checkout`) this library belongs to. Required for every `--platform` except `tools` — a `libs/` project is never domain-exempt, while a `tools/` project always is, so `--domain` is rejected for `--platform=tools` (ADR 0009).",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$",
       "x-priority": "important"
     },

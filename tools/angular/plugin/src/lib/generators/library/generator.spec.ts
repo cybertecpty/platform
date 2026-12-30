@@ -1,5 +1,4 @@
 import { createFakeLibraryGenerator, createWorkspaceTreeFixture } from '@cybertecpty/nx-testing';
-import * as nxUtils from '@cybertecpty/nx-utils';
 import { lastCallArg } from '@cybertecpty/vitest-testing';
 import { libraryGenerator as nxAngularLibraryGenerator } from '@nx/angular/generators';
 import type { Tree } from '@nx/devkit';
@@ -131,7 +130,6 @@ describe('ngLibGenerator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     tree = createWorkspaceTreeFixture();
-    tree.write(nxUtils.DOMAIN_FAMILIES_PATH, '{ "domains": {} }');
     formatFiles = vi.spyOn(devkit, 'formatFiles').mockResolvedValue();
     loggerWarn = vi.spyOn(devkit.logger, 'warn').mockImplementation(() => undefined);
     nxAngularLibraryGeneratorMock.mockImplementation(
@@ -150,18 +148,11 @@ describe('ngLibGenerator', () => {
       });
     });
 
-    it('adds the boundary row a new domain is missing', async () => {
-      await run(tree, { type: 'ui', domain: 'billing/checkout' });
-
-      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({
-        domains: { billing: ['checkout'] }
-      });
-    });
-
-    it('leaves the boundary rows alone when the run is rejected', async () => {
-      await expect(run(tree, { type: 'ui', domain: 'billing', group: 'cart' })).rejects.toThrow();
-
-      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({ domains: {} });
+    it('rejects a subdomain of `shared` before delegating', async () => {
+      await expect(run(tree, { type: 'ui', domain: 'shared/checkout' })).rejects.toThrow(
+        'has no subdomains'
+      );
+      expect(nxAngularLibraryGeneratorMock).not.toHaveBeenCalled();
     });
 
     it('rejects a `group` in a product domain before delegating', async () => {
@@ -823,7 +814,6 @@ describe('ngLibGenerator', () => {
       tree = createWorkspaceTreeFixture({
         tsConfigPaths: { '@cybertecpty/zzz-existing': ['./libs/zzz/existing/src/index.ts'] }
       });
-      tree.write(nxUtils.DOMAIN_FAMILIES_PATH, '{ "domains": {} }');
 
       await run(tree, { type: 'ui' });
 

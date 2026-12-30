@@ -1,16 +1,4 @@
 import type { DependencyConstraint } from '@cybertecpty/nx-types';
-// Projects that compile this file as `commonjs` reject the attribute, which Node requires.
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- `@ts-expect-error` fails where it compiles
-// @ts-ignore -- TS2823 under `module: commonjs`
-import * as familiesModule from './domain-families.json' with { type: 'json' };
-
-// Node gives a JSON module's content as `default`. The transpiler Nx runs executors with gives it
-// as the module itself. The domains sit under `domains`, so none can be taken for `default`.
-interface DomainFamiliesFile {
-  domains: Record<string, string[]>;
-}
-const imported = familiesModule as unknown as DomainFamiliesFile & { default?: DomainFamiliesFile };
-const { domains } = imported.default ?? imported;
 
 /**
  * ADR 0004's dependency-constraint matrix — the single source of truth for which `platform:`,
@@ -25,18 +13,17 @@ const { domains } = imported.default ?? imported;
  * looks); non-erasable syntax such as an `enum` or a parameter property fails to parse; and a
  * `.ts` file here would be read as CommonJS, since this lib's `package.json` declares
  * `"type": "commonjs"`, leaving the named export invisible to an ESM importer.
- * The relative JSON import is the one value import: every loader of this file can read it.
  *
  * It is also exported from the `@cybertecpty/nx-utils` barrel, so the .NET check imports it by name.
  * The barrel imports it as `./dep-constraints-const.mjs`, which Vitest and the transpiler Nx
  * runs executors with both resolve (ADR 0004, 2026-11-10 amendment).
  */
-export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
+const FIXED_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
   {
     // domain:shared is the cross-domain fallback: not tied to any product
     // domain and importable by every domain. It may only depend on other
     // domain:shared code — never on a product domain. Each product domain
-    // gets its own `domain:<name>` rows below, built from `domain-families.json`.
+    // gets its own `domain:<name>` row, built from the tags in use.
     sourceTag: 'domain:shared',
     onlyDependOnLibsWithTags: ['domain:shared']
   },
@@ -59,13 +46,6 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     sourceTag: 'app:any',
     onlyDependOnLibsWithTags: ['app:any', 'domain:shared']
   },
-  // The product domains in `domain-families.json`, which the library generators add to. Each is
-  // isolated: it may depend on itself and domain:shared, whatever the lib's `type:`.
-  // domain:gaming-collection: which games a user owns, plays and wants
-  // (`apps/gamers-source/gaming-collection/*`).
-  ...Object.entries(domains).flatMap(([domain, subdomains]) =>
-    domainFamilyRows(domain, ...subdomains)
-  ),
   {
     // Backend code. May use other backend libs and
     // environment-agnostic platform:shared libs, but never platform:frontend or
@@ -236,34 +216,30 @@ export const DEP_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
 ];
 
 /**
- * The `domain:` rows of a product domain and its subdomains. Dependencies run from child to parent:
- * each may depend on itself, the domains above it and `domain:shared`, never on a child or a
- * sibling. Subdomains are listed, because a `domain:<domain>*` glob would also match an unrelated
- * domain with the same prefix (ADR 0009 amendment, 2026-12-29).
+ * The whole matrix for a workspace, or for one project: the fixed rows, and a row for each product
+ * domain among `tags`. A tag with no row has no limits, so pass the tags of every project whose
+ * dependencies are checked.
  *
- * @param domain - The product domain, such as `billing`.
- * @param subdomains - Each subdomain's path below the domain (`checkout`, `checkout/express`).
- * Every level is listed.
+ * A domain's row allows itself, the domains above it and `domain:shared`, never a child or a
+ * sibling. All of that is in the tag, since a subdomain's tag keeps the `/` (ADR 0009).
  *
- * @throws when a nested subdomain's parent is not listed, since that level has no row.
+ * @example
+ * // Adds the row of `domain:billing/checkout`, which allows it, `domain:billing` and
+ * // `domain:shared`.
+ * createDepConstraints(['domain:billing/checkout', 'type:ui']);
  */
-export function domainFamilyRows(domain: string, ...subdomains: string[]): DependencyConstraint[] {
-  return ['', ...subdomains].map(subdomain => {
-    const parent = subdomain.split('/').slice(0, -1).join('/');
+export function createDepConstraints(tags: Iterable<string>): DependencyConstraint[] {
+  const productDomainTags = [...new Set(tags)].filter(
+    tag => tag.startsWith('domain:') && tag !== 'domain:shared'
+  );
 
-    if (parent && !subdomains.includes(parent)) {
-      throw new Error(
-        `\`domainFamilyRows('${domain}')\` lists '${subdomain}' without '${parent}'.`
-      );
-    }
+  return [...FIXED_CONSTRAINTS, ...productDomainTags.sort().map(createDomainConstraint)];
+}
 
-    const segments = [domain, ...(subdomain ? subdomain.split('/') : [])];
-    // The domain's tag, then each level down to this member's own.
-    const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('/')}`);
+function createDomainConstraint(tag: string): DependencyConstraint {
+  const segments = tag.slice('domain:'.length).split('/');
+  // The top domain's tag, then each level down to this one.
+  const lineage = segments.map((_, level) => `domain:${segments.slice(0, level + 1).join('/')}`);
 
-    return {
-      sourceTag: lineage[lineage.length - 1],
-      onlyDependOnLibsWithTags: [...lineage, 'domain:shared']
-    };
-  });
+  return { sourceTag: tag, onlyDependOnLibsWithTags: [...lineage, 'domain:shared'] };
 }

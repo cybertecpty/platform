@@ -916,23 +916,24 @@ libs were tagged with each app by hand.
   check.
 - **A new app row must include `app:any`.** A spec checks every row.
 
-## Amendment (2026-12-29): a domain's rows need no comment, and the generators add them (#550)
+## Amendment (2026-12-29): a domain's rows are built from tags and need no comment (#550)
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: ADR 0009's 2026-12-29 amendment on adding rows
+- Implemented by: ADR 0009's 2026-12-29 amendment on rows built from tags
 
 The 2026-10-27 amendment asked for a comment above a domain's row saying what the domain owns. A
-generator cannot write that, so the requirement would force a hand edit after every new domain.
+product domain's row is no longer written by hand, so there is nowhere to put it.
 
 ### Decision
 
-- **A domain's rows need no comment.** `ts-lib`, `ng-lib` and `dotnet-lib` add a missing row.
-  Comments stay optional, and the existing ones stay. This replaces that part of the 2026-10-27
+- **A product domain's row needs no comment.** This replaces that part of the 2026-10-27
   amendment; a new domain still needs no ADR.
+- **The matrix is `createDepConstraints(tags)`**, which replaces the `DEP_CONSTRAINTS` array that
+  earlier amendments name: the fixed rows, and a row for each product domain among `tags`.
 
 ### Consequences
 
-- `DEP_CONSTRAINTS` no longer says what every domain owns.
-- A mistyped `--domain` gets its own row. Its libs are isolated, and the new row and folder show in
+- The matrix no longer says what each domain owns.
+- A mistyped `--domain` gets its own row. Its libs are isolated, and the new folder and tag show in
   the PR diff.

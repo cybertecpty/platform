@@ -51,12 +51,12 @@ export const FORMAT_TARGET_NAME = 'format';
 
 /**
  * The code the check runs, so the cached result is discarded when the rules or the logic change.
- * The matrix, its product domains (`domain-families.json`) and `checkDepConstraints` live in
- * `nx-utils`, which uses the tag helpers in `utils`, and the executor is in this plugin.
+ * The matrix and `checkDepConstraints` live in `nx-utils`, which uses the tag helpers in
+ * `utils`, and the executor is in this plugin.
  */
 const CHECK_CODE_INPUTS = [
   '{workspaceRoot}/tools/dotnet/plugin/src/**/*.ts',
-  '{workspaceRoot}/tools/nx/utils/src/**/*.{ts,mts,json}',
+  '{workspaceRoot}/tools/nx/utils/src/**/*.{ts,mts}',
   '{workspaceRoot}/libs/shared/utils/src/**/*.ts'
 ];
 

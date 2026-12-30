@@ -26,7 +26,6 @@ describe('dotnetLibGenerator', () => {
 
   beforeEach(() => {
     tree = createWorkspaceTreeFixture();
-    tree.write(nxUtils.DOMAIN_FAMILIES_PATH, '{ "domains": {} }');
     addProjectConfiguration(tree, 'shop-api', {
       root: 'apps/shop/api',
       tags: ['platform:backend', 'type:app', 'app:shop']
@@ -373,12 +372,11 @@ describe('dotnetLibGenerator', () => {
   });
 
   describe('validation', () => {
-    it('adds the boundary row a new domain is missing', async () => {
-      await run({ domain: 'billing/checkout' });
+    it('rejects a subdomain of `shared` and writes nothing', async () => {
+      const changes = tree.listChanges().length;
 
-      expect(readJson(tree, nxUtils.DOMAIN_FAMILIES_PATH)).toEqual({
-        domains: { billing: ['checkout'] }
-      });
+      await expect(run({ domain: 'shared/checkout' })).rejects.toThrow('has no subdomains');
+      expect(tree.listChanges()).toHaveLength(changes);
     });
 
     it('rejects a `group` in a product domain and writes nothing', async () => {

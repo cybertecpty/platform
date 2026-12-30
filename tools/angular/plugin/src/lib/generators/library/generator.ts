@@ -1,9 +1,9 @@
 import {
-  addMissingDomainRow,
   addTsConfigTypes,
   addTypecheckTarget,
   assertAppCanOwnLib,
   assertGroupOnlyInSharedDomain,
+  assertSharedHasNoSubdomains,
   assertTagsSetNoDerivedKey,
   forceTestingLibNotBuildable,
   normalizeProjectOptions,
@@ -55,11 +55,10 @@ export async function ngLibGenerator(
 ): Promise<GeneratorCallback> {
   assertGroupOnlyInSharedDomain({ ...rawOptions, platform: 'frontend' });
   assertTagsSetNoDerivedKey(rawOptions);
+  assertSharedHasNoSubdomains(rawOptions.domain);
 
   const options = normalizeOptions(tree, rawOptions);
   const { name, type, unitTestRunner } = options;
-
-  addMissingDomainRow(tree, rawOptions.domain);
 
   const buildable = forceTestingLibNotBuildable({
     name,

@@ -1,13 +1,13 @@
 import { addProjectConfiguration } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
+  assertSharedHasNoSubdomains,
   doesProjectBelongToDomain,
   domainPathToName,
   domainTag,
   findDomainProjectsOfType,
   findProjectsBelongingToDomain,
   getProjectDomain,
-  listDomainLevels,
   normalizeDomainPath,
   splitDomainPath
 } from './project-domains';
@@ -102,21 +102,15 @@ describe('splitDomainPath', () => {
   });
 });
 
-describe('listDomainLevels', () => {
-  it('returns only the domain when it has no subdomains', () => {
-    expect(listDomainLevels('billing')).toEqual(['billing']);
+describe('assertSharedHasNoSubdomains', () => {
+  it.each(['shared', 'billing', 'billing/checkout'])('accepts %s', domain => {
+    expect(() => assertSharedHasNoSubdomains(domain)).not.toThrow();
   });
 
-  it('lists each level from the top domain down', () => {
-    expect(listDomainLevels('billing/checkout/express')).toEqual([
-      'billing',
-      'billing/checkout',
-      'billing/checkout/express'
-    ]);
-  });
-
-  it('throws for a malformed segment', () => {
-    expect(() => listDomainLevels('billing/Checkout')).toThrow('`domain` segment "Checkout"');
+  it('points a `shared` subdomain to `--group`', () => {
+    expect(() => assertSharedHasNoSubdomains('shared/angular/logging')).toThrow(
+      'Use `--domain=shared --group=angular/logging`'
+    );
   });
 });
 
