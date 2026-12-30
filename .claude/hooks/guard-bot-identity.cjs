@@ -18,21 +18,33 @@ const GH_PR_WRITE = /\bgh\s+pr\s+(create|merge|comment|edit|close|reopen|ready)\
 const GH_SWITCH_TO_BOT = new RegExp(
   `\\bgh\\s+auth\\s+switch\\b[^;&|\\n]*--user[\\s=]+${BOT_ACCOUNT}\\b`
 );
-// `-C` and `-c` take a value; other options before `push` are skipped on their own. The lookahead
-// leaves one way to match each, so a long run of options can't backtrack exponentially.
-const GIT_PUSH = /\bgit\s+(?:-[Cc]\s+\S+\s+|(?!-[Cc]\s)-\S+\s+)*push\b([^;&|\n]*)/g;
+// Any option before `push` may take the next word as its value, so no list of those that do is
+// needed. A value can't start with `-`, which leaves one way to match and no runaway backtracking.
+const GIT_PUSH = /\bgit\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*push\b([^;&|\n]*)/g;
 
 // A `#` starts a comment only at the start of a word.
 const COMMENT_START = String.raw`(?<![^\s;&|()])#`;
 
+// A quoted string that stays on one line.
+const SINGLE_QUOTED_LINE = /'[^'\n]*'/.source;
+const DOUBLE_QUOTED_LINE = /"(?:\\.|[^"\\\n])*"/.source;
+
+// One of those strings, or a quote that opens none.
+const LINE_STRING_OR_QUOTE = [
+  SINGLE_QUOTED_LINE,
+  /'(?![^'\n]*')/.source,
+  DOUBLE_QUOTED_LINE,
+  /"(?!(?:\\.|[^"\\\n])*")/.source
+].join('|');
+
 // The rest of the opening line, including the lines a trailing backslash continues it onto. A
-// backslash inside a comment continues nothing.
-const OPENING_LINE_REST = String.raw`(?:\\(?:\r\n|(?!\r\n)[\s\S])|(?!${COMMENT_START})[^\\\n])*(?:${COMMENT_START}[^\n]*)?`;
+// backslash inside a comment continues nothing, and a `#` inside a string starts no comment.
+const OPENING_LINE_REST = String.raw`(?:\\(?:\r\n|(?!\r\n)[\s\S])|${LINE_STRING_OR_QUOTE}|(?!${COMMENT_START})[^\\\n'"])*(?:${COMMENT_START}[^\n]*)?`;
 
 // Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings and
 // comments. A PR body that mentions `git push origin` must not trip the guard.
 const heredoc = tag =>
-  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>${OPENING_LINE_REST})\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
+  String.raw`(?<!<)<<(?!<)-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>(?<${tag}Rest>${OPENING_LINE_REST})\n(?:[^\n]*\n)*?[^\S\n]*\k<${tag}>[ \t\r]*(?=\n|$)`;
 
 // A string that runs onto more lines must also close where an argument can end. Otherwise one
 // misread quote would swallow the commands below it.
@@ -40,7 +52,7 @@ const quoted = (quote, lineChar, anyChar) =>
   `${quote}(?:(?:${lineChar})*${quote}|(?:${anyChar})*${quote}(?![^\\s;&|)]))`;
 
 // `$(…)` on one line, whose own quotes don't end the string around it.
-const SUBSTITUTION = /\$\((?:'[^'\n]*'|"(?:\\.|[^"\\\n])*"|\\.|[^()'"\\\n])*\)/.source;
+const SUBSTITUTION = String.raw`\$\((?:${SINGLE_QUOTED_LINE}|${DOUBLE_QUOTED_LINE}|\\.|[^()'"\\\n])*\)`;
 // A heredoc inside a string is taken whole. Each position matches one way only, so an unclosed
 // string can't make the search backtrack exponentially.
 const NESTED_HEREDOC = String.raw`(?=(?<nested>${heredoc('body')}))\k<nested>`;
@@ -58,7 +70,8 @@ const LITERAL = [
   /@"\r?\n[\s\S]*?\n"@/.source,
   /\$'(?:\\[\s\S]|[^'\\])*'/.source,
   quoted("'", "[^'\\n]", "[^']"),
-  DOUBLE_QUOTED,
+  // `$"…"` is read like `"…"`.
+  String.raw`\$?${DOUBLE_QUOTED}`,
   // Comments, so an apostrophe in one opens no string.
   /<#[\s\S]*?#>/.source,
   String.raw`${COMMENT_START}[^\n]*`
