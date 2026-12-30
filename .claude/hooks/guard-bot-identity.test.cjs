@@ -154,6 +154,21 @@ describe('evaluate', () => {
     assert.ok(Date.now() - start < 1000);
   });
 
+  it('denies a push on the opening line of a heredoc', () => {
+    for (const command of [
+      'cat <<EOF > f; git push origin x\nhi\nEOF',
+      'cat <<EOF > "a b" && git push origin x\nhi\nEOF'
+    ]) {
+      assert.equal(evaluate(command, unreachable).decision, 'deny', command);
+    }
+  });
+
+  it('denies a push to a quoted origin', () => {
+    for (const command of ['git push "origin" x', "git push 'origin' x"]) {
+      assert.equal(evaluate(command, unreachable).decision, 'deny', command);
+    }
+  });
+
   it('leaves maintainer-only gh pr actions alone', () => {
     assert.equal(evaluate('gh pr review 12 --approve', unreachable).decision, 'allow');
   });
