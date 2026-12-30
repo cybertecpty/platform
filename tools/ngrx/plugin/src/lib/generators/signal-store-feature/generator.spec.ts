@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signalStoreFeatureGenerator } from './generator';
 import type { SignalStoreFeatureGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 const ROOT = 'libs/demo';
 const FEATURE_DIR = `${ROOT}/src/lib`;
@@ -21,6 +22,10 @@ function addProject(tree: Tree, tags: string[] = ['type:feature']): void {
 }
 
 describe('signalStoreFeatureGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
 
   const generate = (options: Partial<SignalStoreFeatureGeneratorOptions> = {}) =>

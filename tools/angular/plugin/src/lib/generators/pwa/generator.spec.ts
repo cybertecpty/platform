@@ -3,6 +3,7 @@ import type { GeneratorCallback, Tree } from '@nx/devkit';
 import { wrapAngularDevkitSchematic } from '@nx/devkit/ngcli-adapter';
 import { vi, type MockedFunction } from 'vitest';
 import { ngPwaGenerator } from './generator';
+import schema from './schema.json';
 
 vi.mock('@nx/devkit/ngcli-adapter', () => ({ wrapAngularDevkitSchematic: vi.fn() }));
 
@@ -11,6 +12,10 @@ const wrapAngularDevkitSchematicMock = wrapAngularDevkitSchematic as MockedFunct
 >;
 
 describe('ngPwaGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
   let installTask: GeneratorCallback;
   let fakeSchematic: MockedFunction<

@@ -6,6 +6,7 @@ import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { MockInstance, vi, type MockedFunction } from 'vitest';
 import { releaseManifestGenerator } from './generator';
 import type { ReleaseManifestGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@cybertecpty/git-utils', () => ({
   gitLocalUserEmail: vi.fn(),
@@ -46,6 +47,10 @@ function seedLib(tree: Tree): void {
 }
 
 describe('releaseManifestGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
   let formatFiles: MockInstance;
 

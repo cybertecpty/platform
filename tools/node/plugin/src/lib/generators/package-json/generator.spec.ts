@@ -4,6 +4,7 @@ import type { PackageJson } from 'type-fest';
 import { vi, type MockInstance } from 'vitest';
 import { packageJsonGenerator } from './generator';
 import type { PackageJsonGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 async function run(
   tree: Tree,
@@ -14,6 +15,10 @@ async function run(
 }
 
 describe('packageJsonGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
   let warn: MockInstance;
 

@@ -30,6 +30,7 @@ import { packageVersionGenerator } from '../package-version/generator';
 import releaseManifestGenerator from '../release-manifest/generator';
 import { releaseGenerator } from './generator';
 import type { ReleaseGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 vi.mock('@cybertecpty/git-utils', () => ({
   lastGitCommitHash: vi.fn()
@@ -191,6 +192,10 @@ const options = (over: Partial<ReleaseGeneratorOptions> = {}): ReleaseGeneratorO
 });
 
 describe('releaseGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
   let gitClient: GitSpies;
 

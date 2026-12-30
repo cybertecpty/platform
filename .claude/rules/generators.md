@@ -42,8 +42,7 @@ below applies to it.
   `additionalProperties: false`, and the options type takes what it needs from a shared or upstream
   type with `Pick`, not `Except`, so a new option there is not accepted unnoticed. Don't also
   check in code for an option that the schema and type exclude. A check on the value of a listed
-  option stays, since a direct call skips the schema. Some existing generators don't do this yet
-  (#573).
+  option stays, since a direct call skips the schema.
 - Each generator checks its own options before it writes anything (`assertValidAppOption` or
   `assertAppCanOwnLib` for `app`). Helpers that derive or normalize values, such as
   `projectDirFromOpts` and `projectTagsFromOptions`, don't reject them, so a new generator can't

@@ -26,7 +26,7 @@ const GENERATORS_DIR = 'src/lib/generators';
  * Targets an existing `type:plugin` project by name (not a raw path) and always
  * writes to `src/lib/generators/<directory>/generator.ts`. After the upstream
  * generator runs it aligns the output with the workspace conventions: the
- * ambient `schema.d.ts` is replaced with a type-checked `schema.ts` exporting
+ * ambient `schema.d.ts` is replaced with a strict `schema.json`, a type-checked `schema.ts` exporting
  * `<Name>GeneratorOptions` (the `typecheck` target, issue #48), the
  * `libs/${name}` starter is replaced with a minimal one, a README is added, the
  * generator is re-exported from the plugin's `src/index.ts`, and the plugin's

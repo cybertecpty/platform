@@ -8,6 +8,7 @@ import * as tar from 'tar';
 import { vi, type MockInstance } from 'vitest';
 import { fileArchiveGenerator } from './generator';
 import type { FileArchiveGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 const extractZipEntries = (buffer: Buffer): Record<string, string> =>
   Object.fromEntries(
@@ -43,6 +44,10 @@ function run(
 }
 
 describe('fileArchiveGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
   let warn: MockInstance;
 

@@ -3,8 +3,13 @@ import type { Tree } from '@nx/devkit';
 import { addProjectConfiguration, readProjectConfiguration } from '@nx/devkit';
 import { dtoTypesGenerator } from './generator';
 import type { DtoTypesGeneratorOptions } from './schema';
+import schema from './schema.json';
 
 describe('dtoTypesGenerator', () => {
+  it('has a strict schema, so the CLI rejects an unlisted option', () => {
+    expect(schema.additionalProperties).toBe(false);
+  });
+
   let tree: Tree;
 
   const run = (options: Partial<DtoTypesGeneratorOptions> = {}) =>

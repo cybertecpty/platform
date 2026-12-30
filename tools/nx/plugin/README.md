@@ -39,7 +39,7 @@ options.
 
   On top of `@nx/plugin:generator` it swaps the ambient `schema.d.ts` for a
   type-checked `schema.ts` exporting `{Name}GeneratorOptions` (written from a template,
-  as `nx-exec` does), replaces the `libs/${name}` starter with a minimal one, adds a
+  as `nx-exec` does) and a strict `schema.json`, replaces the `libs/${name}` starter with a minimal one, adds a
   README with a usage command, re-exports the generator from the
   plugin's `src/index.ts`, and alpha-sorts the plugin's `generators.json` and its
   `package.json` dependencies (which `@nx/plugin` reorders by hoisting `@nx/devkit`). It
