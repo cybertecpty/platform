@@ -20,10 +20,26 @@ const GH_SWITCH_TO_BOT = new RegExp(
 );
 const GIT_PUSH = /\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*push\b([^;&|\n]*)/g;
 
-// Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings.
-// A PR body that mentions `git push origin` must not trip the guard.
+// Text that is data, not commands: heredoc bodies, PowerShell here-strings, quoted strings and
+// comments. A PR body that mentions `git push origin` must not trip the guard.
 const heredoc = tag =>
-  String.raw`<<-?\s*(?<${tag}Quote>['"]?)(?<${tag}>\w+)\k<${tag}Quote>[^\n]*\n[\s\S]*?\n\s*\k<${tag}>[ \t]*(?=\n|$)`;
+  String.raw`<<-?\s*\\?(?<${tag}Quote>['"]?)(?<${tag}>\w[\w-]*)\k<${tag}Quote>[^\n]*\n[\s\S]*?\n\s*\k<${tag}>[ \t\r]*(?=\n|$)`;
+
+// A string that runs onto more lines must also close where an argument can end. Otherwise one
+// misread quote would swallow the commands below it.
+const quoted = (quote, lineChar, anyChar) =>
+  `${quote}(?:(?:${lineChar})*${quote}|(?:${anyChar})*${quote}(?![^\\s;&|)]))`;
+
+// `$(…)` on one line, whose own quotes don't end the string around it.
+const SUBSTITUTION = /\$\((?:'[^'\n]*'|"(?:\\.|[^"\\\n])*"|\\.|[^()'"\\\n])*\)/.source;
+// A heredoc inside a string is taken whole. Each position matches one way only, so an unclosed
+// string can't make the search backtrack exponentially.
+const NESTED_HEREDOC = String.raw`(?=(?<nested>${heredoc('body')}))\k<nested>`;
+const DOUBLE_QUOTED = quoted(
+  '"',
+  String.raw`${SUBSTITUTION}|\\.|(?!${SUBSTITUTION})[^"\\\n]`,
+  String.raw`${NESTED_HEREDOC}|${SUBSTITUTION}|\\[\s\S]|(?!${heredoc('ahead')}|${SUBSTITUTION})[^"\\]`
+);
 
 // An escaped quote or `#` outside a string opens nothing.
 const ESCAPE = /\\[\s\S]|`["'#]/.source;
@@ -31,9 +47,9 @@ const LITERAL = [
   heredoc('bare'),
   /@'\r?\n[\s\S]*?\n'@/.source,
   /@"\r?\n[\s\S]*?\n"@/.source,
-  /'[^']*'/.source,
-  // A heredoc inside `"$(…)"` is taken whole, so its quotes don't end the string.
-  String.raw`"(?:${heredoc('nested')}|\\[\s\S]|[^"\\])*"`,
+  /\$'(?:\\[\s\S]|[^'\\])*'/.source,
+  quoted("'", "[^'\\n]", "[^']"),
+  DOUBLE_QUOTED,
   // Comments, so an apostrophe in one opens no string.
   /<#[\s\S]*?#>/.source,
   /(?<![^\s;&|()])#[^\n]*/.source
