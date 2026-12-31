@@ -192,6 +192,27 @@ describe('fileArchiveExecutor', () => {
       expect(zipNames('artifacts/out/site.zip')).toEqual(['a.txt']);
     });
 
+    it.each([{ destination: '..' }, { filename: '../../outside.zip' }])(
+      'fails for %j, which would write outside the workspace',
+      async output => {
+        await writeFiles({ 'dist/app/a.txt': 'a' });
+
+        await expect(
+          fileArchiveExecutor({ source: 'dist/app', ...output }, createContext())
+        ).resolves.toEqual({ success: false });
+
+        expect(lastError()).toContain('Cannot write the archive outside the workspace');
+      }
+    );
+
+    it('writes into the workspace root when it is the destination', async () => {
+      await writeFiles({ 'dist/app/a.txt': 'a' });
+
+      await fileArchiveExecutor({ source: 'dist/app', destination: '.' }, createContext());
+
+      expect(zipNames('app.zip')).toEqual(['a.txt']);
+    });
+
     it('leaves its own output out of the archive when destination is inside the folder', async () => {
       await writeFiles({ 'dist/app/a.txt': 'a' });
       const options = { source: 'dist/app', destination: 'dist/app' };

@@ -23,12 +23,12 @@
     },
     "destination": {
       "type": "string",
-      "description": "Folder the archive is written into, relative to the workspace root. Defaults to the folder that contains source.",
+      "description": "Folder the archive is written into, relative to the workspace root. Defaults to the folder that contains source. The archive must stay inside the workspace.",
       "minLength": 1
     },
     "filename": {
       "type": "string",
-      "description": "Archive filename, written under destination. Defaults to <basename(source)>.<format>.",
+      "description": "Archive filename, written under destination and kept inside the workspace. Defaults to <basename(source)>.<format>.",
       "minLength": 1
     }
   },

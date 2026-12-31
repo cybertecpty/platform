@@ -94,6 +94,21 @@ describe('fileArchiveGenerator', () => {
       expect(tree.exists('dist/web/build.zip')).toBe(true);
     });
 
+    it.each([{ destination: '..' }, { filename: '../../../outside.zip' }])(
+      'rejects %j, which would write outside the workspace',
+      async output => {
+        await expect(run(tree, { source: 'dist/web', ...output })).rejects.toThrow(
+          'Cannot write the archive outside the workspace'
+        );
+      }
+    );
+
+    it('writes into the workspace root when it is the destination', async () => {
+      await run(tree, { source: 'dist/web', destination: '.' });
+
+      expect(tree.exists('web.zip')).toBe(true);
+    });
+
     it('normalizes an OS-native (backslash) `source` before computing entry names', async () => {
       await run(tree, { source: 'dist\\web' });
 
