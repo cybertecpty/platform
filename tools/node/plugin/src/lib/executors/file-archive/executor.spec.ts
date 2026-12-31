@@ -54,6 +54,16 @@ describe('fileArchiveExecutor', () => {
   });
 
   describe('source folder', () => {
+    it.each(['.', './'])('fails for the workspace root given as %j', async source => {
+      await writeFiles({ 'a.txt': 'a' });
+
+      await expect(fileArchiveExecutor({ source }, createContext())).resolves.toEqual({
+        success: false
+      });
+
+      expect(lastError()).toContain('Cannot archive the workspace root');
+    });
+
     it("archives the build target's single output by default", async () => {
       await writeFiles({ 'dist/apps/web/index.html': 'a' });
 

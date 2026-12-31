@@ -13,7 +13,7 @@ Filesystem-related utilities shared across `platform:backend` (Node-only) projec
     prefer this for large/unbounded sources or when piping straight to another stream
     (an HTTP response, blob storage upload, etc.).
 
-  Both expose `.zip()` / `.tar()` convenience methods with sane, fully-overridable
+  Both take their sources as an array, in the constructor or `addSources()`, and expose `.zip()` / `.tar()` convenience methods with sane, fully-overridable
   compression defaults (max compression; `gzip: true` for tar), plus the lower-level
   `.archive(format, options)` for anything else.
 

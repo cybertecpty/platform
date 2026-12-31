@@ -126,6 +126,10 @@ describe('fileArchiveGenerator', () => {
   });
 
   describe('guard conditions', () => {
+    it.each(['.', './'])('rejects the workspace root given as %j', async source => {
+      await expect(run(tree, { source })).rejects.toThrow('Cannot archive the workspace root');
+    });
+
     it('warns and skips when the source directory has no files', async () => {
       tree.delete('dist/web/index.html');
       tree.delete('dist/web/assets/logo.svg');

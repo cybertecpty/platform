@@ -1,7 +1,12 @@
 import type { PackageJsonDependencies } from '@cybertecpty/types';
 import type { Tree } from '@nx/devkit';
-import { readJson } from '@nx/devkit';
+import { normalizePath, readJson } from '@nx/devkit';
+import { posix } from 'node:path';
 import type { PackageJson } from 'type-fest';
+
+/** Whether a workspace-relative path is the workspace root itself, as `.` and `./` are. */
+export const isWorkspaceRoot = (path: string): boolean =>
+  posix.join('.', normalizePath(path), '/') === './';
 
 /**
  * Returns the npm scope of the workspace derived from the root `package.json` name,

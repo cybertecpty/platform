@@ -7,7 +7,7 @@
   "properties": {
     "source": {
       "type": "string",
-      "description": "Folder to archive, relative to the workspace root. Takes precedence over buildTarget. Defaults to the single output the build target declares.",
+      "description": "Folder to archive, relative to the workspace root. Takes precedence over buildTarget. Cannot be the workspace root. Defaults to the single output the build target declares.",
       "minLength": 1
     },
     "buildTarget": {

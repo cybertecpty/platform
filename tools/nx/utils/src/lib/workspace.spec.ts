@@ -2,11 +2,22 @@ import { writeJson, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   getWorkspaceScope,
+  isWorkspaceRoot,
   readWorkspaceDependencies,
   readWorkspacePackageJson
 } from './workspace';
 
 describe('workspace', () => {
+  describe('isWorkspaceRoot', () => {
+    it.each(['.', './', '.\\', '', '/', 'dist/..'])('is true for %j', path => {
+      expect(isWorkspaceRoot(path)).toBe(true);
+    });
+
+    it.each(['dist', './dist', '.nx', '..'])('is false for %j', path => {
+      expect(isWorkspaceRoot(path)).toBe(false);
+    });
+  });
+
   describe('getWorkspaceScope', () => {
     let tree: Tree;
 
