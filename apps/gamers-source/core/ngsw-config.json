@@ -12,7 +12,8 @@
           "/index.html",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "/media/roboto-latin-(300|400|500)-normal-*.woff2"
         ]
       }
     },

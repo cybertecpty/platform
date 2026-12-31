@@ -20,45 +20,50 @@ html {
   );
 }
 
-body {
-  background: var(--mat-sys-background);
-  color: var(--mat-sys-on-background);
-  font: var(--mat-sys-body-medium);
-
-  ::selection {
-    background-color: var(--mat-sys-primary);
-    color: var(--mat-sys-on-primary);
+// Element styles sit in Tailwind's base layer, so that utility classes can override them.
+@layer base {
+  body {
+    background: var(--mat-sys-background);
+    color: var(--mat-sys-on-background);
+    font: var(--mat-sys-body-medium);
   }
 
-  .button-link {
-    color: var(--mat-sys-primary);
-  }
-
-  h1 {
+  body h1 {
     font: var(--mat-sys-headline-large);
   }
 
-  h2 {
+  body h2 {
     font: var(--mat-sys-headline-medium);
   }
 
-  h3 {
+  body h3 {
     font: var(--mat-sys-headline-small);
   }
 
-  h4 {
+  body h4 {
     font: var(--mat-sys-title-large);
   }
 
-  h5 {
+  body h5 {
     font: var(--mat-sys-title-medium);
   }
 
-  h6 {
+  body h6 {
     font: var(--mat-sys-title-small);
   }
 
-  p {
+  body p {
     font: var(--mat-sys-body-medium);
+  }
+
+  body {
+    ::selection {
+      background-color: var(--mat-sys-primary);
+      color: var(--mat-sys-on-primary);
+    }
+
+    .button-link {
+      color: var(--mat-sys-primary);
+    }
   }
 }

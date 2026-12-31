@@ -50,16 +50,12 @@ export const appConfig: ApplicationConfig = {
         autoFocus: false,
         maxWidth: '496px',
         minWidth: '304px',
-        panelClass: 'dialog-panel',
         width: '100%'
       }),
       withMatFormFieldOpts({ appearance: 'outline', color: 'accent' }),
       withMatPaginatorOpts({ formFieldAppearance: 'outline' }),
       withMatProgressBarOpts({ mode: 'indeterminate' }),
-      withMatSnackBarOpts({
-        duration: 3000,
-        panelClass: 'snackbar-panel'
-      })
+      withMatSnackBarOpts({ duration: 3000 })
     )
   ]
 };
