@@ -2,11 +2,25 @@ import { writeJson, type Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import {
   getWorkspaceScope,
+  isWorkspaceSubfolder,
   readWorkspaceDependencies,
   readWorkspacePackageJson
 } from './workspace';
 
 describe('workspace', () => {
+  describe('isWorkspaceSubfolder', () => {
+    it.each(['dist', './dist', '.nx', '..dist', 'dist/../apps'])('is true for %j', path => {
+      expect(isWorkspaceSubfolder(path)).toBe(true);
+    });
+
+    it.each(['.', './', '.\\', '', '/', 'dist/..', '..', '../sibling', '..\\', 'dist/../..'])(
+      'is false for %j',
+      path => {
+        expect(isWorkspaceSubfolder(path)).toBe(false);
+      }
+    );
+  });
+
   describe('getWorkspaceScope', () => {
     let tree: Tree;
 

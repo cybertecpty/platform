@@ -1,5 +1,5 @@
 import { FileBufferArchiver, type FileArchiveSource } from '@cybertecpty/node-fs-utils';
-import { listFilesRecursively } from '@cybertecpty/nx-utils';
+import { isWorkspaceSubfolder, listFilesRecursively } from '@cybertecpty/nx-utils';
 import { joinPathFragments, logger, normalizePath, type Tree } from '@nx/devkit';
 import { basename, posix } from 'node:path';
 import type { FileArchiveGeneratorOptions } from './schema';
@@ -8,9 +8,10 @@ import type { FileArchiveGeneratorOptions } from './schema';
  * Archives every file under `source` into a single `.zip` or `.tar`, preserving
  * `source`'s internal directory structure as the archive's entry names.
  *
- * Guard conditions (an empty `source`; an existing archive without `--overwrite`)
- * warn and no-op rather than throwing, so this composes safely in scripts. No
- * `formatFiles` call — the output is a binary archive, not source text.
+ * A `source` that is not a subfolder of the workspace is rejected. Other guard conditions (an empty
+ * `source`; an existing archive without `--overwrite`) warn and no-op rather than throwing, so this
+ * composes safely in scripts. No `formatFiles` call — the output is a binary archive, not source
+ * text.
  */
 export async function fileArchiveGenerator(
   tree: Tree,
@@ -22,6 +23,12 @@ export async function fileArchiveGenerator(
   // corrupt every entry name computed via `posix.relative` below.
   const source = normalizePath(options.source);
   const { overwrite = false, format = 'zip' } = options;
+
+  if (!isWorkspaceSubfolder(source)) {
+    throw new Error(
+      'Cannot archive the workspace root or a folder outside it. Pass a subfolder as source.'
+    );
+  }
 
   const archivePath = joinPathFragments(
     options.destination ?? source,
@@ -58,7 +65,7 @@ export async function fileArchiveGenerator(
 
   logger.info(`Found ${sources.length} files to include in the archive.`);
 
-  const archiver = new FileBufferArchiver(...sources);
+  const archiver = new FileBufferArchiver(sources);
   const buffer = format === 'tar' ? await archiver.tar({ gzip: false }) : await archiver.zip();
 
   tree.write(archivePath, buffer);

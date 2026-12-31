@@ -1,8 +1,8 @@
 import { FileBufferArchiver, listFiles, type FileArchiveSource } from '@cybertecpty/node-fs-utils';
-import { resolveOutputFolder } from '@cybertecpty/nx-utils';
+import { isWorkspaceSubfolder, resolveOutputFolder } from '@cybertecpty/nx-utils';
 import { joinPathFragments, logger, normalizePath, type PromiseExecutor } from '@nx/devkit';
-import { existsSync, statSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import type { FileArchiveExecutorOptions } from './schema';
 
@@ -40,6 +40,13 @@ const fileArchiveExecutor: PromiseExecutor<FileArchiveExecutorOptions> = async (
   const source = resolved.folder;
   const format = options.format ?? 'zip';
 
+  if (!isWorkspaceSubfolder(source)) {
+    logger.error(
+      'Cannot archive the workspace root or a folder outside it. Set the source option to a subfolder.'
+    );
+    return { success: false };
+  }
+
   if (
     !existsSync(join(context.root, source)) ||
     !statSync(join(context.root, source)).isDirectory()
@@ -64,14 +71,13 @@ const fileArchiveExecutor: PromiseExecutor<FileArchiveExecutorOptions> = async (
     return { success: false };
   }
 
-  const sources: FileArchiveSource[] = await Promise.all(
-    entryNames.map(async name => ({
-      name,
-      content: await readFile(join(context.root, source, name))
-    }))
-  );
+  // One at a time: opening every file at once fails with EMFILE on a large folder.
+  const sources: FileArchiveSource[] = entryNames.map(name => ({
+    name,
+    content: readFileSync(join(context.root, source, name))
+  }));
 
-  const archiver = new FileBufferArchiver(...sources);
+  const archiver = new FileBufferArchiver(sources);
   const buffer = format === 'tar' ? await archiver.tar({ gzip: false }) : await archiver.zip();
 
   await mkdir(join(context.root, posix.dirname(archivePath)), { recursive: true });

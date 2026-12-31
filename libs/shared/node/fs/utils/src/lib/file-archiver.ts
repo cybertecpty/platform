@@ -30,8 +30,8 @@ export abstract class FileArchiver<T extends Buffer | Readable> {
    * Optionally initialize with sources.
    * @param sources Initial files to add.
    */
-  constructor(...sources: readonly FileArchiveSource[]) {
-    this.addSources(...sources);
+  constructor(sources: readonly FileArchiveSource[] = []) {
+    this.addSources(sources);
   }
 
   /**
@@ -39,8 +39,9 @@ export abstract class FileArchiver<T extends Buffer | Readable> {
    * @param sources Files to add.
    * @returns This instance (for chaining).
    */
-  addSources(...sources: readonly FileArchiveSource[]): this {
-    this.sources.push(...sources);
+  addSources(sources: readonly FileArchiveSource[]): this {
+    // Not `push(...sources)`: a large enough list overflows the call stack as arguments.
+    sources.forEach(source => this.sources.push(source));
 
     return this;
   }

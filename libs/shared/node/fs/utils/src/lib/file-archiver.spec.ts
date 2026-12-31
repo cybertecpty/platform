@@ -90,7 +90,7 @@ const streamSource = (): FileArchiveSource => ({
 
 describe('FileBufferArchiver', () => {
   it('zips string, buffer, and stream sources into a single archive', async () => {
-    const archiver = new FileBufferArchiver(helloSource, bufferSource, streamSource());
+    const archiver = new FileBufferArchiver([helloSource, bufferSource, streamSource()]);
 
     const buffer = await archiver.zip();
 
@@ -102,13 +102,13 @@ describe('FileBufferArchiver', () => {
   });
 
   it('preserves non-ASCII string content as UTF-8', async () => {
-    const buffer = await new FileBufferArchiver(unicodeSource).zip();
+    const buffer = await new FileBufferArchiver([unicodeSource]).zip();
 
     expect(extractZipEntries(buffer)).toEqual({ 'unicode.txt': 'héllo wörld 🌍' });
   });
 
   it('gzips tar archives by default', async () => {
-    const buffer = await new FileBufferArchiver(helloSource).tar();
+    const buffer = await new FileBufferArchiver([helloSource]).tar();
 
     expect(buffer.subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]));
     await expect(extractTarEntries(buffer, ['hello.txt'])).resolves.toEqual({
@@ -117,7 +117,7 @@ describe('FileBufferArchiver', () => {
   });
 
   it('produces a plain tar when gzip is overridden off', async () => {
-    const buffer = await new FileBufferArchiver(helloSource).tar({ gzip: false });
+    const buffer = await new FileBufferArchiver([helloSource]).tar({ gzip: false });
 
     expect(buffer.subarray(0, 2)).not.toEqual(Buffer.from([0x1f, 0x8b]));
     await expect(extractTarEntries(buffer, ['hello.txt'])).resolves.toEqual({
@@ -126,13 +126,13 @@ describe('FileBufferArchiver', () => {
   });
 
   it('supports the lower-level archive() call directly', async () => {
-    const buffer = await new FileBufferArchiver(helloSource).archive('zip');
+    const buffer = await new FileBufferArchiver([helloSource]).archive('zip');
 
     expect(extractZipEntries(buffer)).toEqual({ 'hello.txt': 'hello world' });
   });
 
   it('accumulates sources added via chained addSources() calls', async () => {
-    const archiver = new FileBufferArchiver().addSources(helloSource).addSources(bufferSource);
+    const archiver = new FileBufferArchiver().addSources([helloSource]).addSources([bufferSource]);
 
     const buffer = await archiver.zip();
 
@@ -142,8 +142,14 @@ describe('FileBufferArchiver', () => {
     });
   });
 
+  it('accepts more sources than fit on the call stack as separate arguments', () => {
+    const sources = Array.from({ length: 200_000 }, () => helloSource);
+
+    expect(() => new FileBufferArchiver(sources)).not.toThrow();
+  });
+
   it('reuses the same instance to archive its string/Buffer sources in more than one format', async () => {
-    const archiver = new FileBufferArchiver(helloSource);
+    const archiver = new FileBufferArchiver([helloSource]);
 
     const zipBuffer = await archiver.zip();
     const tarBuffer = await archiver.tar();
@@ -155,7 +161,7 @@ describe('FileBufferArchiver', () => {
   });
 
   it('rejects re-archiving an instance whose stream source was already consumed', async () => {
-    const archiver = new FileBufferArchiver(streamSource());
+    const archiver = new FileBufferArchiver([streamSource()]);
 
     await archiver.zip();
 
@@ -166,10 +172,10 @@ describe('FileBufferArchiver', () => {
     // Verified via tar, not zip: zip permits duplicate entry names too, but adm-zip (a
     // reader, not this lib) refuses to open a zip containing one — tar listing sidesteps
     // that reader limitation while still exercising the same shared archive-building path.
-    const buffer = await new FileBufferArchiver(
+    const buffer = await new FileBufferArchiver([
       { name: 'dup.txt', content: 'first' },
       { name: 'dup.txt', content: 'second' }
-    ).tar();
+    ]).tar();
 
     expect((await listTarEntryNames(buffer)).filter(name => name === 'dup.txt')).toHaveLength(2);
   });
@@ -181,10 +187,9 @@ describe('FileBufferArchiver', () => {
   });
 
   it('rejects with a cause-preserving error when a source fails to read', async () => {
-    const archiver = new FileBufferArchiver({
-      name: 'broken.txt',
-      content: erroringReadable('source broke')
-    });
+    const archiver = new FileBufferArchiver([
+      { name: 'broken.txt', content: erroringReadable('source broke') }
+    ]);
 
     await expect(archiver.zip()).rejects.toMatchObject({
       message: 'Archiver error',
@@ -195,7 +200,7 @@ describe('FileBufferArchiver', () => {
 
 describe('FileStreamArchiver', () => {
   it('zips string, buffer, and stream sources into a single archive', async () => {
-    const archiver = new FileStreamArchiver(helloSource, bufferSource, streamSource());
+    const archiver = new FileStreamArchiver([helloSource, bufferSource, streamSource()]);
 
     const buffer = await readableToBuffer(await archiver.zip());
 
@@ -207,7 +212,7 @@ describe('FileStreamArchiver', () => {
   });
 
   it('gzips tar archives by default', async () => {
-    const buffer = await readableToBuffer(await new FileStreamArchiver(helloSource).tar());
+    const buffer = await readableToBuffer(await new FileStreamArchiver([helloSource]).tar());
 
     expect(buffer.subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]));
     await expect(extractTarEntries(buffer, ['hello.txt'])).resolves.toEqual({
@@ -217,7 +222,7 @@ describe('FileStreamArchiver', () => {
 
   it('produces a plain tar when gzip is overridden off', async () => {
     const buffer = await readableToBuffer(
-      await new FileStreamArchiver(helloSource).tar({ gzip: false })
+      await new FileStreamArchiver([helloSource]).tar({ gzip: false })
     );
 
     expect(buffer.subarray(0, 2)).not.toEqual(Buffer.from([0x1f, 0x8b]));
@@ -227,7 +232,9 @@ describe('FileStreamArchiver', () => {
   });
 
   it('supports the lower-level archive() call directly', async () => {
-    const buffer = await readableToBuffer(await new FileStreamArchiver(helloSource).archive('zip'));
+    const buffer = await readableToBuffer(
+      await new FileStreamArchiver([helloSource]).archive('zip')
+    );
 
     expect(extractZipEntries(buffer)).toEqual({ 'hello.txt': 'hello world' });
   });
@@ -239,7 +246,7 @@ describe('FileStreamArchiver', () => {
   });
 
   it('rejects re-archiving an instance whose stream source was already consumed', async () => {
-    const archiver = new FileStreamArchiver(streamSource());
+    const archiver = new FileStreamArchiver([streamSource()]);
 
     await readableToBuffer(await archiver.zip());
 
@@ -255,10 +262,9 @@ describe('FileStreamArchiver', () => {
     process.on('unhandledRejection', onUnhandledRejection);
 
     try {
-      const archiver = new FileStreamArchiver({
-        name: 'broken.txt',
-        content: erroringReadable('source broke')
-      });
+      const archiver = new FileStreamArchiver([
+        { name: 'broken.txt', content: erroringReadable('source broke') }
+      ]);
       const stream = await archiver.zip();
 
       await expect(readableToBuffer(stream)).rejects.toMatchObject({

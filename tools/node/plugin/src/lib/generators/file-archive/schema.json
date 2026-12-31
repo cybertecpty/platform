@@ -18,7 +18,7 @@
   "properties": {
     "source": {
       "type": "string",
-      "description": "Directory to archive, relative to the workspace root.",
+      "description": "Directory to archive, relative to the workspace root. Must be a subfolder of it.",
       "x-priority": "important",
       "x-prompt": "Which directory would you like to archive?",
       "$default": {
