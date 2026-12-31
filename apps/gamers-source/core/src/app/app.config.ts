@@ -22,8 +22,10 @@ import {
   withMatFormFieldOpts,
   withMatPaginatorOpts,
   withMatProgressBarOpts,
-  withMatSnackBarOpts
+  withMatSnackBarOpts,
+  withMatSvgIcons
 } from '@cybertecpty/angular-material-core';
+import { appIcons } from './app-icons';
 import { appRoutes } from './app.routes';
 
 const appSettings = {
@@ -55,7 +57,8 @@ export const appConfig: ApplicationConfig = {
       withMatFormFieldOpts({ appearance: 'outline', color: 'accent' }),
       withMatPaginatorOpts({ formFieldAppearance: 'outline' }),
       withMatProgressBarOpts({ mode: 'indeterminate' }),
-      withMatSnackBarOpts({ duration: 3000 })
+      withMatSnackBarOpts({ duration: 3000 }),
+      withMatSvgIcons(appIcons)
     )
   ]
 };

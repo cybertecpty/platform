@@ -12,5 +12,6 @@ export enum MaterialFeatureKind {
   FormFieldOpts = 'FormFieldOpts',
   PaginatorOpts = 'PaginatorOpts',
   ProgressBarOpts = 'ProgressBarOpts',
-  SnackBarOpts = 'SnackBarOpts'
+  SnackBarOpts = 'SnackBarOpts',
+  SvgIcons = 'SvgIcons'
 }
