@@ -4,6 +4,7 @@
     "packageManager": "pnpm"
   },
   "defaultBase": "develop",
+  "defaultProject": "gamers-source-core",
   "workspaceLayout": {
     "libsDir": "libs",
     "appsDir": "apps"
