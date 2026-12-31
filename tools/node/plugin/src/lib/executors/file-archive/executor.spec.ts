@@ -64,6 +64,19 @@ describe('fileArchiveExecutor', () => {
       expect(lastError()).toContain('Cannot archive the workspace root');
     });
 
+    it('fails when the build target outputs the workspace root', async () => {
+      await writeFiles({ 'a.txt': 'a' });
+      const targets = {
+        build: { outputs: ['{options.outputPath}'], options: { outputPath: '.' } }
+      };
+
+      await expect(fileArchiveExecutor({}, createContext(targets))).resolves.toEqual({
+        success: false
+      });
+
+      expect(lastError()).toContain('Cannot archive the workspace root');
+    });
+
     it("archives the build target's single output by default", async () => {
       await writeFiles({ 'dist/apps/web/index.html': 'a' });
 

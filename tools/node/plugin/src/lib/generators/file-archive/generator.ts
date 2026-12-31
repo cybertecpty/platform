@@ -8,9 +8,9 @@ import type { FileArchiveGeneratorOptions } from './schema';
  * Archives every file under `source` into a single `.zip` or `.tar`, preserving
  * `source`'s internal directory structure as the archive's entry names.
  *
- * The workspace root is rejected as a `source`. Other guard conditions (an empty `source`; an existing archive without `--overwrite`)
- * warn and no-op rather than throwing, so this composes safely in scripts. No
- * `formatFiles` call — the output is a binary archive, not source text.
+ * The workspace root is rejected as a `source`. Other guard conditions (an empty `source`; an
+ * existing archive without `--overwrite`) warn and no-op rather than throwing, so this composes
+ * safely in scripts. No `formatFiles` call — the output is a binary archive, not source text.
  */
 export async function fileArchiveGenerator(
   tree: Tree,
