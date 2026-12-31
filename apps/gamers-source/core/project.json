@@ -36,9 +36,9 @@
         ],
         "styles": [
           "apps/gamers-source/core/src/tailwind.css",
-          "@fontsource/roboto/300.css",
           "@fontsource/roboto/400.css",
           "@fontsource/roboto/500.css",
+          "@fontsource/roboto/700.css",
           "apps/gamers-source/core/src/styles.scss"
         ]
       },

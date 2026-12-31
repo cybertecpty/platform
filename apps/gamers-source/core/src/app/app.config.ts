@@ -54,7 +54,7 @@ export const appConfig: ApplicationConfig = {
         minWidth: '304px',
         width: '100%'
       }),
-      withMatFormFieldOpts({ appearance: 'outline', color: 'accent' }),
+      withMatFormFieldOpts({ appearance: 'outline' }),
       withMatPaginatorOpts({ formFieldAppearance: 'outline' }),
       withMatProgressBarOpts({ mode: 'indeterminate' }),
       withMatSnackBarOpts({ duration: 3000 }),
