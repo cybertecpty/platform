@@ -3,7 +3,7 @@ export interface FileArchiveGeneratorOptions {
   format?: 'tar' | 'zip';
   /**
    * Directory the archive is written into, relative to the workspace root.
-   * Defaults to `source`.
+   * Defaults to `source`. The archive must stay inside the workspace.
    */
   destination?: string;
   /**
@@ -16,6 +16,6 @@ export interface FileArchiveGeneratorOptions {
    * an existing archive is left untouched (with a warning).
    */
   overwrite?: boolean;
-  /** Directory to archive, relative to the workspace root. */
+  /** Directory to archive, relative to the workspace root. Must be a subfolder of it. */
   source: string;
 }

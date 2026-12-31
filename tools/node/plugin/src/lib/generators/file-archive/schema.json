@@ -18,7 +18,7 @@
   "properties": {
     "source": {
       "type": "string",
-      "description": "Directory to archive, relative to the workspace root.",
+      "description": "Directory to archive, relative to the workspace root. Must be a subfolder of it.",
       "x-priority": "important",
       "x-prompt": "Which directory would you like to archive?",
       "$default": {
@@ -28,7 +28,7 @@
     },
     "destination": {
       "type": "string",
-      "description": "Directory the archive is written into, relative to the workspace root. Defaults to `source`.",
+      "description": "Directory the archive is written into, relative to the workspace root. Defaults to `source`. The archive must stay inside the workspace.",
       "$default": {
         "$source": "argv",
         "index": 1
@@ -36,7 +36,7 @@
     },
     "filename": {
       "type": "string",
-      "description": "Archive filename, written under `destination`. Defaults to `<basename(source)>.<format>`."
+      "description": "Archive filename, written under `destination` and kept inside the workspace. Defaults to `<basename(source)>.<format>`."
     },
     "format": {
       "type": "string",

@@ -54,6 +54,29 @@ describe('fileArchiveExecutor', () => {
   });
 
   describe('source folder', () => {
+    it.each(['.', './', '..'])('fails for %j, which is not a subfolder', async source => {
+      await writeFiles({ 'a.txt': 'a' });
+
+      await expect(fileArchiveExecutor({ source }, createContext())).resolves.toEqual({
+        success: false
+      });
+
+      expect(lastError()).toContain('Cannot archive the workspace root');
+    });
+
+    it('fails when the build target outputs the workspace root', async () => {
+      await writeFiles({ 'a.txt': 'a' });
+      const targets = {
+        build: { outputs: ['{options.outputPath}'], options: { outputPath: '.' } }
+      };
+
+      await expect(fileArchiveExecutor({}, createContext(targets))).resolves.toEqual({
+        success: false
+      });
+
+      expect(lastError()).toContain('Cannot archive the workspace root');
+    });
+
     it("archives the build target's single output by default", async () => {
       await writeFiles({ 'dist/apps/web/index.html': 'a' });
 
@@ -167,6 +190,27 @@ describe('fileArchiveExecutor', () => {
       );
 
       expect(zipNames('artifacts/out/site.zip')).toEqual(['a.txt']);
+    });
+
+    it.each([{ destination: '..' }, { filename: '../../outside.zip' }])(
+      'fails for %j, which would write outside the workspace',
+      async output => {
+        await writeFiles({ 'dist/app/a.txt': 'a' });
+
+        await expect(
+          fileArchiveExecutor({ source: 'dist/app', ...output }, createContext())
+        ).resolves.toEqual({ success: false });
+
+        expect(lastError()).toContain('Cannot write the archive outside the workspace');
+      }
+    );
+
+    it('writes into the workspace root when it is the destination', async () => {
+      await writeFiles({ 'dist/app/a.txt': 'a' });
+
+      await fileArchiveExecutor({ source: 'dist/app', destination: '.' }, createContext());
+
+      expect(zipNames('app.zip')).toEqual(['a.txt']);
     });
 
     it('leaves its own output out of the archive when destination is inside the folder', async () => {

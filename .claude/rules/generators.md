@@ -28,6 +28,10 @@ below applies to it.
   yields valid JSON.
 - Keep generator/executor folders to actual implementations; supporting constants,
   helpers, and types go in sibling `src/lib/defaults/`, `src/lib/utils/`, etc.
+- Check a path option with `isBelowWorkspaceRoot` from `@cybertecpty/nx-utils` before reading or
+  writing with it: neither the `Tree` nor `join` keeps a `..` inside the workspace. It rejects the
+  workspace root itself, so for an output, pass the full file path and a root destination stays
+  valid. It compares path text only, so a symlink can still lead out.
 - Set a target on a project with `addProjectTarget` from `@cybertecpty/nx-utils`, not by assigning
   to `projectConfig.targets`. It replaces a target of that name that runs the same executor, so a
   rerun leaves the project unchanged, but throws when the existing target runs a different one, so

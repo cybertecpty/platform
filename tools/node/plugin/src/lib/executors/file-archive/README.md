@@ -20,13 +20,15 @@ target with `outputs` after `build`.
 `source` takes precedence: when it is set, `buildTarget` is ignored. Without `source`, the executor
 archives the folder the build target declares in its `outputs`, resolved the way Nx resolves cache
 outputs. The target must declare exactly one output folder; otherwise the executor logs the error
-with a hint to set `source` and fails. A missing or empty folder also fails.
+with a hint to set `source` and fails. A missing or empty folder also fails, and so does the
+workspace root (`.`) or a folder outside it (`..`).
 
 ## Where the archive goes
 
 The archive defaults to a sibling of the folder, `<source>.<format>`, never inside it, so it can't
 include itself. This differs from the generator, which defaults to `<source>/<basename>.<format>`.
-An existing archive at the output path is replaced. Entry names are paths relative to the folder,
+An archive path outside the workspace, through `destination` or `filename`, fails. An existing
+archive at the output path is replaced. Entry names are paths relative to the folder,
 forward-slashed.
 
 ## Example
