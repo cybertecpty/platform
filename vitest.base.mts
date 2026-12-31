@@ -1,7 +1,20 @@
+import { readFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 import type { ViteUserConfig } from 'vitest/config';
 
 const workspaceRoot = import.meta.dirname;
+
+// The Angular build imports SVGs as their markup (`with { loader: 'text' }`). Vite ignores that
+// attribute and would give tests a data URL instead.
+const svgAsText: NonNullable<ViteUserConfig['plugins']>[number] = {
+  name: 'svg-as-text',
+  enforce: 'pre',
+  async load(id) {
+    return id.endsWith('.svg')
+      ? `export default ${JSON.stringify(await readFile(id, 'utf8'))};`
+      : undefined;
+  }
+};
 
 /**
  * Builds the Vitest config every project extends (ADR 0018): global test APIs, v8 coverage
@@ -12,6 +25,7 @@ const workspaceRoot = import.meta.dirname;
  */
 export function createBaseVitestConfig(projectDir: string): ViteUserConfig {
   return {
+    plugins: [svgAsText],
     // Resolve the `@cybertecpty/*` aliases from `tsconfig.base.json` (ADR 0005).
     resolve: { tsconfigPaths: true },
     test: {
