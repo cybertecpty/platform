@@ -15,6 +15,15 @@ import {
   withRouterEventsLogging,
   withStoreEventsLogging
 } from '@cybertecpty/angular-logging-core';
+import {
+  provideMaterial,
+  withMatCardOpts,
+  withMatDialogOpts,
+  withMatFormFieldOpts,
+  withMatPaginatorOpts,
+  withMatProgressBarOpts,
+  withMatSnackBarOpts
+} from '@cybertecpty/angular-material-core';
 import { appRoutes } from './app.routes';
 
 const appSettings = {
@@ -34,6 +43,23 @@ export const appConfig: ApplicationConfig = {
     }),
 
     provideLogger(appSettings.appCode, withRouterEventsLogging(), withStoreEventsLogging()),
-    provideAppConfig(appSettings, withAppNameTitles(), withReleaseManifest())
+    provideAppConfig(appSettings, withAppNameTitles(), withReleaseManifest()),
+    provideMaterial(
+      withMatCardOpts({ appearance: 'outlined' }),
+      withMatDialogOpts({
+        autoFocus: false,
+        maxWidth: '496px',
+        minWidth: '304px',
+        panelClass: 'dialog-panel',
+        width: '100%'
+      }),
+      withMatFormFieldOpts({ appearance: 'outline', color: 'accent' }),
+      withMatPaginatorOpts({ formFieldAppearance: 'outline' }),
+      withMatProgressBarOpts({ mode: 'indeterminate' }),
+      withMatSnackBarOpts({
+        duration: 3000,
+        panelClass: 'snackbar-panel'
+      })
+    )
   ]
 };
