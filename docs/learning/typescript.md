@@ -87,6 +87,36 @@ An empty object. Spreading a non-object such as `false` adds no properties.
 
 </details>
 
+### Spreading a large array into a call
+
+Spreading an array into a function call passes each element as a separate argument, and arguments
+take up room on the call stack. A large enough array throws `RangeError`:
+
+```ts
+const orderIds = new Array<number>(200_000).fill(1);
+const all: number[] = [];
+
+all.push(...orderIds); // RangeError: Maximum call stack size exceeded
+
+for (const id of orderIds) all.push(id); // fine
+const copy = [...orderIds]; // fine: an array literal is not a call
+```
+
+- **No fixed limit:** it depends on the stack size and on how deep the call already is, so code that
+  works in a test can fail elsewhere.
+- **The same applies to** `Math.max(...values)` and a rest-parameter function called with a spread.
+  Take an array parameter instead when the size is not bounded.
+
+**Check yourself**
+
+<details>
+<summary>Why can <code>Math.max(...prices)</code> fail for a large array?</summary>
+
+Each element becomes its own argument, and they can exceed the call stack. A loop or `reduce` over
+the array does not.
+
+</details>
+
 ### A plain object already has some keys
 
 An object literal inherits properties from `Object.prototype`, so using one as a lookup table finds
