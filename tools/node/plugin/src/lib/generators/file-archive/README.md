@@ -13,6 +13,7 @@ built on `FileBufferArchiver` from [`@cybertecpty/node-fs-utils`](../../../../..
 - Excludes the archive's own resolved output path from the walk, so re-running the generator
   (especially with `--overwrite`) never embeds a previous run's archive inside the new one.
 - Fails when `source` is the workspace root (`.`) or outside it (`..`): pass a subfolder.
+- Fails when `destination` or `filename` would put the archive outside the workspace.
 - Warns and no-ops, rather than erroring, when `source` contains no files, or when the resolved
   archive path already exists and `--overwrite` was not passed.
 - Supports `format: 'tar'`, always writing an uncompressed tar (`gzip: false`) — `FileArchiver`

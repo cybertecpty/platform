@@ -27,7 +27,8 @@ workspace root (`.`) or a folder outside it (`..`).
 
 The archive defaults to a sibling of the folder, `<source>.<format>`, never inside it, so it can't
 include itself. This differs from the generator, which defaults to `<source>/<basename>.<format>`.
-An existing archive at the output path is replaced. Entry names are paths relative to the folder,
+An archive path outside the workspace, through `destination` or `filename`, fails. An existing
+archive at the output path is replaced. Entry names are paths relative to the folder,
 forward-slashed.
 
 ## Example

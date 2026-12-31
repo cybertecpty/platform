@@ -1,5 +1,5 @@
 import { FileBufferArchiver, listFiles, type FileArchiveSource } from '@cybertecpty/node-fs-utils';
-import { isWorkspaceSubfolder, resolveOutputFolder } from '@cybertecpty/nx-utils';
+import { isBelowWorkspaceRoot, resolveOutputFolder } from '@cybertecpty/nx-utils';
 import { joinPathFragments, logger, normalizePath, type PromiseExecutor } from '@nx/devkit';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -40,7 +40,7 @@ const fileArchiveExecutor: PromiseExecutor<FileArchiveExecutorOptions> = async (
   const source = resolved.folder;
   const format = options.format ?? 'zip';
 
-  if (!isWorkspaceSubfolder(source)) {
+  if (!isBelowWorkspaceRoot(source)) {
     logger.error(
       'Cannot archive the workspace root or a folder outside it. Set the source option to a subfolder.'
     );
@@ -61,6 +61,13 @@ const fileArchiveExecutor: PromiseExecutor<FileArchiveExecutorOptions> = async (
     options.destination ?? posix.dirname(source),
     options.filename ?? `${posix.basename(source)}.${format}`
   );
+
+  if (!isBelowWorkspaceRoot(archivePath)) {
+    logger.error(
+      'Cannot write the archive outside the workspace. Change the destination or filename option.'
+    );
+    return { success: false };
+  }
 
   const entryNames = listFiles(join(context.root, source)).filter(
     entryName => joinPathFragments(source, entryName) !== archivePath
