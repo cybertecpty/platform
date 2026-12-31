@@ -5,8 +5,8 @@ import { posix } from 'node:path';
 import type { PackageJson } from 'type-fest';
 
 /**
- * Whether a workspace-relative file or folder path names something below the workspace root: not the root itself
- * (`.`, `./`) and nothing above it (`..`).
+ * Whether a workspace-relative file or folder path names something below the workspace root: not
+ * the root itself (`.`, `./`) and nothing above it (`..`).
  */
 export const isBelowWorkspaceRoot = (path: string): boolean => {
   const folder = posix.join('.', normalizePath(path), '/');
