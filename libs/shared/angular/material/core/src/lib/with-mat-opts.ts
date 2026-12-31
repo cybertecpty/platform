@@ -1,7 +1,6 @@
 import type { MatCardConfig } from '@angular/material/card';
 import { MAT_CARD_CONFIG } from '@angular/material/card';
-import type { MatDialogConfig } from '@angular/material/dialog';
-import { MAT_DIALOG_DEFAULT_OPTIONS } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 import type { MatFormFieldDefaultOptions } from '@angular/material/form-field';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import type { MatPaginatorDefaultOptions } from '@angular/material/paginator';
@@ -76,7 +75,8 @@ export function withMatDialogOpts(opts: MatDialogConfig): MatDialogOptsFeature {
     providers: [
       {
         provide: MAT_DIALOG_DEFAULT_OPTIONS,
-        useValue: opts
+        // Material uses these in place of its own defaults, so they must be complete.
+        useValue: { ...new MatDialogConfig(), ...opts }
       }
     ]
   };

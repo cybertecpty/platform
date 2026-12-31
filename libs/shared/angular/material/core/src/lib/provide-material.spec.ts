@@ -16,7 +16,7 @@ describe('provideMaterial', () => {
     });
 
     expect(TestBed.inject(MAT_CARD_CONFIG)).toEqual({ appearance: 'outlined' });
-    expect(TestBed.inject(MAT_DIALOG_DEFAULT_OPTIONS)).toEqual({ autoFocus: false });
+    expect(TestBed.inject(MAT_DIALOG_DEFAULT_OPTIONS)).toMatchObject({ autoFocus: false });
   });
 
   it('configures nothing without a feature', () => {

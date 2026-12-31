@@ -34,11 +34,15 @@ describe('withMatCardOpts', () => {
 });
 
 describe('withMatDialogOpts', () => {
-  it('provides the options as the dialog defaults', () => {
+  it('provides the options over the dialog config defaults', () => {
     const feature = withMatDialogOpts({ width: '100%' });
 
     expect(feature.kind).toBe(MaterialFeatureKind.DialogOpts);
-    expect(injectConfigured(feature, MAT_DIALOG_DEFAULT_OPTIONS)).toEqual({ width: '100%' });
+    expect(injectConfigured(feature, MAT_DIALOG_DEFAULT_OPTIONS)).toMatchObject({
+      width: '100%',
+      role: 'dialog',
+      restoreFocus: true
+    });
   });
 });
 
