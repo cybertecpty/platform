@@ -87,6 +87,36 @@ An empty object. Spreading a non-object such as `false` adds no properties.
 
 </details>
 
+### Spreading a large array into a call
+
+Spreading an array into a function call passes each element as a separate argument, and arguments
+take up room on the call stack. A large enough array throws `RangeError`:
+
+```ts
+const orderIds = new Array<number>(200_000).fill(1);
+const all: number[] = [];
+
+all.push(...orderIds); // RangeError: Maximum call stack size exceeded
+
+for (const id of orderIds) all.push(id); // fine
+const copy = [...orderIds]; // fine: an array literal is not a call
+```
+
+- **No fixed limit:** it depends on the stack size and on how deep the call already is, so code that
+  works in a test can fail elsewhere.
+- **The same applies to** `Math.max(...values)` and a rest-parameter function called with a spread.
+  Take an array parameter instead when the size is not bounded.
+
+**Check yourself**
+
+<details>
+<summary>Why can <code>Math.max(...prices)</code> fail for a large array?</summary>
+
+Each element becomes its own argument, and they can exceed the call stack. A loop or `reduce` over
+the array does not.
+
+</details>
+
 ### A plain object already has some keys
 
 An object literal inherits properties from `Object.prototype`, so using one as a lookup table finds
@@ -656,44 +686,6 @@ It may repeat zero times, and the newline belongs to each body line rather than 
 </details>
 
 ## Modules and paths
-
-### `import.meta.dirname` for paths in config files
-
-A tool resolves a relative path against its working directory unless it says otherwise. A task runner
-often starts each tool from a different folder, so `'./src/styles.css'` in a config file points at
-different files depending on where the tool was started. In an ES module, `import.meta.dirname` is the
-folder of the current file, so a path built from it is the same wherever the tool runs.
-
-```ts
-import { join } from 'node:path';
-
-export default {
-  stylesheet: join(import.meta.dirname, 'src/styles.css')
-};
-```
-
-- **Where it exists:** ES modules in Node 20.11 and later. `__dirname` is the CommonJS equivalent and
-  is not defined in an ES module.
-- **Join, don't concatenate:** `join` handles the path separator on every operating system.
-- **`import.meta.url`:** it holds the file's `file://` URL, which is not a path. Convert it with
-  `fileURLToPath` on versions without `dirname`.
-
-**Check yourself**
-
-<details>
-<summary>Why can <code>'./src/styles.css'</code> in a config file stop working when a tool is started from another folder?</summary>
-
-A relative path is resolved against the working directory of the process, not the folder of the file
-that mentions it.
-
-</details>
-
-<details>
-<summary>What does <code>import.meta.dirname</code> give you that <code>import.meta.url</code> does not?</summary>
-
-The folder as a plain path. `import.meta.url` is a `file://` URL that needs converting first.
-
-</details>
 
 ### Flattening a path into one key
 

@@ -81,7 +81,8 @@ Prefix project-scoped names `platform-…`.
 
 ## Learning lessons → a study guide
 
-Pick the guide by topic: `dotnet.md` (C#, ASP.NET Core), `typescript.md`, `angular.md`. If no
+Pick the guide by topic: `dotnet.md` (C#, ASP.NET Core), `typescript.md`, `angular.md`, `node.md` (Node.js).
+If no
 guide fits, propose a new guide and **ask first**; do not create one unprompted.
 
 Each proposed entry follows the target guide's own "How entries are written" section. Read it
