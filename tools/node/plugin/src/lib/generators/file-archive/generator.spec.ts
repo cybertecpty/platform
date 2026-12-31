@@ -126,8 +126,8 @@ describe('fileArchiveGenerator', () => {
   });
 
   describe('guard conditions', () => {
-    it.each(['.', './'])('rejects the workspace root given as %j', async source => {
-      await expect(run(tree, { source })).rejects.toThrow('Cannot archive the workspace root');
+    it.each(['.', './', '..'])('rejects %j, which is not a subfolder', async source => {
+      await expect(run(tree, { source })).rejects.toThrow('Cannot archive the workspace root or');
     });
 
     it('warns and skips when the source directory has no files', async () => {

@@ -16,6 +16,6 @@ export interface FileArchiveGeneratorOptions {
    * an existing archive is left untouched (with a warning).
    */
   overwrite?: boolean;
-  /** Directory to archive, relative to the workspace root. Cannot be the root itself. */
+  /** Directory to archive, relative to the workspace root. Must be a subfolder of it. */
   source: string;
 }

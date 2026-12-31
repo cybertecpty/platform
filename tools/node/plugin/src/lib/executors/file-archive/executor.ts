@@ -1,5 +1,5 @@
 import { FileBufferArchiver, listFiles, type FileArchiveSource } from '@cybertecpty/node-fs-utils';
-import { isWorkspaceRoot, resolveOutputFolder } from '@cybertecpty/nx-utils';
+import { isWorkspaceSubfolder, resolveOutputFolder } from '@cybertecpty/nx-utils';
 import { joinPathFragments, logger, normalizePath, type PromiseExecutor } from '@nx/devkit';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -40,8 +40,10 @@ const fileArchiveExecutor: PromiseExecutor<FileArchiveExecutorOptions> = async (
   const source = resolved.folder;
   const format = options.format ?? 'zip';
 
-  if (isWorkspaceRoot(source)) {
-    logger.error('Cannot archive the workspace root. Set the source option to a subfolder.');
+  if (!isWorkspaceSubfolder(source)) {
+    logger.error(
+      'Cannot archive the workspace root or a folder outside it. Set the source option to a subfolder.'
+    );
     return { success: false };
   }
 

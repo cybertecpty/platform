@@ -21,7 +21,7 @@ target with `outputs` after `build`.
 archives the folder the build target declares in its `outputs`, resolved the way Nx resolves cache
 outputs. The target must declare exactly one output folder; otherwise the executor logs the error
 with a hint to set `source` and fails. A missing or empty folder also fails, and so does the
-workspace root (`.`).
+workspace root (`.`) or a folder outside it (`..`).
 
 ## Where the archive goes
 

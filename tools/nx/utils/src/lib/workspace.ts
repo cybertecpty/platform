@@ -4,9 +4,15 @@ import { normalizePath, readJson } from '@nx/devkit';
 import { posix } from 'node:path';
 import type { PackageJson } from 'type-fest';
 
-/** Whether a workspace-relative path is the workspace root itself, as `.` and `./` are. */
-export const isWorkspaceRoot = (path: string): boolean =>
-  posix.join('.', normalizePath(path), '/') === './';
+/**
+ * Whether a workspace-relative path names something below the workspace root: not the root itself
+ * (`.`, `./`) and nothing above it (`..`).
+ */
+export const isWorkspaceSubfolder = (path: string): boolean => {
+  const folder = posix.join('.', normalizePath(path), '/');
+
+  return folder !== './' && !folder.startsWith('../');
+};
 
 /**
  * Returns the npm scope of the workspace derived from the root `package.json` name,

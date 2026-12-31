@@ -54,7 +54,7 @@ describe('fileArchiveExecutor', () => {
   });
 
   describe('source folder', () => {
-    it.each(['.', './'])('fails for the workspace root given as %j', async source => {
+    it.each(['.', './', '..'])('fails for %j, which is not a subfolder', async source => {
       await writeFiles({ 'a.txt': 'a' });
 
       await expect(fileArchiveExecutor({ source }, createContext())).resolves.toEqual({
