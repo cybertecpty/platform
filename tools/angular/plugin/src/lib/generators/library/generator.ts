@@ -26,6 +26,7 @@ import {
   type Tree
 } from '@nx/devkit';
 import { omit } from 'lodash-es';
+import { SINGLE_FILE_COMPONENT_OPTIONS } from '../../defaults/single-file-component-options';
 import type { NgUnitTestRunner } from '../../types/ng-unit-test-runner';
 import {
   ensureEntrypointExports,
@@ -44,7 +45,8 @@ import type { NgLibGeneratorOptions, NormalizedNgLibGeneratorOptions } from './s
  * under `apps/<app>` instead of `libs`, is tagged `app:<app>`, and the app must be a frontend
  * `type:app` project of the workspace. Applies the per-type defaults for `routing`, `skipModule` and
  * `standalone`, forces a `testing` library non-buildable, and turns the Vitest scaffold into the
- * ADR 0018 layout. Adds the files for the library's type, and the `typecheck` stub, and
+ * ADR 0018 layout. A starter component's template and styles are inline, and the styles CSS, unless
+ * the options say otherwise. Adds the files for the library's type, and the `typecheck` stub, and
  * sets a buildable library's `@angular/*` peer dependencies from what it imports and gives it an
  * entrypoint ng-packagr can build.
  * Every other listed option is forwarded to `@nx/angular:library` unchanged.
@@ -193,6 +195,7 @@ function normalizeFeatureOptions(
 
 function normalizeOptions(rawOptions: NgLibGeneratorOptions): NormalizedNgLibGeneratorOptions {
   let options: NormalizedNgLibGeneratorOptions = normalizeProjectOptions({
+    ...SINGLE_FILE_COMPONENT_OPTIONS,
     ...rawOptions,
     platform: 'frontend',
     prefix: rawOptions.prefix ?? 'ct',

@@ -54,3 +54,17 @@ Chosen option: **5**.
 `--directory`, both now write their class or function and its spec directly in `src/lib`. `--directory` is always read with
 `src/lib` as its root, so it cannot name a folder outside it.
 `ng-comp` reads `--path` the same way, where it used to reject a path that led outside.
+
+## Amendment (2027-01-01): components are single-file by default
+
+`ng-comp`, the `ng-lib` starter component and the `nx.json` defaults for the `@nx/angular`
+generators now default `inlineTemplate` and `inlineStyle` to `true`. A component's template, styles
+and logic are read and changed together, and one file that has grown too large is a sign to split
+the component, not to move its template or styles out.
+
+- With `ng-comp`, a folder per component is now the exception, for a component with a separate
+  template or style file. The `ng-lib` starter component still gets the folder that
+  `@nx/angular:library` makes for it.
+- The component style default is `css`, because library tests and builds do not compile inline
+  SCSS. Application stylesheets stay SCSS.
+- Nothing checks this by lint, and there is no fixed line limit.

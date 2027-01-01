@@ -208,6 +208,26 @@ describe('ngLibGenerator', () => {
       });
     });
 
+    it('defaults a starter component to an inline template and inline CSS', async () => {
+      await run(tree, { type: 'ui' });
+
+      expect(forwardedOptions()).toMatchObject({
+        inlineStyle: true,
+        inlineTemplate: true,
+        style: 'css'
+      });
+    });
+
+    it('keeps the component file options the caller sets', async () => {
+      await run(tree, { type: 'ui', inlineStyle: false, inlineTemplate: false, style: 'scss' });
+
+      expect(forwardedOptions()).toMatchObject({
+        inlineStyle: false,
+        inlineTemplate: false,
+        style: 'scss'
+      });
+    });
+
     it('defaults the selector prefix to `ct`', async () => {
       await run(tree, { type: 'ui' });
 

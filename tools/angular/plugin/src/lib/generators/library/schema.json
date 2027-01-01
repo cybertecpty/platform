@@ -161,15 +161,15 @@
       "alias": "b"
     },
     "inlineStyle": {
-      "description": "Include styles inline in the component.ts file. Only CSS styles can be included inline. By default, an external styles file is created and referenced in the component.ts file. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
+      "description": "Include styles inline in the component.ts file. Only CSS styles can be included inline. Set to false for a separate styles file. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "alias": "s"
     },
     "inlineTemplate": {
-      "description": "Include template inline in the component.ts file. By default, an external template file is created and referenced in the component.ts file. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
+      "description": "Include template inline in the component.ts file. Set to false for a separate template file. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "alias": "t"
     },
     "viewEncapsulation": {
@@ -187,7 +187,7 @@
     "style": {
       "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
       "type": "string",
-      "default": "scss",
+      "default": "css",
       "enum": ["css", "scss", "sass", "less", "none"]
     },
     "skipTests": {

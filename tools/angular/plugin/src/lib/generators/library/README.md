@@ -96,7 +96,7 @@ pnpm nx g @cybertecpty/angular-plugin:ng-lib {type} --domain={domain} [options]
 | `standalone`     | boolean | no       | by type         | A starter standalone component. See the table above.                                                                                                                               |
 | `skipModule`     | boolean | no       | by type         | See the table above.                                                                                                                                                               |
 | `prefix`         | string  | no       | `ct`            | Selector prefix. `ct` is for Cybertec, and keeps selectors apart from Cypress's `cy`.                                                                                              |
-| `style`          | string  | no       | `scss`          | `css` \| `scss` \| `sass` \| `less` \| `none`. Applies to a starter standalone component.                                                                                          |
+| `style`          | string  | no       | `css`           | `css` \| `scss` \| `sass` \| `less` \| `none`. Applies to a starter standalone component.                                                                                          |
 | `linter`         | string  | no       | `eslint`        | `eslint` \| `none`.                                                                                                                                                                |
 | `strict`         | boolean | no       | `true`          | Stricter type checking and build optimization options.                                                                                                                             |
 | `tags`           | string  | no       | —               | Freeform tags appended after the derived `platform:`/`type:`/`domain:` tags. An `app:`, `domain:`, `platform:` or `type:` tag is rejected.                                         |
@@ -104,7 +104,8 @@ pnpm nx g @cybertecpty/angular-plugin:ng-lib {type} --domain={domain} [options]
 
 The component options of `@nx/angular:library` (`displayBlock`, `inlineStyle`, `inlineTemplate`,
 `viewEncapsulation`, `changeDetection`, `selector`, `skipSelector`, `skipTests`, `flat`) apply to a
-starter standalone component and are forwarded unchanged. `addModuleSpec`, `compilationMode`,
+starter standalone component and are forwarded unchanged, except that `inlineStyle` and
+`inlineTemplate` default to `true`, so the component is a single file. `addModuleSpec`, `compilationMode`,
 `enableTypedLinting`, `skipPackageJson` and `skipTsConfig` are forwarded unchanged too; see
 `schema.json` for their descriptions.
 
@@ -113,7 +114,8 @@ starter standalone component and are forwarded unchanged. `addModuleSpec`, `comp
 The `@nx/angular:library` and `@nx/angular:component` entries in the `generators` section of
 `nx.json` hold the values `@nx/angular:library` would write there itself on its first run
 (`linter`, `unitTestRunner`, `strict`, `prefix`, `style`). With them in place a run leaves
-`nx.json` unchanged. They only apply when someone runs the Nx generator directly, because `ng-lib`
+`nx.json` unchanged. The `style`, `inlineStyle` and `inlineTemplate` values are the workspace's
+single-file component defaults. They only apply when someone runs the Nx generator directly, because `ng-lib`
 passes its own options. Keep them: without them the first `ng-lib` run edits `nx.json`.
 
 ## Buildable and publishable libraries
