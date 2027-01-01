@@ -13,6 +13,7 @@
       ],
       "@cybertecpty/angular-logging-utils": ["./libs/shared/angular/logging/utils/src/index.ts"],
       "@cybertecpty/angular-material-core": ["./libs/shared/angular/material/core/src/index.ts"],
+      "@cybertecpty/angular-material-utils": ["./libs/shared/angular/material/utils/src/index.ts"],
       "@cybertecpty/angular-platform-core": ["./libs/shared/angular/platform/core/src/index.ts"],
       "@cybertecpty/angular-platform-utils": ["./libs/shared/angular/platform/utils/src/index.ts"],
       "@cybertecpty/angular-plugin": ["./tools/angular/plugin/src/index.ts"],
