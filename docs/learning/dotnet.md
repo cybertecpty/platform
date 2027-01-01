@@ -925,6 +925,53 @@ it (`/orders/42`).
 
 </details>
 
+## Data access
+
+### Object-relational mappers: EF Core and Dapper
+
+An **object-relational mapper** (ORM) turns database rows into C# objects, and saves objects back
+as rows. It is used so that code works with types such as `Order` instead of reading columns one at
+a time.
+
+**Entity Framework Core** (EF Core) is Microsoft's ORM. You query with LINQ, it writes the SQL, and
+it tracks changes to the objects it loaded:
+
+```csharp
+var order = await db.Orders.SingleAsync(o => o.Id == id);
+order.Status = "Shipped";
+await db.SaveChangesAsync(); // writes an UPDATE
+```
+
+It can also generate **migrations**: versioned scripts that change the database tables to match the
+classes.
+
+**Dapper** is a much smaller library, often called a micro-ORM. You write the SQL, and it maps the
+results to objects. It does not track changes or create migrations:
+
+```csharp
+var orders = await connection.QueryAsync<Order>(
+  "select * from orders where total > @min", new { min = 100 });
+```
+
+The trade-off is convenience against control. EF Core saves more code; Dapper shows exactly which SQL
+runs.
+
+**Check yourself**
+
+<details>
+<summary>What does EF Core do for you that Dapper does not?</summary>
+
+It writes SQL from LINQ queries, tracks changes to loaded objects and generates migrations.
+
+</details>
+
+<details>
+<summary>Why pass <code>@min</code> as a parameter instead of building the SQL from strings?</summary>
+
+The value is sent separately from the SQL text, so input cannot be run as SQL (SQL injection).
+
+</details>
+
 ## Build and tooling
 
 ### Projects and SDKs
