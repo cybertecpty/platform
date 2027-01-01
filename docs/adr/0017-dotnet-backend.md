@@ -687,8 +687,8 @@ frontend project can now own one.
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: the `dotnet-lib` generator and `gamers-source-api` (#520); #417 lists what a new
-  API app must provide
+- Implemented by: the `dotnet-lib` generator and `gamers-source-api` (#520); [`dotnet-api-app.md`](../agents/dotnet-api-app.md)
+  (#417) lists what a new API app must provide
 
 An API app registers its domains' OpenAPI documents and maps its `api` libs' endpoints in
 `{App}Endpoints.cs`, where `{App}` is the app's name in PascalCase. `Program.cs` calls its

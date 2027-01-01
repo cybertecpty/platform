@@ -671,6 +671,7 @@ path → tier table is in the `review-pr` skill.
     or an app-owned lib, and `app:any` for a product-domain lib under `libs/` (ADR 0004, ADR 0017,
     ADR 0023). The root solution is `Platform.slnx`; add every new .NET
     project to it.
+  - An API app has no generator: build it to [`dotnet-api-app.md`](dotnet-api-app.md).
   - The frontend's server contract is generated from the backend's OpenAPI document into
     `src/lib/generated/` of the domain's `type:types` lib by its `dto-types` target. The output is
     derived, gitignored and never hand-edited (ADR 0017, 2026-12-23 amendment). There is no `type:models`. ADR 0003's zod bans are unchanged.
