@@ -76,20 +76,23 @@ describe('ngCompGenerator', () => {
     }
   );
 
-  it('places the component in its own folder directly under src/lib by default', async () => {
+  it('generates a single-file component directly in src/lib by default', async () => {
     await generate();
 
     expect(componentGeneratorMock).toHaveBeenCalledWith(
       tree,
       expect.objectContaining({
-        name: 'book-card',
-        path: `${ROOT}/src/lib/book-card/book-card`
+        inlineStyle: true,
+        inlineTemplate: true,
+        style: 'css',
+        path: `${ROOT}/src/lib/book-card`
       })
     );
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card';\n");
   });
 
-  it.each([{ inlineTemplate: true }, { inlineStyle: true }])(
-    'keeps the component in its own folder when only %o',
+  it.each([{ inlineTemplate: false }, { inlineStyle: false }])(
+    'gives the component its own folder with %o',
     async flags => {
       await generate(flags);
 
@@ -100,23 +103,11 @@ describe('ngCompGenerator', () => {
     }
   );
 
-  it('places a component with an inline template and style directly in src/lib', async () => {
-    await generate({ inlineTemplate: true, inlineStyle: true });
-
-    expect(componentGeneratorMock).toHaveBeenCalledWith(
-      tree,
-      expect.objectContaining({ path: `${ROOT}/src/lib/book-card` })
-    );
-    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card';\n");
-  });
-
-  it('refuses to overwrite an existing inline component in src/lib', async () => {
+  it('refuses to overwrite an existing component in src/lib', async () => {
     const path = `${ROOT}/src/lib/book-card.ts`;
     tree.write(path, '// edited');
 
-    await expect(generate({ inlineTemplate: true, inlineStyle: true })).rejects.toThrow(
-      `${path} already exist`
-    );
+    await expect(generate()).rejects.toThrow(`${path} already exist`);
     expect(componentGeneratorMock).not.toHaveBeenCalled();
   });
 
@@ -129,19 +120,8 @@ describe('ngCompGenerator', () => {
     const path = `${ROOT}/src/lib/${file}`;
     tree.write(path, '/* shared */');
 
-    await expect(generate({ ...options, inlineTemplate: true, inlineStyle: true })).rejects.toThrow(
-      `${path} already exist`
-    );
+    await expect(generate(options)).rejects.toThrow(`${path} already exist`);
     expect(componentGeneratorMock).not.toHaveBeenCalled();
-  });
-
-  it('puts an inline component in a given path', async () => {
-    await generate({ path: 'shared/cards', inlineTemplate: true, inlineStyle: true });
-
-    expect(componentGeneratorMock).toHaveBeenCalledWith(
-      tree,
-      expect.objectContaining({ path: `${ROOT}/src/lib/shared/cards/book-card` })
-    );
   });
 
   it('puts the component directly in a given path, relative to the project src/lib folder', async () => {
@@ -168,7 +148,7 @@ describe('ngCompGenerator', () => {
   it.each(['book-card.ts', 'book-card.spec.ts'])(
     'refuses to overwrite an existing %s, and leaves it as it was',
     async file => {
-      const path = `${ROOT}/src/lib/book-card/${file}`;
+      const path = `${ROOT}/src/lib/${file}`;
       tree.write(path, '// edited');
 
       await expect(generate()).rejects.toThrow(`${path} already exist`);
@@ -178,7 +158,7 @@ describe('ngCompGenerator', () => {
   );
 
   it('looks for the file with its type in the name', async () => {
-    const path = `${ROOT}/src/lib/book-card/book-card.component.ts`;
+    const path = `${ROOT}/src/lib/book-card.component.ts`;
     tree.write(path, '// edited');
 
     await expect(generate({ type: 'component' })).rejects.toThrow(`${path} already exist`);
@@ -187,15 +167,13 @@ describe('ngCompGenerator', () => {
   it('exports the component from the project barrel', async () => {
     await generate();
 
-    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card/book-card';\n");
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card';\n");
   });
 
   it('exports a component with a type in its file name', async () => {
     await generate({ type: 'component' });
 
-    expect(tree.read(BARREL, 'utf-8')).toBe(
-      "export * from './lib/book-card/book-card.component';\n"
-    );
+    expect(tree.read(BARREL, 'utf-8')).toBe("export * from './lib/book-card.component';\n");
   });
 
   it.each([

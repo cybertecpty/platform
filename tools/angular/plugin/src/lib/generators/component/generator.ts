@@ -13,6 +13,7 @@ import {
   type ProjectConfiguration,
   type Tree
 } from '@nx/devkit';
+import { SINGLE_FILE_COMPONENT_OPTIONS } from '../../defaults/single-file-component-options';
 import type { NgCompGeneratorOptions, NormalizedNgCompGeneratorOptions } from './schema';
 
 const COMPONENT_PROJECT_TYPES = ['core', 'feature', 'ui'] as const;
@@ -22,8 +23,9 @@ const COMPONENT_PROJECT_TYPES = ['core', 'feature', 'ui'] as const;
  * component generator, in the folder `path` names under the library's `src/lib`, and exports it
  * from the library's barrel unless `export` is false. A component with a default export is not
  * added to the barrel, because `export *` does not re-export a default.
- * Without a `path`, a component with both `inlineTemplate` and `inlineStyle` goes directly in
- * `src/lib`, and any other in `src/lib/{name}`.
+ * The template and styles are inline, and the styles CSS, unless the options say otherwise.
+ * Without a `path`, such a component goes directly in `src/lib`, and one with a separate template
+ * or style file in `src/lib/{name}`.
  * Throws, and writes nothing, when `name` is not kebab-case starting with a letter, the project is
  * of another type, or the component's file already exists.
  */
@@ -33,23 +35,24 @@ export async function ngCompGenerator(
 ): Promise<void> {
   assertValidName(rawOptions.name);
 
-  const projectConfig = readProjectConfiguration(tree, rawOptions.project);
+  const options = { ...SINGLE_FILE_COMPONENT_OPTIONS, ...rawOptions };
+  const projectConfig = readProjectConfiguration(tree, options.project);
 
   assertProjectIsOfType(projectConfig, COMPONENT_PROJECT_TYPES);
 
-  const directory = componentDirectory(projectConfig, rawOptions);
-  const fileName = componentFileName(rawOptions);
+  const directory = componentDirectory(projectConfig, options);
+  const fileName = componentFileName(options);
 
   assertFilesAbsent(tree, directory, fileName);
-  assertTemplateAndStyleAbsent(tree, directory, rawOptions);
+  assertTemplateAndStyleAbsent(tree, directory, options);
 
-  await nxComponentGenerator(tree, normalizeOptions(directory, rawOptions));
+  await nxComponentGenerator(tree, normalizeOptions(directory, options));
 
-  if (!exportsThroughNx(rawOptions) && rawOptions.export !== false && !rawOptions.exportDefault) {
+  if (!exportsThroughNx(options) && options.export !== false && !options.exportDefault) {
     addProjectExport(tree, projectConfig, joinPathFragments(directory, fileName));
   }
 
-  if (!rawOptions.skipFormat) {
+  if (!options.skipFormat) {
     await formatFiles(tree);
   }
 }

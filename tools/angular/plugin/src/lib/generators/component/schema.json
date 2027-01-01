@@ -24,7 +24,7 @@
     },
     "path": {
       "type": "string",
-      "description": "The folder to create the component in, relative to the project `src/lib` folder. The component's files go directly in it. Defaults to `{name}`, or to `src/lib` itself when `inlineTemplate` and `inlineStyle` are both set."
+      "description": "The folder to create the component in, relative to the project `src/lib` folder. The component's files go directly in it. Defaults to `src/lib` itself, or to `{name}` when `inlineTemplate` or `inlineStyle` is false."
     },
     "prefix": {
       "type": "string",
@@ -38,15 +38,15 @@
       "alias": "b"
     },
     "inlineStyle": {
-      "description": "Include styles inline in the component.ts file. Only CSS styles can be included inline. By default, an external styles file is created and referenced in the component.ts file.",
+      "description": "Include styles inline in the component.ts file. Only CSS styles can be included inline. Set to false for a separate styles file.",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "alias": "s"
     },
     "inlineTemplate": {
-      "description": "Include template inline in the component.ts file. By default, an external template file is created and referenced in the component.ts file.",
+      "description": "Include template inline in the component.ts file. Set to false for a separate template file.",
       "type": "boolean",
-      "default": false,
+      "default": true,
       "alias": "t"
     },
     "standalone": {
@@ -73,9 +73,9 @@
       "alias": "m"
     },
     "style": {
-      "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file.",
+      "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file. Applies only when `inlineStyle` is false.",
       "type": "string",
-      "default": "scss",
+      "default": "css",
       "enum": ["css", "scss", "sass", "less", "none"]
     },
     "skipTests": {

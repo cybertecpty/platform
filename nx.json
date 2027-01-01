@@ -58,14 +58,18 @@
   ],
   "generators": {
     "@nx/angular:component": {
-      "style": "scss"
+      "style": "css",
+      "inlineStyle": true,
+      "inlineTemplate": true
     },
     "@nx/angular:library": {
       "linter": "eslint",
       "unitTestRunner": "vitest-analog",
       "strict": true,
       "prefix": "ct",
-      "style": "scss"
+      "inlineStyle": true,
+      "inlineTemplate": true,
+      "style": "css"
     },
     "@nx/js:library": {
       "bundler": "none",
@@ -78,6 +82,8 @@
     },
     "@nx/angular:application": {
       "e2eTestRunner": "playwright",
+      "inlineStyle": true,
+      "inlineTemplate": true,
       "linter": "eslint",
       "style": "scss",
       "unitTestRunner": "vitest-analog"
