@@ -1,0 +1,11 @@
+{
+  "name": "angular-material-utils",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/angular/material/utils/src",
+  "prefix": "ct",
+  "projectType": "library",
+  "tags": ["domain:shared", "platform:frontend", "type:utils"],
+  "targets": {
+    "typecheck": {}
+  }
+}

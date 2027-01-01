@@ -1,6 +1,5 @@
-import { inject, provideEnvironmentInitializer } from '@angular/core';
-import { MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from '@angular/platform-browser';
+import { provideEnvironmentInitializer } from '@angular/core';
+import { registerMatSvgIcons } from '@cybertecpty/angular-material-utils';
 import { MaterialFeatureKind, type MaterialFeature } from './material-feature';
 
 export type MatSvgIconsFeature = MaterialFeature<MaterialFeatureKind.SvgIcons>;
@@ -13,12 +12,7 @@ export function withMatSvgIcons(icons: Record<string, string>): MatSvgIconsFeatu
     kind: MaterialFeatureKind.SvgIcons,
     providers: [
       provideEnvironmentInitializer(() => {
-        const domSanitizer = inject(DomSanitizer);
-        const matIconRegistry = inject(MatIconRegistry);
-
-        for (const [iconName, svg] of Object.entries(icons)) {
-          matIconRegistry.addSvgIconLiteral(iconName, domSanitizer.bypassSecurityTrustHtml(svg));
-        }
+        registerMatSvgIcons(icons);
       })
     ]
   };

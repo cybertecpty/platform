@@ -1,0 +1,3 @@
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- gives every importer the type of an SVG text import
+/// <reference path="./lib/svg.d.ts" />
+export * from './lib/register-mat-svg-icons';

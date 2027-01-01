@@ -71,7 +71,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "proxyConfig": "apps/gamers-source/core/proxy.conf.json"
+        "proxyConfig": "apps/gamers-source/core/proxy.conf.json",
+        "prebundle": { "exclude": ["@material-symbols/svg-400"] }
       },
       "configurations": {
         "production": {
