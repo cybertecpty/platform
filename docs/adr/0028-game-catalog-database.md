@@ -28,11 +28,9 @@ to host it in production and a .NET data access library. Users' collections will
 
 ### Data access
 
-A. **Entity Framework Core.** **(chosen)**
-B. **Dapper.** You write the SQL and it maps the results to objects, with no change tracking or
-migrations.
-
-The reason for choosing EF Core over Dapper was not recorded.
+A. **Entity Framework Core.** **(chosen)** It is Microsoft's standard library and generates the
+table-change scripts (migrations).
+B. **Dapper.** Rejected: it is smaller, but the SQL is written by hand.
 
 ## Decision outcome
 
