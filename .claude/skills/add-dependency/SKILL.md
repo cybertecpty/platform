@@ -40,6 +40,9 @@ covers it — an existing dependency, an Nx plugin, or a shared helper.
 - Framework capability (`@angular/*`) comes through `@nx/angular` generators and `nx add`, not
   hand-installed packages (conventions §11). Backend (.NET) package references are
   `dotnet add package` against a `.csproj`, not pnpm (ADR 0017) — nothing is wired yet.
+- After `pnpm add`, check the range it wrote in `package.json`: a requested `~` range can come out
+  as `^`. The `@angular/*` framework packages use `~`, and `@angular/material` and `@angular/cdk`
+  must stay on the same minor version.
 - A new dependency can break a project that never imports it: pnpm auto-installs its peers
   (`.npmrc` `auto-install-peers`) and shares what it resolves across the tree. Adding
   `@angular/build` resolved `@emnapi/runtime@2.0.0-alpha.6` and crashed `astro check` in
