@@ -67,6 +67,23 @@ No shared component needs an icon yet, so apps register every icon. When one doe
 - Once an app needs to replace one of those icons, have `withMatSvgIcons` also provide its icons
   through an injection token, and have `registerMatSvgIcons` prefer them.
 
+## Amendment (2027-01-01): shared components register their icons
+
+Built with issue #601, as the deferred section above described, for the first shared component that
+needs icons, `MatSearchField` in `angular-material-ui`:
+
+- `registerMatSvgIcons` lives in `angular-material-utils`, not `angular-material-core`: a `type:ui`
+  library may not depend on a `type:core` one (ADR 0004). `withMatSvgIcons` calls it.
+- `angular-material-utils` now declares the type of an `.svg` import, which replaces the "Types"
+  parameter above. Importers of `angular-material-core` still get it.
+- `MatSearchField` calls it from its constructor, with the names `ct-search` and `ct-close`.
+
+Letting an app replace those icons, through an injection token, is still deferred.
+
+The dev server pre-bundles packages and ignores the `loader` attribute, which gives an icon a data
+URL and fails at runtime. An app's `serve` target therefore excludes `@material-symbols/svg-400`
+under `prebundle`.
+
 ## More information
 
 - [`angular-material-core` README](../../libs/shared/angular/material/core/README.md)
