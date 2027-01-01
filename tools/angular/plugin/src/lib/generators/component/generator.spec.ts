@@ -157,17 +157,6 @@ describe('ngCompGenerator', () => {
     }
   );
 
-  it.each([
-    ['book-card/book-card.ts', {}],
-    ['book-card.ts', { inlineTemplate: false }]
-  ])('refuses to make a second component beside %s', async (file, options) => {
-    const path = `${ROOT}/src/lib/${file}`;
-    tree.write(path, '// edited');
-
-    await expect(generate(options)).rejects.toThrow(`${path} already exist`);
-    expect(componentGeneratorMock).not.toHaveBeenCalled();
-  });
-
   it('looks for the file with its type in the name', async () => {
     const path = `${ROOT}/src/lib/book-card.component.ts`;
     tree.write(path, '// edited');

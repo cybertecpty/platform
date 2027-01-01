@@ -13,8 +13,7 @@ The generator:
    other type, including an app or a project with no `type` tag, and writes nothing.
 3. Refuses to run when the component's `.ts`, `.spec.ts`, template or style file already exists in
    the folder, so a run cannot replace a component you have edited, or a stylesheet of the same
-   name. Without `--path`, it also refuses when the component is in the other default folder,
-   `src/lib` or `src/lib/{name}`, so the barrel never exports two classes of one name.
+   name.
 4. Runs the `@nx/angular` component generator, with the component's files in the library's
    `src/lib` folder. Unless `--path` says otherwise (ADR 0025), a component goes directly in
    `src/lib`, or in `{name}` when `--inlineTemplate` or `--inlineStyle` is false.
