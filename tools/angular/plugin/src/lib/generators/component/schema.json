@@ -73,7 +73,7 @@
       "alias": "m"
     },
     "style": {
-      "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file.",
+      "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file. Applies only when `inlineStyle` is false.",
       "type": "string",
       "default": "css",
       "enum": ["css", "scss", "sass", "less", "none"]

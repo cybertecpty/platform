@@ -185,7 +185,7 @@
       "alias": "c"
     },
     "style": {
-      "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
+      "description": "The file extension or preprocessor to use for style files, or `none` to skip generating the style file. Applies only when `inlineStyle` is false. Disclaimer: This option is only valid when `--standalone` is set to `true`.",
       "type": "string",
       "default": "css",
       "enum": ["css", "scss", "sass", "less", "none"]

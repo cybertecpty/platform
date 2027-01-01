@@ -13,7 +13,8 @@ The generator:
    other type, including an app or a project with no `type` tag, and writes nothing.
 3. Refuses to run when the component's `.ts`, `.spec.ts`, template or style file already exists in
    the folder, so a run cannot replace a component you have edited, or a stylesheet of the same
-   name.
+   name. Without `--path`, it also refuses when the component is in the other default folder,
+   `src/lib` or `src/lib/{name}`, so the barrel never exports two classes of one name.
 4. Runs the `@nx/angular` component generator, with the component's files in the library's
    `src/lib` folder. Unless `--path` says otherwise (ADR 0025), a component goes directly in
    `src/lib`, or in `{name}` when `--inlineTemplate` or `--inlineStyle` is false.
@@ -46,8 +47,9 @@ nx g @cybertecpty/angular-plugin:ng-comp {name} --project={library}
 - `selector` — the full selector, instead of one built from the prefix and name.
 - `skipSelector` — generate no selector. Defaults to `false`.
 - `type` — a type to append to the file names. None is appended by default.
-- `style` — the style language: `css`, `scss`, `sass`, `less`, or `none` for no style file.
-  Defaults to `css`.
+- `style` — the style file extension: `css`, `scss`, `sass`, `less`, or `none` for no style file.
+  Defaults to `css`. It applies only with `--inlineStyle=false`: inline styles write no file,
+  whatever `style` says.
 - `inlineStyle` — put the styles in the component file. Inline styles are CSS unless the project's
   build and tests are configured for another language. Defaults to `true`.
 - `inlineTemplate` — put the template in the component file. Defaults to `true`.

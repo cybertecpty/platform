@@ -27,7 +27,8 @@ const COMPONENT_PROJECT_TYPES = ['core', 'feature', 'ui'] as const;
  * Without a `path`, such a component goes directly in `src/lib`, and one with a separate template
  * or style file in `src/lib/{name}`.
  * Throws, and writes nothing, when `name` is not kebab-case starting with a letter, the project is
- * of another type, or the component's file already exists.
+ * of another type, or the component's file already exists. Without a `path`, both `src/lib` and
+ * `src/lib/{name}` are checked for it.
  */
 export async function ngCompGenerator(
   tree: Tree,
@@ -44,6 +45,7 @@ export async function ngCompGenerator(
   const fileName = componentFileName(options);
 
   assertFilesAbsent(tree, directory, fileName);
+  assertAbsentFromDefaultFolders(tree, projectConfig, options);
   assertTemplateAndStyleAbsent(tree, directory, options);
 
   await nxComponentGenerator(tree, normalizeOptions(directory, options));
@@ -58,6 +60,28 @@ export async function ngCompGenerator(
 }
 
 export default ngCompGenerator;
+
+/**
+ * Throws when a component given no `path` already exists in either folder it could default to,
+ * `src/lib` or `src/lib/{name}`. A second one would export the same class name from the barrel.
+ */
+function assertAbsentFromDefaultFolders(
+  tree: Tree,
+  projectConfig: ProjectConfiguration,
+  rawOptions: NgCompGeneratorOptions
+): void {
+  if (rawOptions.path !== undefined) {
+    return;
+  }
+
+  for (const folder of ['', rawOptions.name]) {
+    assertFilesAbsent(
+      tree,
+      projectSrcLibSubdirectory(projectConfig, folder),
+      componentFileName(rawOptions)
+    );
+  }
+}
 
 /**
  * Throws when the component's template or style file already exists. The `@nx/angular` generator
