@@ -13,6 +13,7 @@
     "astro-build.astro-vscode",
     "ms-azuretools.vscode-azurestaticwebapps",
     "bradlc.vscode-tailwindcss",
-    "ms-playwright.playwright"
+    "ms-playwright.playwright",
+    "angular.ng-template"
   ]
 }
