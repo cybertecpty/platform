@@ -55,12 +55,14 @@ Chosen option: **5**.
 `src/lib` as its root, so it cannot name a folder outside it.
 `ng-comp` reads `--path` the same way, where it used to reject a path that led outside.
 
-## Amendment (2027-01-01): components are single-file by default
+## Amendment (2027-01-01): generated components are single-file by default
 
 `ng-comp`, the `ng-lib` starter component and the `nx.json` defaults for the `@nx/angular`
-generators now default `inlineTemplate` and `inlineStyle` to `true`. A component's template, styles
-and logic are read and changed together, and one file that has grown too large is a sign to split
-the component, not to move its template or styles out.
+generators now default `inlineTemplate` and `inlineStyle` to `true`. A small reusable component's
+template, styles and logic are read and changed together, so it should fit in one file. This is not
+required of every component: a larger one, such as a page component that is the parent of several
+smaller presentational components, may use separate files, generated with `--inlineTemplate=false`
+or `--inlineStyle=false`.
 
 - With `ng-comp`, a folder per component is now the exception, for a component with a separate
   template or style file. The `ng-lib` starter component still gets the folder that
