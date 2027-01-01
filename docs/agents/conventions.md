@@ -339,7 +339,8 @@ indexed by a database in `~/.nx/{id}/databases`. The id comes from `nxCloudId` i
 
 ### Clean up
 
-Once the PR is confirmed `MERGED` (Post-merge cleanup, §1), remove the worktree, then its
+Once the PR is confirmed `MERGED` and its head contains your local tip (`commit-push-pr`, Post-merge
+cleanup), remove the worktree, then its
 branch — git refuses to delete a branch that is still checked out in a worktree.
 
 On Windows, `git worktree remove` cannot delete a worktree that has an installed `node_modules`.

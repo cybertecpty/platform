@@ -30,12 +30,30 @@ const { a = 1, b = 2, c = 3 } = { a: undefined, b: null, c: 0 };
 on both `null` and `undefined`, use the nullish coalescing operator `??` after reading the value:
 `const b = obj.b ?? 2`.
 
+Merging with spread is different. Spread copies every own property, including one whose value is
+`undefined`, so it overwrites the default:
+
+```ts
+const defaults = { size: 10 };
+const options = { size: undefined };
+
+({ ...defaults, ...options }).size; // undefined
+const { size = 10 } = options; // 10
+```
+
 **Check yourself**
 
 <details>
 <summary>What does <code>const { n = 5 } = { n: null }</code> give for <code>n</code>?</summary>
 
 `null`. Only `undefined` triggers the default.
+
+</details>
+
+<details>
+<summary>What is <code>({ ...{ n: 5 }, ...{ n: undefined } }).n</code>?</summary>
+
+`undefined`. The second spread has the property, so its value wins.
 
 </details>
 
@@ -724,6 +742,35 @@ begins.
 <summary>What makes <code>/</code> a safe separator here?</summary>
 
 No part is allowed to contain it. The safety comes from that rule, not from the character.
+
+</details>
+
+### Two `export *` lines with the same name
+
+A barrel file can re-export everything from several modules. If two of them export the same name,
+TypeScript reports error TS2308 on the second `export *` line, even when nothing imports the name.
+
+```ts
+// order.ts and invoice.ts each export `format`
+export * from './order';
+export * from './invoice'; // error TS2308
+```
+
+Rename one of the two, or say which one wins with an explicit re-export:
+
+```ts
+export { format } from './order';
+```
+
+Plain JavaScript modules behave differently: the ambiguous name is left out of the barrel without an
+error, and the failure appears only when something imports it by name.
+
+**Check yourself**
+
+<details>
+<summary>Does TypeScript need an import of the clashing name to report it?</summary>
+
+No. The error is on the barrel itself.
 
 </details>
 

@@ -314,7 +314,17 @@ Always last, even if an earlier step failed. `gh` rests at the maintainer betwee
 
 When one of the agent's own PRs has merged and its remote branch is auto-deleted, remove the
 worktree, then the stale local branch — but only after confirming `MERGED` via
-`gh pr list --state merged --head {branch}`. `develop` squash-merges, so `git branch -d` refuses
+`gh pr list --state merged --head {branch}`. Others may have pushed to the branch, so check that the
+merged head contains your local tip before deleting it:
+
+```bash
+gh pr list --repo cybertecpty/platform --state merged --head {branch} --json number,headRefOid
+git fetch origin pull/{n}/head
+git merge-base --is-ancestor {branch} {headRefOid}
+```
+
+A non-zero exit means the branch holds commits the merge does not: keep it and report them.
+`develop` squash-merges, so `git branch -d` refuses
 ("not fully merged") — the squash commit is not the branch tip. Once `MERGED` is confirmed,
 `git branch -D` is expected. The worktree goes first because git refuses to delete a branch that
 is still checked out in one. On Windows `git worktree remove` fails on an installed `node_modules`
