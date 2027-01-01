@@ -455,6 +455,8 @@ _using_ one.
 - No `any` without an inline comment explaining why.
 - Don't swallow errors — rethrow or return a structured failure.
 - Exported functions have explicit return types.
+- A function that needs dependency injection calls `assertInInjectionContext(theFunction)` as its
+  first statement. The call only checks, so keep the body outside it.
 - A shared helper's JSDoc says what it does, not who calls it. Don't name callers or call
   sites, which go stale as soon as another project uses the helper. A project's internal
   helpers may name the code they serve.

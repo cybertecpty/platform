@@ -518,6 +518,10 @@ builder, `import homeSvg from './home.svg' with { loader: 'text' }` gives the fi
 imported icons are shipped. That attribute belongs to the builder: a different tool, such as a test
 runner, may ignore it.
 
+The development server also pre-bundles packages from `node_modules`, and in Angular 22 that step
+ignored the attribute: a package's SVG arrived as a data URL, not as markup, while the production
+build was fine. Listing the package under the serve target's `prebundle.exclude` option fixed it.
+
 The `fontIcon` input is for fonts, not SVG. With a class-based icon font its value is a CSS class.
 
 **Check yourself**
@@ -527,5 +531,116 @@ The `fontIcon` input is for fonts, not SVG. With a class-based icon font its val
 <code>&lt;mat-icon&gt;home&lt;/mat-icon&gt;</code> show?</summary>
 
 The word "home".
+
+</details>
+
+### `assertInInjectionContext` only checks
+
+`inject()` works only in an injection context, such as a constructor, a field initializer or a
+provider factory. `assertInInjectionContext(fn)` (`@angular/core`) throws when there is none. The
+function you pass is used only to name it in the error message. It is never called.
+
+```ts
+export function injectCurrency(): string {
+  assertInInjectionContext(injectCurrency);
+  return inject(ShopConfig).currency;
+}
+```
+
+**Check yourself**
+
+<details>
+<summary>What happens if you wrap a function's whole body in
+<code>assertInInjectionContext(() =&gt; { ... })</code>?</summary>
+
+The body never runs. The arrow function is only an argument used for the error message.
+
+</details>
+
+<details>
+<summary><code>inject()</code> already throws outside a context. Why assert as well?</summary>
+
+The error names your function instead of the injected class, and the code states the requirement.
+
+</details>
+
+### `model()` and `linkedSignal` for an editable value
+
+A `model()` is a two-way binding. Its change event fires when the component sets the value, not when
+the parent writes it. A `linkedSignal` derives a writable value from a source and can look at its own
+previous value, so it can keep what the user typed when the new source value is only a cleaned-up
+form of it.
+
+```ts
+readonly name = model('');
+protected readonly text = linkedSignal<string, string>({
+  source: this.name,
+  computation: (name, previous) => (previous?.value.trim() === name ? previous.value : name)
+});
+```
+
+A parent writing the value the model already holds is no change, so `text` is not reset.
+
+**Check yourself**
+
+<details>
+<summary>The user types <code>"tea "</code> and the component sets the model to <code>"tea"</code>. What
+does the box show?</summary>
+
+`"tea "`. The previous text trims to the new value, so it is kept.
+
+</details>
+
+<details>
+<summary>A component streams its own edits with <code>distinctUntilChanged</code>. Why can a retyped
+value be lost?</summary>
+
+The stream does not see the parent's writes. After the parent empties the value, the retyped one
+still equals the last one the stream saw, so it is dropped.
+
+</details>
+
+### `debounced` delays a signal
+
+`debounced(source, wait)` (`@angular/core`, experimental in Angular 22) returns a read-only resource
+holding a delayed copy of a signal. `wait` is a number of milliseconds, or a function that returns a
+promise. In Angular 22's source, a function that returns nothing updates the value without waiting.
+
+```ts
+readonly query = signal('');
+readonly settled = debounced(this.query, 300); // read settled.value()
+```
+
+It suits a delayed read, such as the request of an `httpResource`. Writing the value somewhere else
+takes an effect, where an RxJS pipeline would do it in its subscription.
+
+**Check yourself**
+
+<details>
+<summary>Why can you not call <code>set</code> on the result?</summary>
+
+It is a read-only resource. Only the source changes it.
+
+</details>
+
+### `tsc` does not check templates
+
+`tsc` checks TypeScript. To it, an inline template is a string and a template file does not exist.
+Templates are checked by the Angular compiler, during a build or with `ngc --noEmit`, and how strictly
+depends on `strictTemplates`. An application build checks the components it compiles, so a library
+component that no app imports can hold a type error that nothing reports.
+
+```ts
+// bindable() returns string | undefined, and <app-badge> requires a string
+template: '<app-badge [label]="bindable()" />' // tsc passes, ngc fails
+```
+
+**Check yourself**
+
+<details>
+<summary>A library passes <code>tsc</code> and its tests, then breaks the first app that imports it.
+Why?</summary>
+
+Nothing had compiled its templates with type checking until the app's build did.
 
 </details>
