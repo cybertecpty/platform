@@ -225,9 +225,9 @@ After resolving conflicts, commit with the same `-m`.
 until it passes. In a worktree, set `NX_DAEMON=false` and `NX_NO_CLOUD=true` before you trust any
 run, green or red: without them a failing task can report success (conventions §5).
 
-`pnpm verify` does not enforce the 80% coverage floor, which applies only when `CI` is set. For a
-new or untested project, also run `CI=true pnpm exec nx test {project}` before pushing
-(`testing.md`, coverage mechanics).
+`pnpm verify` does not enforce the 80% coverage floor, which applies only when `CI` is set. When
+you add a source file, or for a new or untested project, also run
+`CI=true pnpm exec nx test {project}` before pushing (`testing.md`, coverage mechanics).
 
 `pnpm verify` does not run `e2e` or `lighthouse` either, and CI does. For an app with an `-e2e`
 project, run them before pushing (conventions §9).

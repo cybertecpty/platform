@@ -788,6 +788,35 @@ failing code adds the interop helper. The test runner probably loads modules dif
 
 </details>
 
+### A module declaration for a file that is not code
+
+TypeScript does not know what an `import` of an image or another asset returns. A declaration tells
+it:
+
+```ts
+declare module '*.svg' {
+  const content: string;
+  export default content;
+}
+```
+
+- **It only supplies a type.** What the import really gives, the file's text, a URL or bytes, is
+  decided by the bundler. A declaration that disagrees compiles and fails at run time.
+- **It must be part of the compilation.** A `.d.ts` file counts only if `include` or `files` covers
+  it, or something refers to it.
+- **A library can pass it on** with `/// <reference path="./svg.d.ts" />` in its entry file, so each
+  project that imports the library gets the type.
+
+**Check yourself**
+
+<details>
+<summary>The type says <code>string</code>, but the test gets a <code>data:</code> URL. What is wrong?</summary>
+
+Nothing in the type system. The test tool loads the file differently from the build, and the
+declaration cannot check that.
+
+</details>
+
 ## Linting
 
 ### A new `files` glob in ESLint flat config brings in a new file type

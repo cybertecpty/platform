@@ -322,6 +322,11 @@ PostCSS plugin, so an app needs three pieces:
 - **Custom utilities and layers:** define your own classes with `@utility`, and put base styles in
   `@layer base`. The `@base` directive is not a v4 feature: the build passes the block through and
   the browser ignores it.
+- **Layers and priority:** a style outside any layer beats a layered one, however specific the layered
+  selector is. Tailwind's utilities are in a layer, so an unlayered element rule such as
+  `h1 { font-size: 2rem }` wins over a utility class on that heading. Putting element rules in
+  `@layer base` lets utilities override them. It also means a component library's unlayered styles
+  beat them.
 - **Component styles:** each component's styles are compiled on their own, so `@apply` there cannot
   see a custom utility from the global stylesheet. Tailwind's docs give `@reference` for this (not
   tried here). Putting the class on the element or the host avoids the problem.
@@ -436,5 +441,91 @@ export class OrderCard {}
 
 The rule runs only on template files. The `host` class list is a TypeScript object value, which needs
 its own selector on the decorator.
+
+</details>
+
+### Default-option tokens can replace a library's defaults
+
+Many libraries let you set defaults by providing an injection token. Do not assume your object is
+merged with the library's own defaults. Some code uses yours instead:
+
+```ts
+// inside the library
+const config = { ...(this.defaults ?? new PanelConfig()), ...callerConfig };
+```
+
+Provide `{ width: '100%' }` and every other default is gone. Angular Material's dialog behaves this
+way: a partial default object leaves a dialog without `role="dialog"` and without returning focus.
+Provide a complete object instead:
+
+```ts
+{ provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { ...new MatDialogConfig(), width: '100%' } }
+```
+
+Other components may merge, so read the library's source or test the result.
+
+**Check yourself**
+
+<details>
+<summary>Why can a partial default object break behavior you never configured?</summary>
+
+The library may use your object in place of its defaults, so every property you left out is
+`undefined`.
+
+</details>
+
+### App initializers and environment initializers
+
+Both run code during dependency injection setup, at different times.
+
+- `provideAppInitializer` (Angular 19) runs once, when the application starts. Startup waits for a
+  returned promise or observable.
+- `provideEnvironmentInitializer` (Angular 19) runs when an environment injector is created. That
+  includes the injector of a lazy route that lists it in `providers`. Nothing waits for it.
+
+```ts
+export const provideOrderSetup = () =>
+  provideEnvironmentInitializer(() => inject(OrderRegistry).register('standard'));
+```
+
+A provider function that might be used in a route's `providers` needs the environment kind. An app
+initializer listed there does not run (not tried here).
+
+**Check yourself**
+
+<details>
+<summary>Which one fits registering something that a lazy route adds?</summary>
+
+The environment initializer, because it runs when the route's injector is created.
+
+</details>
+
+### Font icons and SVG icons in `mat-icon`
+
+`mat-icon` draws an icon in one of two ways.
+
+- **Font:** a ligature name as content, `<mat-icon>home</mat-icon>`, needs an icon font. The whole
+  font is downloaded however few icons are used.
+- **SVG:** a registered name, `<mat-icon svgIcon="home" />`. Register each icon with
+  `MatIconRegistry`:
+
+```ts
+registry.addSvgIconLiteral('home', sanitizer.bypassSecurityTrustHtml(homeSvg));
+```
+
+Only trust markup you control, never markup from a user or an API. With Angular's application
+builder, `import homeSvg from './home.svg' with { loader: 'text' }` gives the file's text, so only the
+imported icons are shipped. That attribute belongs to the builder: a different tool, such as a test
+runner, may ignore it.
+
+The `fontIcon` input is for fonts, not SVG. With a class-based icon font its value is a CSS class.
+
+**Check yourself**
+
+<details>
+<summary>An app registers SVG icons and loads no icon font. What does
+<code>&lt;mat-icon&gt;home&lt;/mat-icon&gt;</code> show?</summary>
+
+The word "home".
 
 </details>
