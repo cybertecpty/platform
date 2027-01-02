@@ -49,3 +49,7 @@ dotnet_diagnostic.CA1707.severity = none
 
 [*.{csproj,props,targets}]
 indent_size = 2
+
+# EF Core writes these; analyzers and style rules do not apply to them.
+[**/Migrations/*.cs]
+generated_code = true

@@ -3,7 +3,8 @@
 - Status: accepted
 - Date: 2027-01-01
 - Deciders: djmcgrath
-- Implemented by: not built yet; planned in the wayfinder map, issue #622
+- Implemented by: being built; planned in the wayfinder map, issue #622. `games-infra` holds
+  the context and migrations (#632).
 
 ## Context and problem statement
 
@@ -52,3 +53,16 @@ The database is **PostgreSQL**, hosted in production on the **Neon free plan** a
 - [Which database holds the catalog?](https://github.com/cybertecpty/platform/issues/628): the
   engine and hosting decision.
 - [`CONTEXT.md`](../../CONTEXT.md): what a game and a release are.
+
+## Amendment (2027-01-01): database tests use Testcontainers
+
+- Status: accepted
+- Deciders: djmcgrath
+- Implemented by: `games-infra-tests` (#632)
+
+Database tests run against a real PostgreSQL that **Testcontainers** starts in Docker, the same way
+locally and in CI. A PostgreSQL service in the CI workflow was rejected, because each developer
+would need a database of their own. EF Core's in-memory provider was rejected, because it does not
+run the migrations or enforce unique indexes.
+
+Running these tests needs Docker.

@@ -1,0 +1,12 @@
+# games-infra
+
+The game catalog's PostgreSQL schema and EF Core context (ADR 0028).
+
+After changing the model, add a migration:
+
+```powershell
+dotnet tool restore
+dotnet ef migrations add {name} --project apps/gamers-atlas/games/infra
+```
+
+The tests start a real PostgreSQL with Testcontainers, so Docker must be running.
