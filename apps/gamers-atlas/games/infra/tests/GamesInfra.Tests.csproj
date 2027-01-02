@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../GamingCollectionInfra.csproj" />
+    <ProjectReference Include="../GamesInfra.csproj" />
   </ItemGroup>
 
   <ItemGroup>

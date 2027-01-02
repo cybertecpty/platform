@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace GamingCollectionInfra.Tests;
+namespace GamesInfra.Tests;
 
 public class GameCatalogDbContextFactoryTests
 {

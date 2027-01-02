@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace GamingCollectionInfra;
+namespace GamesInfra;
 
 public class GameCatalogDbContext(DbContextOptions<GameCatalogDbContext> options)
     : DbContext(options)

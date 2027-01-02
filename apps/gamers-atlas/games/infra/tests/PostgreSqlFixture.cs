@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
-namespace GamingCollectionInfra.Tests;
+namespace GamesInfra.Tests;
 
 /// <summary>A throwaway PostgreSQL, started empty and then migrated. Needs Docker.</summary>
 public sealed class PostgreSqlFixture : IAsyncLifetime

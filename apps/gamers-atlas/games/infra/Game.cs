@@ -1,4 +1,4 @@
-namespace GamingCollectionInfra;
+namespace GamesInfra;
 
 /// <summary>One catalog entry for a title across all its platforms.</summary>
 public class Game

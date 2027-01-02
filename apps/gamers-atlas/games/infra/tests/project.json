@@ -1,0 +1,4 @@
+{
+  "name": "games-infra-tests",
+  "tags": ["app:gamers-atlas", "domain:games", "platform:backend", "type:testing"]
+}

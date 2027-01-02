@@ -1,4 +1,4 @@
-# Gaming Collection
+# Games
 
 The language of the video game catalog.
 

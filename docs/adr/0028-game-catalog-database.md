@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2027-01-01
 - Deciders: djmcgrath
-- Implemented by: being built; planned in the wayfinder map, issue #622. `gaming-collection-infra` holds
+- Implemented by: being built; planned in the wayfinder map, issue #622. `games-infra` holds
   the context and migrations (#632).
 
 ## Context and problem statement
@@ -58,7 +58,7 @@ The database is **PostgreSQL**, hosted in production on the **Neon free plan** a
 
 - Status: accepted
 - Deciders: djmcgrath
-- Implemented by: `gaming-collection-infra-tests` (#632)
+- Implemented by: `games-infra-tests` (#632)
 
 Database tests run against a real PostgreSQL that **Testcontainers** starts in Docker, the same way
 locally and in CI. A PostgreSQL service in the CI workflow was rejected, because each developer

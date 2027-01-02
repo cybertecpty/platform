@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace GamingCollectionInfra.Tests;
+namespace GamesInfra.Tests;
 
 public class GameCatalogDbContextTests(PostgreSqlFixture database)
     : IClassFixture<PostgreSqlFixture>
