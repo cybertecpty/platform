@@ -62,6 +62,26 @@ public class WikidataItemsTests
         Assert.Equal(expected, game.FirstReleased?.ToString("yyyy-MM-dd", null));
     }
 
+    [Theory]
+    [InlineData("+1995-00-00T00:00:00Z", 9, "1995-03-11")]
+    [InlineData("+1995-03-00T00:00:00Z", 10, "1995-03-11")]
+    [InlineData("+1994-00-00T00:00:00Z", 9, "1994-01-01")]
+    public void Prefers_an_exact_day_unless_a_vaguer_date_is_earlier(string time, int precision, string expected)
+    {
+        var game = Assert.Single(Read(
+            $$"""
+            "labels": { "en": { "value": "Doom" } },
+            "claims": { "P577": [
+              { "rank": "normal", "mainsnak": { "snaktype": "value",
+                "datavalue": { "value": { "time": "{{time}}", "precision": {{precision}} } } } },
+              { "rank": "normal", "mainsnak": { "snaktype": "value",
+                "datavalue": { "value": { "time": "+1995-03-11T00:00:00Z", "precision": 11 } } } }
+            ] }
+            """));
+
+        Assert.Equal(expected, game.FirstReleased?.ToString("yyyy-MM-dd", null));
+    }
+
     private static IReadOnlyList<GamesInfra.Game> Read(string item) =>
         WikidataItems.ReadGames($$"""{ "entities": { "Q1": { "id": "Q1", {{item}} } } }""");
 }

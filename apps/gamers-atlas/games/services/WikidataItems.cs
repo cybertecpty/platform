@@ -10,6 +10,7 @@ public static class WikidataItems
     private const string PublicationDate = "P577";
     private const string IgdbGameId = "P5794";
     private const int YearPrecision = 9;
+    private const int MonthPrecision = 10;
 
     /// <summary>The games in a response. An item with no title is left out.</summary>
     public static IReadOnlyList<Game> ReadGames(string json)
@@ -30,7 +31,7 @@ public static class WikidataItems
             : new Game
             {
                 Title = title,
-                FirstReleased = ReadValues(item, PublicationDate).Select(ReadDate).Min(),
+                FirstReleased = ReadEarliestDate(item),
                 WikidataId = item.GetProperty("id").GetString(),
                 IgdbId = ReadValues(item, IgdbGameId).FirstOrDefault().GetStringOrNull()
             };
@@ -51,18 +52,30 @@ public static class WikidataItems
                 .Select(statement => statement.GetProperty("mainsnak").GetProperty("datavalue").GetProperty("value"))
             : [];
 
-    /// <summary>A date known to the month or year counts as its first day; a vaguer one is ignored.</summary>
-    private static DateOnly? ReadDate(JsonElement value)
-    {
-        if (value.GetProperty("precision").GetInt32() < YearPrecision)
-        {
-            return null;
-        }
+    /// <summary>
+    /// The earliest publication date. A date known to the month or year counts as its first day, but
+    /// ranks by its last, so an exact day inside that period wins. A vaguer one is ignored.
+    /// </summary>
+    private static DateOnly? ReadEarliestDate(JsonElement item) =>
+        ReadValues(item, PublicationDate)
+            .Where(value => value.GetProperty("precision").GetInt32() >= YearPrecision)
+            .Select(ReadPeriod)
+            .OrderBy(period => period.Last)
+            .Select(period => (DateOnly?)period.First)
+            .FirstOrDefault();
 
+    private static (DateOnly First, DateOnly Last) ReadPeriod(JsonElement value)
+    {
         // "+1995-00-00T00:00:00Z": Wikidata writes an unknown month or day as 00.
         var date = value.GetProperty("time").GetString()![1..11].Replace("-00", "-01", StringComparison.Ordinal);
+        var first = DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        return DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        return value.GetProperty("precision").GetInt32() switch
+        {
+            YearPrecision => (first, new DateOnly(first.Year, 12, 31)),
+            MonthPrecision => (first, first.AddMonths(1).AddDays(-1)),
+            _ => (first, first)
+        };
     }
 
     private static string? GetStringOrNull(this JsonElement value) =>
