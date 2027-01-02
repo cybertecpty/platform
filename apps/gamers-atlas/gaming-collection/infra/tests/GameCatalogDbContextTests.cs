@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace GamingCollectionInfra.Tests;
 
@@ -37,8 +38,11 @@ public class GameCatalogDbContextTests(PostgreSqlFixture database)
     {
         await SaveAsync(new Game { Title = "Doom", WikidataId = "Q2" });
 
-        await Assert.ThrowsAsync<DbUpdateException>(
+        var error = await Assert.ThrowsAsync<DbUpdateException>(
             () => SaveAsync(new Game { Title = "Doom II", WikidataId = "Q2" }));
+
+        var cause = Assert.IsType<PostgresException>(error.InnerException);
+        Assert.Equal(PostgresErrorCodes.UniqueViolation, cause.SqlState);
     }
 
     private async Task SaveAsync(params Game[] games)

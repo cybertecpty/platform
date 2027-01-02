@@ -53,6 +53,7 @@ my approval for each write.
   blocked by a `preinstall` guard.
 - **.NET SDK**, the version `global.json` pins (a later feature band of the same major also works).
   The frontend needs it too: its types for the backend are generated from the .NET API.
+- **Docker**, running, for the database tests.
 
 Install dependencies with `pnpm install`.
 
