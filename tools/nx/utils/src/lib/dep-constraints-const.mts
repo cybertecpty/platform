@@ -37,6 +37,10 @@ const FIXED_CONSTRAINTS: ReadonlyArray<DependencyConstraint> = [
     onlyDependOnLibsWithTags: ['app:cybertec-io', 'app:any', 'domain:shared']
   },
   {
+    sourceTag: 'app:gamers-atlas',
+    onlyDependOnLibsWithTags: ['app:gamers-atlas', 'app:any', 'domain:shared']
+  },
+  {
     sourceTag: 'app:gamers-source',
     onlyDependOnLibsWithTags: ['app:gamers-source', 'app:any', 'domain:shared']
   },
