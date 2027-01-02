@@ -1,0 +1,5 @@
+{
+  "name": "gaming-collection-infra",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "tags": ["app:gamers-atlas", "domain:gaming-collection", "platform:backend", "type:infra"]
+}
