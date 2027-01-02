@@ -28,7 +28,8 @@ check it against this list. `apps/gamers-source/api` is the working example.
 - `{App}Endpoints.cs` has `Add{App}Documents` and `Map{App}Endpoints`, holding the marker comments
   `// dotnet-lib: documents` and `// dotnet-lib: endpoints` (ADR 0017, 2026-12-29 amendment).
 - At least one OpenAPI document is registered. With the `ApiDescription.Server` reference and none,
-  the build fails (see [Open questions](#open-questions)).
+  the build fails. An app with no endpoints yet registers one with `services.AddOpenApi();` in
+  `Add{App}Documents`, and adds no stub endpoint (#631).
 - `Program.cs` calls `AddApiErrors()` before `Build()` and `UseApiErrors()` first in the pipeline,
   and has no error handling of its own (ADR 0024).
 - `Program.cs` calls `Add{App}Documents()`, and `Map{App}Endpoints()` on
@@ -101,9 +102,6 @@ docs unchanged. Edit them by hand, then run `dotnet restore`.
 
 No ADR decides these. The text above states current practice where there is one.
 
-- **An app with no endpoints.** Which document does it register? `services.AddOpenApi();` in
-  `Add{App}Documents` builds. Turning off document generation until the first `api` lib is the
-  other option.
 - **Frontend wiring.** Should an ADR record the `serve`, proxy and port rules from #416?
 - **Launch settings and ports.** Is the shape above a rule, and how is a new app's port chosen?
 - **Host check.** Should a check require endpoint libraries to be mapped on the problem group?
