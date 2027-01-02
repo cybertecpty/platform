@@ -1,0 +1,5 @@
+{
+  "name": "gamers-atlas-import",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "tags": ["platform:backend", "type:app", "app:gamers-atlas"]
+}

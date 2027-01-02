@@ -11,6 +11,15 @@
   <Folder Name="/apps/gamers-atlas/games/infra/tests/">
     <Project Path="apps/gamers-atlas/games/infra/tests/GamesInfra.Tests.csproj" />
   </Folder>
+  <Folder Name="/apps/gamers-atlas/games/services/">
+    <Project Path="apps/gamers-atlas/games/services/GamesServices.csproj" />
+  </Folder>
+  <Folder Name="/apps/gamers-atlas/games/services/tests/">
+    <Project Path="apps/gamers-atlas/games/services/tests/GamesServices.Tests.csproj" />
+  </Folder>
+  <Folder Name="/apps/gamers-atlas/import/">
+    <Project Path="apps/gamers-atlas/import/GamersAtlasImport.csproj" />
+  </Folder>
   <Folder Name="/apps/gamers-source/" />
   <Folder Name="/apps/gamers-source/api/">
     <Project Path="apps/gamers-source/api/GamersSourceApi.csproj" />

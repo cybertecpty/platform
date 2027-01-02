@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../GamesServices.csproj" />
+    <!-- For its PostgreSqlFixture. -->
+    <ProjectReference Include="../../infra/tests/GamesInfra.Tests.csproj" />
+  </ItemGroup>
+
+</Project>
