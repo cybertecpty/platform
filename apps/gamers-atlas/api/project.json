@@ -1,0 +1,9 @@
+{
+  "name": "gamers-atlas-api",
+  "tags": ["platform:backend", "type:app", "app:gamers-atlas"],
+  "targets": {
+    "run": {
+      "continuous": true
+    }
+  }
+}

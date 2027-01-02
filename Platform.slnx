@@ -1,5 +1,9 @@
 <Solution>
   <Folder Name="/apps/" />
+  <Folder Name="/apps/gamers-atlas/" />
+  <Folder Name="/apps/gamers-atlas/api/">
+    <Project Path="apps/gamers-atlas/api/GamersAtlasApi.csproj" />
+  </Folder>
   <Folder Name="/apps/gamers-source/" />
   <Folder Name="/apps/gamers-source/api/">
     <Project Path="apps/gamers-source/api/GamersSourceApi.csproj" />

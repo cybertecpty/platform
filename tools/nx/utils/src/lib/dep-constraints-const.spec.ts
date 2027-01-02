@@ -37,14 +37,17 @@ describe('dep-constraints-const', () => {
       ).toHaveLength(1);
     });
 
-    it.each(['cybertec-io', 'gamers-source'])('lets %s depend on a shared lib', app => {
-      const sharedLib = createProjectNodeFixture({
-        name: 'utils',
-        tags: ['domain:shared', 'platform:shared', 'type:utils']
-      });
+    it.each(['cybertec-io', 'gamers-atlas', 'gamers-source'])(
+      'lets %s depend on a shared lib',
+      app => {
+        const sharedLib = createProjectNodeFixture({
+          name: 'utils',
+          tags: ['domain:shared', 'platform:shared', 'type:utils']
+        });
 
-      expect(checkDepConstraints(createApp(app), sharedLib, DEP_CONSTRAINTS)).toEqual([]);
-    });
+        expect(checkDepConstraints(createApp(app), sharedLib, DEP_CONSTRAINTS)).toEqual([]);
+      }
+    );
   });
 
   describe('`app:any`, a product-domain lib under `libs`', () => {
@@ -60,7 +63,7 @@ describe('dep-constraints-const', () => {
       expect(row.onlyDependOnLibsWithTags).toContain('app:any');
     });
 
-    it.each(['cybertec-io', 'gamers-source'])('lets %s depend on it', app => {
+    it.each(['cybertec-io', 'gamers-atlas', 'gamers-source'])('lets %s depend on it', app => {
       const appProject = createProjectNodeFixture({
         name: app,
         tags: [`app:${app}`, 'platform:frontend', 'type:app']
